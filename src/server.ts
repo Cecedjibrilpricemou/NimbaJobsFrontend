@@ -19,8 +19,14 @@ const INDEXABLE = (process.env['INDEXATION'] ?? 'oui').toLowerCase() !== 'non';
 const app = express();
 // Domaines autorisés pour le rendu serveur (protection SSRF) : celui de SITE_URL + local.
 // NG_ALLOWED_HOSTS, s'il est défini, remplace cette liste.
+//
+// En-têtes du proxy (Traefik dans Dokploy) : Angular abandonne le rendu serveur
+// et renvoie une page vide dès qu'il reçoit un en-tête « X-Forwarded-* » qu'on ne
+// lui a pas autorisé. Traefik envoie ces cinq-là à chaque requête. L'hôte reste
+// contrôlé par allowedHosts ci-dessus.
 const angularApp = new AngularNodeAppEngine({
   allowedHosts: [...(SITE_URL ? [new URL(SITE_URL).hostname] : []), 'localhost', '127.0.0.1'],
+  trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-for', 'x-forwarded-server'],
 });
 
 app.disable('x-powered-by');
