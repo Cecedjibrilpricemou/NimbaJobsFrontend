@@ -22,11 +22,13 @@ export interface ParametresSite {
   description_courte: string;
   titre_onglet: string;
   logo_url: string | null;
-  /** Photos de l'accueil envoyées par l'admin (null = photo d'origine du site) */
+  /** Photos du site envoyées par l'admin (null = photo d'origine du site) */
   photo_accueil_1: string | null;
   photo_accueil_2: string | null;
   photo_accueil_3: string | null;
   photo_entreprises: string | null;
+  photo_connexion: string | null;      // connexion et inscription des candidats
+  photo_connexion_pro: string | null;  // connexion et inscription des entreprises
   telephone: string | null;
   email_contact: string | null;
   adresse: string | null;
@@ -60,6 +62,8 @@ export const PARAMETRES_PAR_DEFAUT: ParametresSite = {
   photo_accueil_2: null,
   photo_accueil_3: null,
   photo_entreprises: null,
+  photo_connexion: null,
+  photo_connexion_pro: null,
   telephone: '+224 627 08 26 01',
   email_contact: null,
   adresse: 'Conakry, Guinée',
@@ -86,8 +90,8 @@ export const PARAMETRES_PAR_DEFAUT: ParametresSite = {
  *    affichées se mettent à jour immédiatement, sans recharger ;
  *  - le titre de l'onglet du navigateur suit "titre_onglet".
  */
-/** Emplacements des photos de l'accueil (mêmes noms que l'API). */
-export type EmplacementPhoto = 'accueil_1' | 'accueil_2' | 'accueil_3' | 'entreprises';
+/** Emplacements des photos du site (mêmes noms que l'API). */
+export type EmplacementPhoto = 'accueil_1' | 'accueil_2' | 'accueil_3' | 'entreprises' | 'connexion' | 'connexion_pro';
 
 /**
  * Photos d'origine (licence Pexels, voir public/images/accueil/CREDITS.md),
@@ -98,6 +102,8 @@ export const PHOTOS_PAR_DEFAUT: Record<EmplacementPhoto, string> = {
   accueil_2: '/assets/images/accueil/etudiant.webp',
   accueil_3: '/assets/images/accueil/diplomee.webp',
   entreprises: '/assets/images/accueil/recruteuse.webp',
+  connexion: '/assets/images/accueil/diplomee.webp',
+  connexion_pro: '/assets/images/accueil/recruteuse.webp',
 };
 
 @Injectable({ providedIn: 'root' })
@@ -116,14 +122,15 @@ export class ParametresService {
     return chemin ? `${environment.API_BASE}${chemin}` : null;
   });
 
-  /** Adresse de chaque photo de l'accueil : celle envoyée par l'admin, sinon la photo d'origine */
+  /** Adresse de chaque photo du site : celle envoyée par l'admin, sinon la photo d'origine */
   readonly photos = computed(() => {
     const p = this._p();
-    const photo = (e: EmplacementPhoto) => {
+    const photos = {} as Record<EmplacementPhoto, string>;
+    for (const e of Object.keys(PHOTOS_PAR_DEFAUT) as EmplacementPhoto[]) {
       const chemin = p[`photo_${e}`];
-      return chemin ? `${environment.API_BASE}${chemin}` : PHOTOS_PAR_DEFAUT[e];
-    };
-    return { accueil_1: photo('accueil_1'), accueil_2: photo('accueil_2'), accueil_3: photo('accueil_3'), entreprises: photo('entreprises') };
+      photos[e] = chemin ? `${environment.API_BASE}${chemin}` : PHOTOS_PAR_DEFAUT[e];
+    }
+    return photos;
   });
 
   /** Lien WhatsApp "wa.me" construit à partir du numéro */
@@ -178,7 +185,7 @@ export class ParametresService {
       .pipe(map((r) => r.parametres), tap((p) => this.appliquer(p)));
   }
 
-  /** Admin : envoie une photo de l'accueil (JPG, PNG ou WebP, 2 Mo max) */
+  /** Admin : envoie une photo du site (JPG, PNG ou WebP, 2 Mo max) */
   envoyerPhoto(emplacement: EmplacementPhoto, fichier: File): Observable<ParametresSite> {
     const donnees = new FormData();
     donnees.append('photo', fichier);

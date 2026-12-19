@@ -23,7 +23,7 @@ function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null
   selector: 'app-mdp-nouveau',
   imports: [TPipe, ReactiveFormsModule, RouterLink, AuthLayout],
   template: `
-    <app-auth-layout surtitre="Mot de passe oublié" accroche="Dernière étape : un nouveau mot de passe." [arguments]="arguments">
+    <app-auth-layout accroche="Dernière étape : un nouveau mot de passe." [arguments]="arguments">
       <span class="auth-etape">{{ 'Étape 3 sur 3' | t }}</span>
       <h2 class="auth-titre">{{ 'Nouveau mot de passe' | t }}</h2>
       <p class="auth-sous-titre">{{ 'Choisissez un mot de passe d\\'au moins 8 caractères, différent de l\\'ancien.' | t }}</p>
@@ -72,14 +72,14 @@ function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null
           @if (enCours()) {
           <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Enregistrement…' | t }}
           } @else {
-          {{ 'Enregistrer et me connecter' | t }} <i class="ri-arrow-right-line"></i>
+          {{ 'Enregistrer et me connecter' | t }}
           }
         </button>
       </form>
       <p class="auth-mention"><a [routerLink]="PAGE_CONNEXION[espaceOrigine]" class="auth-lien" (click)="annuler()">{{ 'Annuler' | t }}</a></p>
     </app-auth-layout>
   `,
-  styles: `.confirme { position: absolute; left: auto; right: .95rem; color: #3d9a2b; font-size: 1.15rem; }`,
+  styles: `.confirme { position: absolute; left: auto; right: .95rem; color: var(--nj-succes); font-size: 1.15rem; }`,
 })
 export class MdpNouveau implements OnInit {
   private fb = inject(FormBuilder);

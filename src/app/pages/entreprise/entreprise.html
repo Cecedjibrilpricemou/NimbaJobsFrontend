@@ -1,4 +1,4 @@
-<app-auth-layout surtitre="Entreprises" accroche="Recrutez les talents de demain, simplement."
+<app-auth-layout accroche="Recrutez les talents de demain, simplement."
   [arguments]="arguments" theme="pro">
 
   <h2 class="auth-titre auth-large">{{ 'Inscrire mon entreprise' | t }}</h2>
@@ -276,9 +276,9 @@
         @if (envoiEnCours()) {
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Envoi…' | t }}
         } @else if (etape() < 2) {
-        {{ 'Continuer' | t }} <i class="ri-arrow-right-line"></i>
+        {{ 'Continuer' | t }}
         } @else {
-        {{ 'Créer mon compte' | t }} <i class="ri-arrow-right-line"></i>
+        {{ 'Créer mon compte' | t }}
         }
       </button>
     </div>

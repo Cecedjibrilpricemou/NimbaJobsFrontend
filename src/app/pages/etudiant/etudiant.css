@@ -1,40 +1,42 @@
 /*
- * Inscription candidat : chaque profil a sa couleur d'accent, reprise de la
- * palette des types d'offre (badge-type-*) : étudiant = bleu (alternance),
- * jeune diplômé = vert (emploi), professionnel = ocre (freelance).
+ * Inscription candidat : chaque profil a sa couleur d'accent, prise dans la
+ * charte : étudiant = Fleuve, jeune diplômé = Forêt, professionnel = latérite
+ * (mêmes teintes que les badges de type d'offre). Lisibles dans les deux thèmes.
  */
-form.profil-etudiant      { --profil: #2c5a92; --profil-fond: rgba(140, 176, 223, .16); }
-form.profil-diplome       { --profil: #2f7a20; --profil-fond: rgba(129, 216, 111, .16); }
-form.profil-professionnel { --profil: #8a6800; --profil-fond: rgba(228, 171, 0, .12); }
+:host { --c-etudiant: var(--nj-info); --c-diplome: var(--nj-encre); --c-professionnel: #8a4b22; }
+:host-context([data-theme="sombre"]) { --c-professionnel: #f0a77a; }
+form.profil-etudiant      { --profil: var(--c-etudiant); --profil-fond: var(--nj-info-fond); }
+form.profil-diplome       { --profil: var(--c-diplome); --profil-fond: var(--gs-teinte); }
+form.profil-professionnel { --profil: var(--c-professionnel); --profil-fond: rgba(160, 82, 45, .12); }
 
 /* Cartes de choix : icône toujours dans la couleur du profil, carte choisie teintée */
-.carte-etudiant i      { color: #2c5a92 !important; }
-.carte-diplome i       { color: #2f7a20 !important; }
-.carte-professionnel i { color: #8a6800 !important; }
+.carte-etudiant i      { color: var(--c-etudiant) !important; }
+.carte-diplome i       { color: var(--c-diplome) !important; }
+.carte-professionnel i { color: var(--c-professionnel) !important; }
 .choix-profil input:checked + label { border-color: var(--profil) !important; background: var(--profil-fond) !important;
                                       box-shadow: 0 0 0 3px var(--profil-fond) !important; }
 .choix-profil input:checked + label::after { color: var(--profil) !important; }
 
 /* Panneau des informations du profil */
-.panneau-profil { border: 1.5px solid var(--gs-bordure); border-left: 4px solid var(--profil); border-radius: 14px;
-                  background: var(--gs-surface); padding: 1rem 1.1rem .25rem; margin: 0 0 1.4rem;
+.panneau-profil { border: 1.5px solid var(--nj-bordure); border-left: 4px solid var(--profil); border-radius: 14px;
+                  background: var(--nj-surface); padding: 1rem 1.1rem .25rem; margin: 0 0 1.4rem;
                   animation: apparition .25s ease-out; }
-.titre-profil { margin: 0 0 .15rem; font-size: 1rem; font-weight: 700; color: var(--profil); }
+.titre-profil { margin: 0 0 .15rem; font-family: var(--nj-police-titre); font-size: 1.05rem; font-weight: 700; color: var(--profil); }
 .titre-profil i { margin-right: .25rem; }
-.accroche-profil { font-size: .86rem; color: var(--gs-texte-doux); margin: 0 0 1rem; }
+.accroche-profil { font-size: .9rem; color: var(--nj-encre-douce); margin: 0 0 1rem; }
 .panneau-profil .auth-saisie:focus-within > i { color: var(--profil); }
 .panneau-profil .auth-saisie input:focus, .panneau-profil .auth-saisie select:focus { border-color: var(--profil);
-                                                                                   box-shadow: 0 0 0 4px var(--profil-fond); }
+                                                                                   box-shadow: 0 0 0 3px var(--profil-fond); }
 
 /* Choix courts (niveau, diplôme, expérience) en boutons segmentés */
 .segments { display: flex; flex-wrap: wrap; gap: .45rem; }
 .segments input { position: absolute; opacity: 0; pointer-events: none; }
-.segments label { min-width: 52px; padding: .55rem .9rem; border-radius: 10px; border: 1.5px solid var(--gs-bordure); background: var(--gs-surface);
-                  font-weight: 600; font-size: .9rem; color: var(--gs-texte); text-align: center; cursor: pointer;
+.segments label { min-width: 52px; padding: .55rem .9rem; border-radius: 10px; border: 1.5px solid var(--nj-bordure); background: var(--nj-surface);
+                  font-weight: 700; font-size: .92rem; color: var(--nj-encre); text-align: center; cursor: pointer;
                   transition: border-color .15s, background .15s, color .15s; }
 .segments label:hover { border-color: var(--profil); }
-.segments input:checked + label { border-color: var(--profil); background: var(--profil); color: #fff; }
-.segments input:focus-visible + label { outline: 2px solid var(--gs-accent); outline-offset: 2px; }
+.segments input:checked + label { border-color: var(--profil); background: var(--profil); color: var(--nj-surface); }
+.segments input:focus-visible + label { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
 .segments.invalide label { border-color: var(--gs-danger); }
 
 @keyframes apparition { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

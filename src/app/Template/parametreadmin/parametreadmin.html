@@ -115,10 +115,11 @@
 
   <!-- ===================== PAGE D'ACCUEIL ===================== -->
   @if (onglet() === 'accueil') {
+  @for (groupe of GROUPES_PHOTOS; track groupe.titre) {
   <section class="gs-carte p-3 p-md-4 mb-4">
-    <h5 class="titre-bloc"><i class="ri-image-2-line"></i> {{ 'Photos de l\'accueil' | t }}</h5>
+    <h5 class="titre-bloc"><i class="ri-image-2-line"></i> {{ groupe.titre | t }}</h5>
     <div class="grille-photos">
-      @for (e of EMPLACEMENTS; track e.id) {
+      @for (e of groupe.emplacements; track e.id) {
       <figure class="photo-admin">
         <img [src]="parametres.photos()[e.id]" [alt]="e.libelle | t" width="720" height="1080" loading="lazy">
         <figcaption>
@@ -138,6 +139,7 @@
     </div>
     <small class="aide d-block mt-2">{{ 'JPG, PNG ou WebP, 2 Mo maximum. Format portrait conseillé (au moins 720 × 1080 pixels), visage vers le haut de l\'image. Enregistré dès l\'envoi.' | t }}</small>
   </section>
+  }
 
   <section class="gs-carte p-3 p-md-4 mb-4">
     <h5 class="titre-bloc"><i class="ri-layout-top-line"></i> {{ 'Bandeau principal' | t }}</h5>

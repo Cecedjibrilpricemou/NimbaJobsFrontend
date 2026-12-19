@@ -13,7 +13,7 @@ import { EtatReinitialisation, lireReinitialisation, majReinitialisation, oublie
   selector: 'app-mdp-code',
   imports: [TPipe, RouterLink, AuthLayout, SaisieCode],
   template: `
-    <app-auth-layout surtitre="Mot de passe oublié" accroche="Vérifions que c'est bien vous." [arguments]="arguments">
+    <app-auth-layout accroche="Vérifions que c'est bien vous." [arguments]="arguments">
       @if (etat(); as e) {
       <span class="auth-etape">{{ 'Étape 2 sur 3' | t }}</span>
       <div class="auth-icone" aria-hidden="true"><i class="ri-mail-send-line"></i></div>
@@ -42,7 +42,7 @@ import { EtatReinitialisation, lireReinitialisation, majReinitialisation, oublie
           @if (enCours()) {
           <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Vérification…' | t }}
           } @else {
-          {{ 'Vérifier le code' | t }} <i class="ri-arrow-right-line"></i>
+          {{ 'Vérifier le code' | t }}
           }
         </button>
       </form>

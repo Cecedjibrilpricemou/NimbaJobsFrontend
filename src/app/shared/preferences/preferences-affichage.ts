@@ -6,7 +6,7 @@ import { TPipe } from './traduction';
 /**
  * Point 12 — boutons « langue » et « clair / sombre », placés dans les entêtes
  * (site public, connexion) et dans le menu des espaces.
- * fond : 'fonce' sur un bandeau bleu pétrole, 'clair' sur fond clair.
+ * fond : 'fonce' sur un fond de marque (forêt), 'clair' sur fond clair.
  */
 @Component({
   selector: 'app-preferences-affichage',

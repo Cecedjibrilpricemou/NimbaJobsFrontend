@@ -1,6 +1,6 @@
 import { TPipe } from '../preferences/traduction';
 import { PreferencesAffichage } from '../preferences/preferences-affichage';
-import { Component, inject, input, ViewEncapsulation } from '@angular/core';
+import { Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Logo } from '../logo/logo';
 import { ParametresService } from '../../services/parametres/parametres-service';
@@ -16,8 +16,10 @@ export interface ArgumentAuth {
  * Mise en page commune des écrans d'accès : connexion, inscription
  * candidat, inscription entreprise.
  *
- *  - écran partagé : à gauche un panneau de marque (bénéfices adaptés à la
- *    page), à droite le formulaire, seul et centré ;
+ *  - écran partagé : à gauche un panneau de marque (photo en arche comme sur
+ *    l'accueil, bénéfices adaptés à la page), à droite le formulaire, seul
+ *    et centré. Candidats : panneau clair ; entreprises : panneau forêt
+ *    (comme les deux blocs de l'accueil) ; back-office : sobre, sans photo ;
  *  - mobile : le panneau se réduit à un bandeau compact, le formulaire
  *    passe en premier (pas de défilement inutile avant de pouvoir saisir) ;
  *  - les classes .auth-* (champs avec icône, choix en cartes, jauge de mot
@@ -36,7 +38,7 @@ export interface ArgumentAuth {
         <div class="auth-marque-haut">
           <a routerLink="/" class="auth-logo" [aria-label]="'Retour à l\\'accueil' | t"><app-logo [hauteur]="36" /></a>
           <div class="d-flex align-items-center gap-2">
-            <app-preferences-affichage fond="fonce" />
+            <app-preferences-affichage [fond]="theme() === 'candidat' ? 'clair' : 'fonce'" />
             @if (theme() !== 'admin') {
             <a routerLink="/" class="auth-retour"><i class="ri-arrow-left-line"></i><span>{{ 'Accueil' | t }}</span></a>
             }
@@ -44,7 +46,9 @@ export interface ArgumentAuth {
         </div>
 
         <div class="auth-marque-contenu">
-          <span class="auth-surtitre">{{ surtitre() | t }}</span>
+          @if (photo(); as src) {
+          <img class="auth-arche" [src]="src" alt="" width="720" height="1080" fetchpriority="high">
+          }
           <h1 class="auth-accroche">{{ accroche() | t }}</h1>
           <p class="auth-description">{{ (description() || parametres.p().description_courte) | t }}</p>
 
@@ -76,12 +80,17 @@ export class AuthLayout {
   readonly parametres = inject(ParametresService);
   readonly annee = new Date().getFullYear();
 
-  readonly surtitre = input('');
   readonly accroche = input('');
   readonly description = input('');
   readonly arguments = input<ArgumentAuth[]>([]);
   /** Identité visuelle du portail : candidat (par défaut), pro ou admin */
   readonly theme = input<'candidat' | 'pro' | 'admin'>('candidat');
+
+  /** Photo du panneau (changeable par l'admin) ; aucune pour le back-office */
+  readonly photo = computed(() => {
+    const photos = this.parametres.photos();
+    return this.theme() === 'admin' ? null : this.theme() === 'pro' ? photos.connexion_pro : photos.connexion;
+  });
 }
 
 /** Robustesse d'un mot de passe : 0 à 4 (longueur, chiffres, majuscules, symboles). */
