@@ -8,7 +8,7 @@
   position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 1040;
   display: flex; flex-direction: column; gap: 1.25rem; padding: 1.5rem 1rem;
   background: #12352b; color: var(--nj-sur-marque);
-  overflow-y: auto; transition: transform .25s ease;
+  overflow-y: auto; overscroll-behavior: contain; transition: transform .25s ease, visibility .25s;
 }
 /* Focus clavier : contour or, visible sur le fond forêt */
 .menu a:focus-visible, .menu button:focus-visible, .barre-mobile a:focus-visible, .barre-mobile button:focus-visible {
@@ -43,16 +43,30 @@
 /* ----- Contenu ----- */
 .contenu { margin-left: 260px; padding: 2rem; min-height: 100vh; }
 
-/* ----- Mobile ----- */
-.barre-mobile { position: sticky; top: 0; z-index: 1030; display: flex; align-items: center; justify-content: space-between;
-                padding: .75rem 1rem; background: #12352b; }
-.btn-menu { border: 0; background: transparent; color: var(--nj-sur-marque); font-size: 1.6rem; line-height: 1; }
+/* ----- Mobile -----
+   La barre du haut reste visible au-dessus du menu : le logo et le bouton
+   (menu / fermer) ne bougent pas, le menu glisse juste en dessous. */
+.barre-mobile { position: sticky; top: 0; z-index: 1045; height: 56px; display: flex; align-items: center;
+                justify-content: space-between; padding: 0 .5rem 0 1rem; background: #12352b;
+                border-bottom: 1px solid rgba(243, 246, 242, .12); }
+.btn-menu { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px;
+            background: transparent; color: var(--nj-sur-marque); font-size: 1.6rem; line-height: 1; }
+/* Survol seulement avec une souris : sur écran tactile, le bouton ne reste pas surligné après l'appui */
+@media (hover: hover) { .btn-menu:hover { background: rgba(243, 246, 242, .08); } }
 .voile { position: fixed; inset: 0; z-index: 1035; background: rgba(10, 21, 18, .5); }
 
 @media (max-width: 991.98px) {
-  .menu { transform: translateX(-100%); }
-  .menu.ouvert { transform: translateX(0); box-shadow: 8px 0 30px rgba(0, 0, 0, .25); }
+  .menu { top: 56px; width: min(300px, 86vw); gap: 1rem; padding: 1rem .75rem calc(1rem + env(safe-area-inset-bottom));
+          transform: translateX(-100%); visibility: hidden; }
+  .menu.ouvert { transform: translateX(0); visibility: visible; box-shadow: 8px 0 30px rgba(0, 0, 0, .25); }
+  .email { max-width: none; }
+  /* Liens un peu plus serrés : tout le menu admin tient sur un écran de téléphone */
+  .liens a { padding: .58rem .85rem; }
+  .utilisateur { padding: .6rem .75rem; }
   .contenu { margin-left: 0; padding: 1.25rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu { transition: none; }
 }
 
 /* Langue et thème, au-dessus de la déconnexion */
