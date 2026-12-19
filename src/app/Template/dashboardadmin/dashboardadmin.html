@@ -1,5 +1,4 @@
 <h2 class="gs-titre-page">{{ 'Tableau de bord' | t }}</h2>
-<div class="gs-trait"></div>
 <p class="gs-sous-titre">{{ 'Vue d\'ensemble de la plateforme' | t }} {{ parametres.p().nom_plateforme }}.</p>
 
 @if (chargement()) {
@@ -35,7 +34,7 @@
       {{ 'Entreprises à valider' | t }}
       @if (aValider().length) { <span class="badge-statut badge-attente ms-2">{{ aValider().length }}</span> }
     </h5>
-    <a routerLink="../listeentreprise" class="fw-semibold small text-primary">{{ 'Toutes les entreprises' | t }} <i class="ri-arrow-right-line"></i></a>
+    <a routerLink="../listeentreprise" class="gs-lien-section">{{ 'Toutes les entreprises' | t }}</a>
   </div>
   @if (aValider().length === 0) {
   <div class="gs-vide py-4">

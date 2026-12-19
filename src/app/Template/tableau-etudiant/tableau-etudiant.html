@@ -1,6 +1,5 @@
 <!-- En-tête -->
-<h2 class="gs-titre-page">{{ 'Bonjour' | t }}{{ nomAffiche() ? ', ' + nomAffiche() : '' }} 👋</h2>
-<div class="gs-trait"></div>
+<h2 class="gs-titre-page">{{ 'Bonjour' | t }}{{ nomAffiche() ? ', ' + nomAffiche() : '' }}</h2>
 <p class="gs-sous-titre">{{ 'Suivez vos candidatures et découvrez les offres faites pour vous.' | t }}</p>
 
 @if (chargement()) {
@@ -66,7 +65,7 @@
 <section class="mb-4" aria-labelledby="titre-reco">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h5 id="titre-reco" class="mb-0 text-primary fw-semibold"><i class="ri-sparkling-line me-1"></i> {{ 'Offres pour vous' | t }}</h5>
-    <a routerLink="/" fragment="stages" class="lien-voir">{{ 'Toutes les offres' | t }} <i class="ri-arrow-right-line"></i></a>
+    <a routerLink="/" fragment="stages" class="gs-lien-section">{{ 'Toutes les offres' | t }}</a>
   </div>
   <div class="row g-3">
     @for (r of recommandations(); track r.offre.id) {
@@ -105,7 +104,7 @@
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="mb-0 text-primary fw-semibold">{{ 'Dernières candidatures' | t }}</h5>
         @if (stats().total > 0) {
-        <a routerLink="../candidature" class="lien-voir">{{ 'Tout voir' | t }} <i class="ri-arrow-right-line"></i></a>
+        <a routerLink="../candidature" class="gs-lien-section">{{ 'Tout voir' | t }}</a>
         }
       </div>
 

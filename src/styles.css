@@ -185,6 +185,10 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
   box-shadow: none;
 }
 
+/* Lien « Tout voir » en haut d'un bloc : souligné, en bleu Fleuve, sans flèche */
+.gs-lien-section { color: var(--nj-lien); font-weight: 700; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; }
+.gs-lien-section:hover { color: var(--nj-encre); }
+
 /* Titre de page */
 .gs-titre-page { font-family: var(--nj-police-titre); color: var(--gs-primaire-texte); font-weight: 700 !important;
                  letter-spacing: -.01em; margin-bottom: .25rem; }

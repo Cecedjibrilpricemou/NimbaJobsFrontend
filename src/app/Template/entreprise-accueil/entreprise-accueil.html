@@ -1,7 +1,6 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3 mb-md-0">
   <div>
     <h2 class="gs-titre-page">{{ 'Tableau de bord' | t }}</h2>
-    <div class="gs-trait"></div>
     <p class="gs-sous-titre">{{ 'Vos offres et les candidatures reçues en un coup d\'œil.' | t }}</p>
   </div>
   <a routerLink="../ajoutoffre" class="btn btn-success align-self-md-center"><i class="ri-add-line me-1"></i> {{ 'Publier une offre' | t }}</a>
@@ -37,7 +36,7 @@
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="mb-0 text-primary fw-semibold">{{ 'Candidatures à traiter' | t }}</h5>
         @if (stats().candidatures > 0) {
-        <a routerLink="../listecandidature" class="fw-semibold small text-primary">{{ 'Tout voir' | t }} <i class="ri-arrow-right-line"></i></a>
+        <a routerLink="../listecandidature" class="gs-lien-section">{{ 'Tout voir' | t }}</a>
         }
       </div>
       @if (aTraiter().length === 0) {
@@ -67,7 +66,7 @@
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="mb-0 text-primary fw-semibold">{{ 'Mes offres' | t }}</h5>
         @if (stats().offres > 0) {
-        <a routerLink="../offre" class="fw-semibold small text-primary">{{ 'Gérer' | t }} <i class="ri-arrow-right-line"></i></a>
+        <a routerLink="../offre" class="gs-lien-section">{{ 'Gérer' | t }}</a>
         }
       </div>
       @if (offresRecentes().length === 0) {
