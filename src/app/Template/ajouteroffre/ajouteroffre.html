@@ -1,9 +1,11 @@
-<a routerLink="/entreprisedashboard/offre" class="d-inline-flex align-items-center gap-1 mb-3 small fw-semibold text-primary text-decoration-none">
-  <i class="ri-arrow-left-s-line" aria-hidden="true"></i> {{ 'Mes offres' | t }}
+<a [routerLink]="listeOffres" class="d-inline-flex align-items-center gap-1 mb-3 small fw-semibold text-primary text-decoration-none">
+  <i class="ri-arrow-left-s-line" aria-hidden="true"></i> {{ (espaceAdmin ? 'Offres' : 'Mes offres') | t }}
 </a>
-<h2 class="gs-titre-page">{{ modeEdition ? "Modifier l'offre" : 'Publier une offre' }}</h2>
+<h2 class="gs-titre-page">{{ (modeEdition ? "Modifier l'offre" : 'Publier une offre') | t }}</h2>
 <p class="gs-sous-titre">
-  {{ modeEdition ? 'Les modifications sont visibles immédiatement sur l’accueil.' : 'Stage, emploi, alternance ou mission : les candidats pourront postuler dès la publication.' }}
+  @if (modeEdition) { {{ 'Les modifications sont visibles immédiatement sur l’accueil.' | t }} }
+  @else if (espaceAdmin) { {{ 'Pour un organisme sans compte sur la plateforme : les candidats postulent sur son site, via le lien que vous indiquez.' | t }} }
+  @else { {{ 'Stage, emploi, alternance ou mission : les candidats pourront postuler dès la publication.' | t }} }
 </p>
 
 @if (chargement()) {
@@ -11,6 +13,16 @@
 } @else {
 <form class="gs-carte p-3 p-md-4" [formGroup]="formajoutoffre" (ngSubmit)="onsubmit()" novalidate>
   <div class="row g-3">
+    @if (pourOrganisme()) {
+    <!-- Lot 2 : offre publiée par l'admin pour un organisme sans compte -->
+    <div class="col-12">
+      <label for="organisme" class="form-label fw-semibold">{{ 'Organisme qui recrute' | t }} <span class="text-danger">*</span></label>
+      <input id="organisme" type="text" class="form-control" formControlName="organisme" maxlength="150" [class.is-invalid]="invalide('organisme')"
+        [placeholder]="'Ex : ministère, ONG, université, entreprise…' | t">
+      <div class="invalid-feedback">{{ 'Indiquez le nom de l\'organisme qui recrute.' | t }}</div>
+    </div>
+    }
+
     <!-- Priorité 2 : type d'offre -->
     <div class="col-12">
       <span class="form-label fw-semibold d-block" id="libelle-type">{{ 'Type d\'offre' | t }} <span class="text-danger">*</span></span>
@@ -119,10 +131,32 @@
         <small style="color: var(--gs-gris)">{{ formajoutoffre.get('description')?.value?.length ?? 0 }} {{ 'caractères' | t }}</small>
       </div>
     </div>
+
+    <!-- Lot 2 : comment les candidats postulent -->
+    <div class="col-12">
+      @if (!pourOrganisme()) {
+      <span class="form-label fw-semibold d-block" id="libelle-candidature">{{ 'Comment les candidats postulent-ils ?' | t }}</span>
+      <div class="gs-choix mb-2" role="radiogroup" aria-labelledby="libelle-candidature">
+        <input type="radio" id="candidature-nimba" formControlName="mode_candidature" value="nimba">
+        <label for="candidature-nimba"><i class="ri-send-plane-line"></i>{{ 'Sur la plateforme' | t }}</label>
+        <input type="radio" id="candidature-lien" formControlName="mode_candidature" value="lien">
+        <label for="candidature-lien"><i class="ri-external-link-line"></i>{{ 'Sur notre site (lien)' | t }}</label>
+      </div>
+      }
+      @if (parLien) {
+      <label for="lien_candidature" class="form-label fw-semibold">{{ 'Lien de la page pour postuler' | t }} <span class="text-danger">*</span></label>
+      <input id="lien_candidature" type="url" inputmode="url" class="form-control" formControlName="lien_candidature" maxlength="500"
+        [class.is-invalid]="invalide('lien_candidature')" placeholder="https://">
+      <div class="invalid-feedback">{{ 'Indiquez une adresse complète qui commence par https://' | t }}</div>
+      <small style="color: var(--gs-texte-doux)">{{ 'Le bouton « Postuler » de l\'offre ouvrira cette page.' | t }}</small>
+      } @else {
+      <small style="color: var(--gs-texte-doux)">{{ 'Les candidatures (lettre et CV) arrivent dans votre espace.' | t }}</small>
+      }
+    </div>
   </div>
 
   <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4 pt-3 border-top">
-    <a routerLink="/entreprisedashboard/offre" class="btn btn-light border">{{ 'Annuler' | t }}</a>
+    <a [routerLink]="listeOffres" class="btn btn-light border">{{ 'Annuler' | t }}</a>
     <button type="submit" class="btn btn-success px-4" [disabled]="enregistrement()">
       @if (enregistrement()) {
       <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Enregistrement…' | t }}

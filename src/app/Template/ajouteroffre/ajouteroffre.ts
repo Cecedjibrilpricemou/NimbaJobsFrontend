@@ -6,6 +6,7 @@ import { OffreService } from '../../services/offre/offre-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { DOMAINES, EXPERIENCES, NIVEAUX, TYPES_OFFRE } from '../../shared/type-offre';
+import { MOTIF_LIEN_HTTPS } from '../../shared/lien-candidature';
 
 /** La date de fin ne peut pas précéder la date de début (même règle que l'API). */
 function datesCoherentes(groupe: AbstractControl): ValidationErrors | null {
@@ -22,6 +23,11 @@ import { PAYS } from '../../shared/profil-candidat';
  *  - /entreprisedashboard/ajoutoffre          -> nouvelle offre
  *  - /entreprisedashboard/modification/:id    -> modification
  * Remplace deux écrans quasi identiques (ajouteroffre + modification-offre).
+ *
+ * Lot 2 : le même formulaire sert à l'admin (/admin/publier-offre,
+ * /admin/offre/modifier/:id) pour publier au nom d'un organisme sans compte ;
+ * le recruteur choisit comment les candidats postulent (sur Nimba Jobs ou
+ * via un lien https vers la page de candidature de l'organisme).
  *
  * Corrections : salaire facultatif (il était obligatoire alors que l'API
  * l'accepte vide), contrôle date de fin >= date de début, message de
@@ -55,6 +61,12 @@ export class Ajouteroffre implements OnInit {
   offreId: number | null = null;
   readonly chargement = signal(false);
   readonly enregistrement = signal(false);
+  /** Formulaire ouvert depuis l'espace admin */
+  readonly espaceAdmin = this.route.snapshot.data['espace'] === 'admin';
+  /** Offre d'un organisme sans compte (admin) : nom et lien obligatoires */
+  readonly pourOrganisme = signal(this.espaceAdmin);
+  /** Retour à la liste des offres de l'espace courant */
+  readonly listeOffres = this.espaceAdmin ? '/admin/offre' : '/entreprisedashboard/offre';
 
   readonly formajoutoffre = this.fb.group(
     {
@@ -72,6 +84,10 @@ export class Ajouteroffre implements OnInit {
       date_debut: ['', Validators.required],
       date_fin: ['', Validators.required],
       description: ['', [Validators.required, Validators.minLength(this.DESCRIPTION_MIN)]],
+      organisme: ['', Validators.maxLength(150)],
+      /** nimba = postuler sur la plateforme ; lien = sur le site de l'organisme */
+      mode_candidature: ['nimba' as 'nimba' | 'lien'],
+      lien_candidature: ['', [Validators.maxLength(500), Validators.pattern(MOTIF_LIEN_HTTPS)]],
     },
     { validators: datesCoherentes }
   );
@@ -90,6 +106,22 @@ export class Ajouteroffre implements OnInit {
     return this.offreId !== null;
   }
 
+  /** Les candidats postulent via un lien externe */
+  get parLien(): boolean {
+    return this.pourOrganisme() || this.formajoutoffre.value.mode_candidature === 'lien';
+  }
+
+  /** Organisme et lien obligatoires selon le cas (même règle que l'API) */
+  private majReglesCandidature(): void {
+    const { organisme, lien_candidature } = this.formajoutoffre.controls;
+    if (this.pourOrganisme()) organisme.addValidators(Validators.required);
+    else organisme.removeValidators(Validators.required);
+    if (this.parLien) lien_candidature.addValidators(Validators.required);
+    else lien_candidature.removeValidators(Validators.required);
+    organisme.updateValueAndValidity({ emitEvent: false });
+    lien_candidature.updateValueAndValidity({ emitEvent: false });
+  }
+
   constructor() {
     // Ville obligatoire sauf en télétravail
     this.formajoutoffre.controls.mode_travail.valueChanges.subscribe((mode) => {
@@ -98,6 +130,8 @@ export class Ajouteroffre implements OnInit {
       else ville.addValidators(Validators.required);
       ville.updateValueAndValidity({ emitEvent: false });
     });
+    this.formajoutoffre.controls.mode_candidature.valueChanges.subscribe(() => this.majReglesCandidature());
+    this.majReglesCandidature();
     // Devise proposée selon le pays (modifiable)
     this.formajoutoffre.controls.pays.valueChanges.subscribe((pays) => {
       const devise = DEVISE_PAR_PAYS[pays ?? ''];
@@ -123,14 +157,20 @@ export class Ajouteroffre implements OnInit {
           location: offre.location ?? '',
           pays: offre.pays ?? '',
           mode_travail: offre.mode_travail ?? 'sur_site',
+          organisme: offre.organisme ?? '',
+          lien_candidature: offre.lien_candidature ?? '',
+          mode_candidature: offre.lien_candidature ? 'lien' : 'nimba',
         } as any, { emitEvent: false });
+        // L'admin peut aussi corriger l'offre d'une entreprise : pas d'organisme alors
+        this.pourOrganisme.set(this.espaceAdmin && !offre.entreprise_id);
+        this.majReglesCandidature();
         this.formajoutoffre.controls.devise.setValue(offre.devise ?? DEVISE_PAR_PAYS[offre.pays ?? ''] ?? 'GNF');
         this.formajoutoffre.controls.mode_travail.updateValueAndValidity();
         this.chargement.set(false);
       },
       error: () => {
         this.notifications.erreur("Cette offre n'existe pas ou ne vous appartient pas.");
-        this.router.navigate(['/entreprisedashboard/offre']);
+        this.router.navigate([this.listeOffres]);
       },
     });
   }
@@ -153,6 +193,11 @@ export class Ajouteroffre implements OnInit {
     valeurs.domaine = valeurs.domaine?.trim() || null;
     valeurs.niveau_requis = valeurs.niveau_requis || null;
     valeurs.experience = valeurs.experience || null;
+    // Lot 2 : lien externe seulement si choisi ; organisme seulement pour l'admin
+    valeurs.lien_candidature = this.parLien ? valeurs.lien_candidature.trim() : null;
+    delete valeurs.mode_candidature;
+    if (this.pourOrganisme()) valeurs.organisme = valeurs.organisme.trim();
+    else delete valeurs.organisme;
 
     this.enregistrement.set(true);
     const requete = this.modeEdition
@@ -162,7 +207,7 @@ export class Ajouteroffre implements OnInit {
     requete.subscribe({
       next: () => {
         this.notifications.succes(this.modeEdition ? 'Offre mise à jour.' : 'Offre publiée ! Elle est visible sur l’accueil et partageable.');
-        this.router.navigate(['/entreprisedashboard/offre']);
+        this.router.navigate([this.listeOffres]);
       },
       error: (err) => {
         this.enregistrement.set(false);
