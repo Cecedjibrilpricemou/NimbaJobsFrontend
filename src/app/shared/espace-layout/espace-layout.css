@@ -26,7 +26,7 @@
 .liens a:hover { background: rgba(245, 253, 255, .08); color: var(--gs-sur-fonce); }
 /* Page active : fond clair + accent vert */
 .liens a.actif { background: var(--gs-fond); color: var(--gs-primaire-texte); font-weight: 600; }
-.liens a.actif i { color: #5bb848; }
+.liens a.actif i { color: var(--gs-icone); }
 
 .deconnexion { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: .5rem;
                padding: .7rem; border-radius: 10px; border: 1px solid rgba(245, 253, 255, .25);

@@ -17,7 +17,7 @@ import { Confirmation } from '../confirmation/confirmation';
   imports: [TPipe, RouterLink, Confirmation],
   template: `
     <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-donnees">
-      <h5 id="titre-donnees" class="text-primary fw-semibold mb-1"><i class="ri-shield-user-line me-1" style="color:#5bb848"></i> {{ 'Mes données' | t }}</h5>
+      <h5 id="titre-donnees" class="text-primary fw-semibold mb-1"><i class="ri-shield-user-line me-1" style="color:var(--gs-icone)"></i> {{ 'Mes données' | t }}</h5>
       <p class="small mb-3" style="color: var(--gs-texte-doux)">
         {{ 'Vos droits sur vos informations personnelles : voir la' | t }}
         <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a>.</p>

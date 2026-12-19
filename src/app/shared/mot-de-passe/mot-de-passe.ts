@@ -18,7 +18,7 @@ function confirmationIdentique(g: AbstractControl): ValidationErrors | null {
   imports: [TPipe, ReactiveFormsModule],
   template: `
     <form class="gs-carte p-3 p-md-4" [formGroup]="form" (ngSubmit)="valider()" novalidate>
-      <h5 class="text-primary fw-semibold mb-1"><i class="ri-lock-password-line me-1" style="color:#5bb848"></i> {{ 'Mot de passe' | t }}</h5>
+      <h5 class="text-primary fw-semibold mb-1"><i class="ri-lock-password-line me-1" style="color:var(--gs-icone)"></i> {{ 'Mot de passe' | t }}</h5>
       <p class="small mb-3" style="color: var(--gs-texte-doux)">{{ '8 caractères minimum.' | t }}</p>
       <div class="row g-3">
         <div class="col-md-4">

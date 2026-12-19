@@ -28,11 +28,12 @@ import { TPipe } from './traduction';
     .prefs { display: inline-flex; gap: .35rem; align-items: center; }
     .pref { display: inline-flex; align-items: center; gap: .25rem; height: 34px; min-width: 34px; padding: 0 .55rem;
             border-radius: 9px; border: 1px solid var(--gs-bordure); background: transparent; color: var(--gs-texte);
-            font-size: .82rem; font-weight: 600; line-height: 1; cursor: pointer; }
+            font-size: .82rem; font-weight: 700; line-height: 1; cursor: pointer; }
     .pref i { font-size: 1rem; }
-    .pref:hover { border-color: var(--gs-accent); }
-    .pref:focus-visible { outline: 2px solid var(--gs-accent); outline-offset: 2px; }
-    .sur-fonce .pref { color: #eaf6f9; border-color: rgba(234, 246, 249, .3); }
+    .pref:hover { border-color: var(--gs-texte); }
+    .pref:focus-visible { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
+    .sur-fonce .pref { color: var(--nj-sur-marque); border-color: rgba(243, 246, 242, .3); }
+    .sur-fonce .pref:hover { border-color: var(--nj-or); }
   `,
 })
 export class PreferencesAffichage {
