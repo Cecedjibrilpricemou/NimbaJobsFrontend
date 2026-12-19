@@ -17,7 +17,7 @@ import { AuthService } from '../../services/Auth/auth-service';
 import { OffreModel } from '../../models/offre/offre-model';
 import { MessageModel } from '../../models/message-model/message-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
-import { infoTypeOffre, TypeOffre, TYPES_OFFRE } from '../../shared/type-offre';
+import { EXPERIENCES, infoExperience, infoTypeOffre, TypeOffre, TYPES_OFFRE } from '../../shared/type-offre';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ParametresService } from '../../services/parametres/parametres-service';
 import { Logo } from '../../shared/logo/logo';
@@ -78,6 +78,8 @@ export class Acceuil implements OnInit, AfterViewInit {
 
   readonly infoStatutOffre = infoStatutOffre;
   readonly infoTypeOffre = infoTypeOffre;
+  readonly infoExperience = infoExperience;
+  readonly EXPERIENCES = EXPERIENCES;
   readonly TYPES_OFFRE = TYPES_OFFRE;
   /**
    * Raccourcis de recherche sous la barre du bandeau : les villes qui ont le plus d'offres
@@ -116,6 +118,8 @@ export class Acceuil implements OnInit, AfterViewInit {
   /** Filtres panafricains : pays et mode de travail */
   readonly pays = signal('');
   readonly mode = signal('');
+  /** Expérience demandée (débutant, 2 à 5 ans, confirmé, cadre) */
+  readonly experience = signal('');
   readonly MODES_TRAVAIL = MODES_TRAVAIL;
   readonly infoMode = infoMode;
   /** Priorité 2 : filtre par type (stage, emploi, alternance, freelance) */
@@ -138,12 +142,13 @@ export class Acceuil implements OnInit, AfterViewInit {
       .filter((o) => this.afficherExpirees() || o.statut !== 'expire')
       .filter((o) => !this.pays() || o.pays === this.pays())
       .filter((o) => !this.mode() || (o.mode_travail ?? 'sur_site') === this.mode())
+      .filter((o) => !this.experience() || o.experience === this.experience())
       .filter((o) => !this.typeFiltre() || (o.type ?? 'stage') === this.typeFiltre())
       .filter((o) => !terme || `${o.titre} ${o.description} ${o.entreprise_nom} ${o.domaine ?? ''} ${o.location ?? ''}`.toLowerCase().includes(terme))
       .sort((a, b) => (ordre[a.statut] ?? 3) - (ordre[b.statut] ?? 3));
   });
   readonly offresAffichees = computed(() => this.offresFiltrees().slice(0, this.limite()));
-  readonly filtresActifs = computed(() => !!(this.recherche() || this.pays() || this.mode() || this.typeFiltre() || this.afficherExpirees()));
+  readonly filtresActifs = computed(() => !!(this.recherche() || this.pays() || this.mode() || this.experience() || this.typeFiltre() || this.afficherExpirees()));
 
   /** Nombre d'offres ouvertes par type (affiché sur les pastilles du filtre) */
   compterType(type: '' | TypeOffre): number {
@@ -236,6 +241,7 @@ export class Acceuil implements OnInit, AfterViewInit {
     this.recherche.set('');
     this.pays.set('');
     this.mode.set('');
+    this.experience.set('');
     this.typeFiltre.set('');
     this.afficherExpirees.set(false);
     this.limite.set(OFFRES_PAR_PAGE);

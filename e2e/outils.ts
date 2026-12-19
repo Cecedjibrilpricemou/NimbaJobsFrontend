@@ -15,13 +15,13 @@ export const OFFRES = [
     id: 101, entreprise_id: 7, titre: 'Stage développeur Angular', description: 'Développement d’interfaces Angular.',
     location: 'Conakry', pays: 'Guinée', mode_travail: 'sur_site', duree: '3 mois', salaire: null, devise: null,
     statut: 'en_cours', date_debut: '2026-11-01', date_fin: '2027-03-01', type: 'stage', domaine: 'Informatique',
-    niveau_requis: 'Licence (Bac+3)', created_at: '2026-11-01T08:00:00Z', entreprise, entreprise_nom: entreprise.nom_entreprise,
+    niveau_requis: 'Licence (Bac+3)', experience: 'debutant', created_at: '2026-11-01T08:00:00Z', entreprise, entreprise_nom: entreprise.nom_entreprise,
   },
   {
     id: 102, entreprise_id: 7, titre: 'Comptable junior', description: 'Tenue de la comptabilité.',
     location: 'Dakar', pays: 'Sénégal', mode_travail: 'hybride', duree: 'CDI', salaire: '450000', devise: 'XOF',
     statut: 'en_cours', date_debut: '2026-11-15', date_fin: '2027-06-01', type: 'emploi', domaine: 'Finance et comptabilité',
-    niveau_requis: 'Master', created_at: '2026-11-10T08:00:00Z', entreprise, entreprise_nom: entreprise.nom_entreprise,
+    niveau_requis: 'Master', experience: 'intermediaire', created_at: '2026-11-10T08:00:00Z', entreprise, entreprise_nom: entreprise.nom_entreprise,
   },
 ];
 

@@ -8,7 +8,7 @@ import { ParametresService } from '../../services/parametres/parametres-service'
 import { NotificationService } from '../../services/notification/notification-service';
 import { OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
-import { infoTypeOffre } from '../../shared/type-offre';
+import { infoExperience, infoTypeOffre } from '../../shared/type-offre';
 import { EntetePublique } from '../../shared/entete-publique/entete-publique';
 import { infoMode, lieuOffre, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
 import { Seo } from '../../shared/seo';
@@ -44,6 +44,7 @@ export class OffrePublique implements OnInit {
 
   readonly statut = computed(() => infoStatutOffre(this.offre()?.statut ?? ''));
   readonly type = computed(() => infoTypeOffre(this.offre()?.type));
+  readonly experience = computed(() => infoExperience(this.offre()?.experience));
   readonly ouverte = computed(() => !!this.offre() && this.offre()!.statut !== 'expire');
   /** Seuls les candidats (ou visiteurs) postulent ; une entreprise ou l'admin consulte. */
   readonly peutPostuler = computed(() => !['entreprise', 'admin'].includes(this.auth.session()?.role ?? ''));
