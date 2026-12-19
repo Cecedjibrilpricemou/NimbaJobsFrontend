@@ -265,8 +265,15 @@
               <li><i class="ri-map-pin-line"></i> {{ offre | lieuOffre }}</li>
               <li><i class="ri-time-line"></i> {{ offre.duree }}</li>
               @if (infoExperience(offre.experience); as e) { <li><i class="ri-medal-line"></i> {{ e.court | t }}</li> }
+              @if (offre.type === 'bourse' && libellesCouverture(offre.couverture).length) {
+              <li><i class="ri-hand-heart-line"></i> {{ 'Couvre :' | t }} @for (c of libellesCouverture(offre.couverture); track c.valeur; let dernier = $last) { {{ c.libelle | t }}{{ dernier ? '' : ', ' }} }</li>
+              }
               @if (offre.lien_candidature || !offre.entreprise_id) { <li><i class="ri-external-link-line"></i> {{ 'Candidature sur le site de l\'organisme' | t }}</li> }
+              @if (offre.type === 'bourse') {
+              <li><i class="ri-calendar-close-line"></i> {{ 'Date limite :' | t }} {{ offre.date_fin | date: 'd MMM yyyy' }}</li>
+              } @else {
               <li><i class="ri-calendar-line"></i> {{ 'Dès le' | t }} {{ offre.date_debut | date: 'd MMM yyyy' }}</li>
+              }
             </ul>
             <p class="description-offre">{{ offre.description }}</p>
             @if (offre.statut === 'expire') {

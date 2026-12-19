@@ -16,6 +16,11 @@ h1, h2 { font-family: var(--nj-police-titre); }
 .criteres { display: flex; flex-wrap: wrap; gap: 1rem 2rem; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--nj-bordure); }
 .criteres dt { font-size: .9rem; color: var(--nj-encre-douce); font-weight: 400; }
 .criteres dd { margin: 0; color: var(--nj-encre); font-weight: 700; }
+/* Lot 3 : ce que couvre la bourse */
+.couverture { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.couverture li { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .75rem; border-radius: 8px;
+                 background: var(--nj-surface-douce); color: var(--nj-encre); font-weight: 600; font-size: .95rem; }
+.couverture i { color: var(--nj-lien); }
 .description { white-space: pre-line; color: var(--nj-encre); font-size: 1.05rem; line-height: 1.7; margin: 0; max-width: 70ch; }
 .petit { color: var(--nj-encre-douce); font-size: .92rem; }
 

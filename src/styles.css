@@ -288,6 +288,8 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .badge-type-alternance { background: var(--nj-attente-fond); color: var(--nj-attente); }
 .badge-type-freelance  { background: rgba(160, 82, 45, .12); color: #8a4b22; }  /* terre de latérite */
 [data-theme="sombre"] .badge-type-freelance { background: rgba(240, 167, 122, .14); color: #f0a77a; }
+.badge-type-bourse     { background: rgba(242, 183, 5, .18); color: #6f5200; }  /* or de la marque */
+[data-theme="sombre"] .badge-type-bourse { background: rgba(242, 201, 76, .14); color: #f2c94c; }
 
 /* Choix sous forme de pastilles (type d'offre, type de profil) */
 .gs-choix { display: flex; flex-wrap: wrap; gap: .5rem; }

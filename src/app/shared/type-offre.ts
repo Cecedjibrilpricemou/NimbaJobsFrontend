@@ -2,17 +2,32 @@
  * Priorité 2 — types d'offre et listes de référence.
  * La plateforme ne sert plus seulement aux stages : elle met aussi en
  * relation des jeunes diplômés et des professionnels avec des emplois,
- * des alternances et des missions freelance.
+ * des alternances, des missions freelance et des bourses d'études (lot 3).
  * (Mêmes valeurs que Offre::TYPES côté API.)
  */
-export type TypeOffre = 'stage' | 'emploi' | 'alternance' | 'freelance';
+export type TypeOffre = 'stage' | 'emploi' | 'alternance' | 'freelance' | 'bourse';
 
 export const TYPES_OFFRE: { valeur: TypeOffre; libelle: string; icone: string; badge: string }[] = [
   { valeur: 'stage',      libelle: 'Stage',      icone: 'ri-graduation-cap-line', badge: 'badge-type badge-type-stage' },
   { valeur: 'emploi',     libelle: 'Emploi',     icone: 'ri-briefcase-4-line',    badge: 'badge-type badge-type-emploi' },
   { valeur: 'alternance', libelle: 'Alternance', icone: 'ri-repeat-line',         badge: 'badge-type badge-type-alternance' },
   { valeur: 'freelance',  libelle: 'Freelance',  icone: 'ri-user-star-line',      badge: 'badge-type badge-type-freelance' },
+  { valeur: 'bourse',     libelle: 'Bourse',     icone: 'ri-book-open-line',      badge: 'badge-type badge-type-bourse' },
 ];
+
+/** Ce que couvre une bourse (mêmes valeurs que Offre::COUVERTURES côté API). */
+export const COUVERTURES = [
+  { valeur: 'scolarite',  libelle: 'Frais de scolarité',  icone: 'ri-school-line' },
+  { valeur: 'allocation', libelle: 'Allocation mensuelle', icone: 'ri-wallet-3-line' },
+  { valeur: 'logement',   libelle: 'Logement',             icone: 'ri-home-4-line' },
+  { valeur: 'voyage',     libelle: 'Billet d\'avion',      icone: 'ri-plane-line' },
+  { valeur: 'assurance',  libelle: 'Assurance santé',      icone: 'ri-heart-pulse-line' },
+] as const;
+
+/** Libellés de ce que couvre la bourse, dans l'ordre de la liste. */
+export function libellesCouverture(valeurs?: string[] | null): { valeur: string; libelle: string; icone: string }[] {
+  return COUVERTURES.filter((c) => valeurs?.includes(c.valeur));
+}
 
 export function infoTypeOffre(type?: string | null) {
   return TYPES_OFFRE.find((t) => t.valeur === type) ?? TYPES_OFFRE[0];

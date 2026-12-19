@@ -17,7 +17,7 @@ import { AuthService } from '../../services/Auth/auth-service';
 import { OffreModel } from '../../models/offre/offre-model';
 import { MessageModel } from '../../models/message-model/message-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
-import { EXPERIENCES, infoExperience, infoTypeOffre, TypeOffre, TYPES_OFFRE } from '../../shared/type-offre';
+import { EXPERIENCES, infoExperience, infoTypeOffre, libellesCouverture, TypeOffre, TYPES_OFFRE } from '../../shared/type-offre';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ParametresService } from '../../services/parametres/parametres-service';
 import { Logo } from '../../shared/logo/logo';
@@ -79,6 +79,7 @@ export class Acceuil implements OnInit, AfterViewInit {
   readonly infoStatutOffre = infoStatutOffre;
   readonly infoTypeOffre = infoTypeOffre;
   readonly infoExperience = infoExperience;
+  readonly libellesCouverture = libellesCouverture;
   readonly EXPERIENCES = EXPERIENCES;
   readonly TYPES_OFFRE = TYPES_OFFRE;
   /**

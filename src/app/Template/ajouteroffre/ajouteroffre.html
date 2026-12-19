@@ -5,7 +5,7 @@
 <p class="gs-sous-titre">
   @if (modeEdition) { {{ 'Les modifications sont visibles immédiatement sur l’accueil.' | t }} }
   @else if (espaceAdmin) { {{ 'Pour un organisme sans compte sur la plateforme : les candidats postulent sur son site, via le lien que vous indiquez.' | t }} }
-  @else { {{ 'Stage, emploi, alternance ou mission : les candidats pourront postuler dès la publication.' | t }} }
+  @else { {{ 'Stage, emploi, alternance, mission ou bourse : les candidats pourront postuler dès la publication.' | t }} }
 </p>
 
 @if (chargement()) {
@@ -37,11 +37,11 @@
     <div class="col-md-8">
       <label for="titre" class="form-label fw-semibold">{{ 'Titre de l\'offre' | t }} <span class="text-danger">*</span></label>
       <input id="titre" type="text" class="form-control" formControlName="titre" [class.is-invalid]="invalide('titre')"
-        [placeholder]="'Ex : Développeur web junior, Comptable, Chargé de clientèle…' | t">
+        [placeholder]="(bourse ? 'Ex : Bourse de master en santé publique' : 'Ex : Développeur web junior, Comptable, Chargé de clientèle…') | t">
       <div class="invalid-feedback">{{ 'Le titre est obligatoire.' | t }}</div>
     </div>
     <div class="col-md-4">
-      <label for="pays" class="form-label fw-semibold">{{ 'Pays' | t }} <span class="text-danger">*</span></label>
+      <label for="pays" class="form-label fw-semibold">{{ (bourse ? 'Pays d\'études' : 'Pays') | t }} <span class="text-danger">*</span></label>
       <select id="pays" class="form-select" formControlName="pays" [class.is-invalid]="invalide('pays')">
         <option value="" disabled>{{ 'Choisir…' | t }}</option>
         @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
@@ -49,6 +49,7 @@
       <div class="invalid-feedback">{{ 'Le pays est obligatoire.' | t }}</div>
     </div>
 
+    @if (!bourse) {
     <div class="col-md-8">
       <span class="form-label fw-semibold d-block" id="libelle-mode">{{ 'Mode de travail' | t }} <span class="text-danger">*</span></span>
       <div class="gs-choix" role="radiogroup" aria-labelledby="libelle-mode">
@@ -58,10 +59,11 @@
         }
       </div>
     </div>
-    <div class="col-md-4">
-      <label for="location" class="form-label fw-semibold">{{ 'Ville' | t }} @if (!teletravail) { <span class="text-danger">*</span> } @else { <small class="fw-normal" style="color: var(--gs-gris)">{{ 'facultatif' | t }}</small> }</label>
+    }
+    <div class="col-12" [class.col-md-4]="!bourse" [class.col-md-8]="bourse">
+      <label for="location" class="form-label fw-semibold">{{ (bourse ? 'Ville ou établissement' : 'Ville') | t }} @if (!teletravail && !bourse) { <span class="text-danger">*</span> } @else { <small class="fw-normal" style="color: var(--gs-gris)">{{ 'facultatif' | t }}</small> }</label>
       <input id="location" type="text" class="form-control" formControlName="location" [class.is-invalid]="invalide('location')"
-        [placeholder]="teletravail ? 'Facultatif en télétravail' : 'Ex : Plateau, Dakar'">
+        [placeholder]="(bourse ? 'Ex : Rabat, Université Mohammed V' : teletravail ? 'Facultatif en télétravail' : 'Ex : Plateau, Dakar') | t">
       <div class="invalid-feedback">{{ 'La ville est obligatoire (sauf en télétravail).' | t }}</div>
     </div>
 
@@ -74,13 +76,14 @@
       </datalist>
       <small style="color: var(--gs-texte-doux)">{{ 'Aide les candidats à trouver votre offre.' | t }}</small>
     </div>
-    <div class="col-md-3">
-      <label for="niveau_requis" class="form-label fw-semibold">{{ 'Niveau requis' | t }}</label>
+    <div class="col-12" [class.col-md-3]="!bourse" [class.col-md-6]="bourse">
+      <label for="niveau_requis" class="form-label fw-semibold">{{ (bourse ? 'Niveau d\'études requis' : 'Niveau requis') | t }}</label>
       <select id="niveau_requis" class="form-select" formControlName="niveau_requis">
         <option value="">{{ 'Tous niveaux' | t }}</option>
         @for (n of NIVEAUX; track n) { <option [value]="n">{{ n }}</option> }
       </select>
     </div>
+    @if (!bourse) {
     <div class="col-md-3">
       <label for="experience" class="form-label fw-semibold">{{ 'Expérience demandée' | t }}</label>
       <select id="experience" class="form-select" formControlName="experience">
@@ -88,26 +91,28 @@
         @for (e of EXPERIENCES; track e.valeur) { <option [value]="e.valeur">{{ e.libelle | t }}</option> }
       </select>
     </div>
+    }
 
-    <div class="col-md-3">
-      <label for="date_debut" class="form-label fw-semibold">{{ 'Début' | t }} <span class="text-danger">*</span></label>
+    <div class="col-12" [class.col-md-3]="!bourse" [class.col-md-4]="bourse">
+      <label for="date_debut" class="form-label fw-semibold">{{ (bourse ? 'Ouverture des candidatures' : 'Début') | t }} <span class="text-danger">*</span></label>
       <input id="date_debut" type="date" class="form-control" formControlName="date_debut" [class.is-invalid]="invalide('date_debut')">
       <div class="invalid-feedback">{{ 'Date obligatoire.' | t }}</div>
     </div>
-    <div class="col-md-3">
-      <label for="date_fin" class="form-label fw-semibold">{{ 'Fin' | t }} <span class="text-danger">*</span></label>
+    <div class="col-12" [class.col-md-3]="!bourse" [class.col-md-4]="bourse">
+      <label for="date_fin" class="form-label fw-semibold">{{ (bourse ? 'Date limite de candidature' : 'Fin') | t }} <span class="text-danger">*</span></label>
       <input id="date_fin" type="date" class="form-control" formControlName="date_fin"
         [class.is-invalid]="invalide('date_fin') || (formajoutoffre.hasError('datesIncoherentes') && formajoutoffre.get('date_fin')?.touched)">
       <div class="invalid-feedback">
         {{ formajoutoffre.hasError('datesIncoherentes') ? 'La fin doit être après le début.' : 'Date obligatoire.' }}
       </div>
     </div>
-    <div class="col-md-3">
-      <label for="duree" class="form-label fw-semibold">{{ 'Durée' | t }} <span class="text-danger">*</span></label>
+    <div class="col-12" [class.col-md-3]="!bourse" [class.col-md-4]="bourse">
+      <label for="duree" class="form-label fw-semibold">{{ (bourse ? 'Durée de la bourse' : 'Durée') | t }} <span class="text-danger">*</span></label>
       <input id="duree" type="text" class="form-control" formControlName="duree" [class.is-invalid]="invalide('duree')"
-        [placeholder]="'Ex : 3 mois, CDI' | t" maxlength="10">
+        [placeholder]="(bourse ? 'Ex : 2 ans' : 'Ex : 3 mois, CDI') | t" maxlength="10">
       <div class="invalid-feedback">{{ 'Durée obligatoire (10 caractères max).' | t }}</div>
     </div>
+    @if (!bourse) {
     <div class="col-md-3">
       <label for="salaire" class="form-label fw-semibold">{{ libelleRemuneration }}</label>
       <div class="input-group">
@@ -119,11 +124,24 @@
       </div>
       <div class="invalid-feedback d-block" [class.d-none]="!invalide('salaire')">{{ 'Montant invalide.' | t }}</div>
     </div>
+    } @else {
+    <!-- Lot 3 : ce que couvre la bourse -->
+    <div class="col-12">
+      <span class="form-label fw-semibold d-block" id="libelle-couverture">{{ 'Ce que couvre la bourse' | t }}</span>
+      <div class="gs-choix" role="group" aria-labelledby="libelle-couverture">
+        @for (c of COUVERTURES; track c.valeur) {
+        <input type="checkbox" [id]="'couverture-' + c.valeur" [checked]="couverture().includes(c.valeur)" (change)="basculerCouverture(c.valeur)">
+        <label [for]="'couverture-' + c.valeur"><i [class]="c.icone"></i>{{ c.libelle | t }}</label>
+        }
+      </div>
+      <small style="color: var(--gs-texte-doux)">{{ 'Précisez les montants et les conditions dans la description.' | t }}</small>
+    </div>
+    }
 
     <div class="col-12">
       <label for="description" class="form-label fw-semibold">{{ 'Description' | t }} <span class="text-danger">*</span></label>
       <textarea id="description" rows="7" class="form-control" formControlName="description" [class.is-invalid]="invalide('description')"
-        [placeholder]="'Missions, compétences recherchées, avantages…' | t"></textarea>
+        [placeholder]="(bourse ? 'Conditions pour candidater, pièces à fournir, montant de l\'allocation…' : 'Missions, compétences recherchées, avantages…') | t"></textarea>
       <div class="d-flex justify-content-between mt-1">
         <small class="text-danger">
           @if (invalide('description')) { {{ 'La description doit contenir au moins' | t }} {{ DESCRIPTION_MIN }} {{ 'caractères.' | t }} }

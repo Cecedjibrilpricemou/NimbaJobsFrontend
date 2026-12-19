@@ -7,8 +7,10 @@ export interface OffreModel {
     /** Page (https) où l'on postule hors de Nimba Jobs ; null = postuler sur Nimba Jobs */
     lien_candidature?: string | null;
     titre: string;
-    /** Priorité 2 : stage | emploi | alternance | freelance */
-    type: 'stage' | 'emploi' | 'alternance' | 'freelance';
+    /** Priorité 2 : stage | emploi | alternance | freelance ; lot 3 : bourse */
+    type: 'stage' | 'emploi' | 'alternance' | 'freelance' | 'bourse';
+    /** Bourse : ce qu'elle couvre (scolarite, allocation, logement, voyage, assurance) */
+    couverture?: string[] | null;
     domaine: string | null;
     niveau_requis: string | null;
     /** Expérience demandée (null = non précisé) */
