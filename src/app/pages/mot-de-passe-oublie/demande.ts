@@ -18,7 +18,7 @@ import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
   selector: 'app-mdp-demande',
   imports: [TPipe, ReactiveFormsModule, RouterLink, AuthLayout],
   template: `
-    <app-auth-layout surtitre="Mot de passe oublié" accroche="Pas de panique, on vous remet en selle." [arguments]="arguments">
+    <app-auth-layout accroche="Pas de panique, on vous remet en selle." [arguments]="arguments">
       <span class="auth-etape">{{ 'Étape 1 sur 3' | t }}</span>
       <h2 class="auth-titre">{{ 'Mot de passe oublié ?' | t }}</h2>
       <p class="auth-sous-titre">{{ 'Saisissez l\\'adresse email de votre compte : nous vous enverrons un code à 6 chiffres pour choisir un nouveau mot de passe.' | t }}</p>
@@ -45,7 +45,7 @@ import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
           @if (enCours()) {
           <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Envoi du code…' | t }}
           } @else {
-          {{ 'Recevoir le code' | t }} <i class="ri-arrow-right-line"></i>
+          {{ 'Recevoir le code' | t }}
           }
         </button>
       </form>

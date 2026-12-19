@@ -3,7 +3,6 @@ import { Espace } from '../../shared/connexion';
 
 /** Textes et panneau de chaque portail de connexion (route data "espace"). */
 export interface ConfigPortail {
-  surtitre: string;
   accroche: string;
   titre: string;
   sousTitre: string;
@@ -15,9 +14,8 @@ export interface ConfigPortail {
 
 export const PORTAILS: Record<Espace, ConfigPortail> = {
   candidat: {
-    surtitre: 'Espace candidat',
     accroche: 'Votre prochaine opportunité commence ici.',
-    titre: 'Connexion',
+    titre: 'Connexion candidat',
     sousTitre: 'Heureux de vous revoir ! Accédez à votre espace pour postuler et suivre vos candidatures.',
     placeholderEmail: 'vous@exemple.com',
     arguments: [
@@ -27,7 +25,6 @@ export const PORTAILS: Record<Espace, ConfigPortail> = {
     ],
   },
   pro: {
-    surtitre: 'Espace professionnel',
     accroche: 'Recrutez les talents de demain.',
     titre: 'Connexion professionnelle',
     sousTitre: 'Accédez à l’espace de votre entreprise : offres, candidatures reçues, entretiens.',
@@ -39,7 +36,6 @@ export const PORTAILS: Record<Espace, ConfigPortail> = {
     ],
   },
   admin: {
-    surtitre: 'Back-office',
     accroche: 'Administration de la plateforme.',
     description: 'Gestion des comptes, des offres, des candidatures et des paramètres du site.',
     titre: 'Back-office',
