@@ -10,32 +10,33 @@
 .kyc-bandeau { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 1.15rem; border-radius: 14px; margin-top: 1.25rem; }
 .kyc-bandeau > i { font-size: 1.6rem; line-height: 1; }
 .kyc-bandeau p { margin: .2rem 0 0; color: var(--gs-texte); }
-.kyc-bandeau.info { background: rgba(7, 51, 65, .06); }
+.kyc-bandeau.info { background: var(--gs-teinte); }
 .kyc-bandeau.info > i { color: var(--gs-primaire-texte); }
-.kyc-bandeau.attente { background: #fdf8ea; }
-.kyc-bandeau.attente > i { color: var(--gs-avertissement); }
-.kyc-bandeau.succes { background: rgba(129, 216, 111, .16); }
-.kyc-bandeau.succes > i { color: #3d9a2b; }
-.kyc-bandeau.danger { background: rgba(220, 53, 69, .07); }
-.kyc-bandeau.danger > i { color: var(--gs-danger); }
-.kyc-motif { margin-top: .6rem; padding: .6rem .85rem; border-left: 3px solid var(--gs-avertissement); background: var(--gs-surface); border-radius: 8px; font-size: .92rem; }
+.kyc-bandeau.attente { background: var(--nj-attente-fond); }
+.kyc-bandeau.attente > i { color: var(--nj-attente); }
+.kyc-bandeau.succes { background: var(--nj-succes-fond); }
+.kyc-bandeau.succes > i { color: var(--nj-succes); }
+.kyc-bandeau.danger { background: var(--nj-danger-fond); }
+.kyc-bandeau.danger > i { color: var(--nj-danger); }
+.kyc-motif { margin-top: .6rem; padding: .6rem .85rem; border-left: 3px solid var(--nj-or); background: var(--gs-surface); border-radius: 8px; font-size: .92rem; }
 
 .kyc-piece { display: flex; gap: 1rem; align-items: center; padding: 1rem 0; border-top: 1px solid var(--gs-bordure); }
 .kyc-piece:first-child { border-top: 0; padding-top: .25rem; }
 .kyc-piece-icone { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
                    background: var(--gs-fond); color: var(--gs-primaire-texte); font-size: 1.3rem; }
-.kyc-piece-icone.ok { background: rgba(129, 216, 111, .18); color: #3d9a2b; }
-.kyc-piece-icone.ko { background: rgba(220, 53, 69, .08); color: var(--gs-danger); }
+.kyc-piece-icone.ok { background: var(--nj-succes-fond); color: var(--nj-succes); }
+.kyc-piece-icone.ko { background: var(--nj-danger-fond); color: var(--nj-danger); }
 .kyc-piece-corps { flex: 1; min-width: 0; }
 .kyc-piece-titre { font-weight: 600; color: var(--gs-texte); }
 .kyc-piece-fichier { font-size: .85rem; color: var(--gs-texte-doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kyc-piece-commentaire { font-size: .85rem; color: #b02a37; margin-top: .25rem; }
+.kyc-piece-commentaire { font-size: .85rem; color: var(--nj-danger); margin-top: .25rem; }
 .kyc-piece-actions { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
-.kyc-tag { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--gs-texte-doux); margin-left: .4rem; }
-.kyc-tag.requis { color: var(--gs-primaire-texte); }
+.kyc-tag { font-size: .85rem; font-weight: 400; color: var(--gs-texte-doux); margin-left: .4rem; }
+.kyc-tag.requis { color: var(--gs-primaire-texte); font-weight: 600; }
 
 .kyc-infos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .9rem 1.5rem; margin: 0; }
-.kyc-infos dt { font-size: .78rem; font-weight: 600; color: var(--gs-texte-doux); text-transform: uppercase; letter-spacing: .03em; }
+.kyc-infos dt { font-size: .88rem; font-weight: 400; color: var(--gs-texte-doux); }
+.kyc-infos dd { font-weight: 600; }
 .kyc-infos dd { margin: .1rem 0 0; color: var(--gs-texte); word-break: break-word; }
 
 .kyc-historique { list-style: none; padding: 0; margin: 0; }
@@ -45,7 +46,7 @@
 
 .kyc-soumission { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 1rem; align-items: center; justify-content: space-between;
                   flex-wrap: wrap; padding: 1rem 1.15rem; background: var(--gs-surface); border: 1px solid var(--gs-bordure); border-radius: 14px;
-                  box-shadow: 0 -6px 20px rgba(7, 51, 65, .06); }
+                  box-shadow: 0 -6px 20px rgba(18, 53, 43, .08); }
 .kyc-soumission ul { margin: .25rem 0 0; padding-left: 1.1rem; font-size: .88rem; color: var(--gs-texte-doux); }
 
 @media (max-width: 575.98px) {

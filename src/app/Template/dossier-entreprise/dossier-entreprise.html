@@ -1,5 +1,4 @@
 <h2 class="gs-titre-page">{{ 'Mon dossier entreprise' | t }}</h2>
-<div class="gs-trait"></div>
 <p class="gs-sous-titre">{{ 'Nous vérifions chaque entreprise avant d\'activer son compte : les candidats savent ainsi à qui ils s\'adressent.' | t }}</p>
 
 @if (chargement()) {
@@ -40,7 +39,7 @@
   <div class="kyc-bandeau succes"><i class="ri-shield-check-line"></i>
     <div class="flex-grow-1"><strong>{{ 'Entreprise vérifiée' | t }}</strong>
       <p>{{ 'Votre compte est actif depuis le' | t }} {{ d.entreprise.decide_le | date: 'd MMMM y' }} : vos offres affichent le badge « Entreprise vérifiée ».</p>
-      <button type="button" class="btn btn-primary btn-sm mt-2" (click)="allerAuTableauDeBord()">{{ 'Accéder à mon espace' | t }} <i class="ri-arrow-right-line"></i></button></div></div>
+      <button type="button" class="btn btn-primary btn-sm mt-2" (click)="allerAuTableauDeBord()">{{ 'Accéder à mon espace' | t }}</button></div></div>
   }
   @case ('annuler') {
   <div class="kyc-bandeau danger"><i class="ri-forbid-line"></i>
@@ -61,7 +60,7 @@
       @for (piece of d.pieces; track piece.type) {
       <div class="kyc-piece">
         <div class="kyc-piece-icone" [class.ok]="piece.document?.statut === 'conforme'" [class.ko]="piece.document?.statut === 'non_conforme'">
-          <i [class]="piece.document ? (piece.document.mime === 'application/pdf' ? 'ri-file-pdf-2-line' : 'ri-image-line') : 'ri-upload-cloud-2-line'"></i>
+          <i [class]="piece.document ? (piece.document.mime === 'application/pdf' ? 'ri-file-pdf-line' : 'ri-image-line') : 'ri-upload-cloud-2-line'"></i>
         </div>
         <div class="kyc-piece-corps">
           <div class="kyc-piece-titre">{{ piece.libelle | t }}
@@ -123,7 +122,7 @@
           @if (d.entreprise.resp_representant_legal) { <small class="d-block" style="color: var(--gs-texte-doux)">{{ 'Représentant légal' | t }}</small> }</dd></div>
         <div><dt>{{ 'Contact du responsable' | t }}</dt><dd>{{ d.entreprise.resp_email }}<br>{{ d.entreprise.resp_telephone }}</dd></div>
         <div><dt>{{ 'Email de connexion' | t }}</dt><dd>{{ d.compte.email }}
-          @if (d.compte.email_verifie) { <i class="ri-checkbox-circle-fill" style="color:#3d9a2b" [title]="'Email vérifié' | t"></i> }</dd></div>
+          @if (d.compte.email_verifie) { <i class="ri-checkbox-circle-fill" style="color: var(--nj-succes)" [title]="'Email vérifié' | t"></i> }</dd></div>
       </dl>
       } @else {
       <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
@@ -243,7 +242,7 @@
 <div class="kyc-soumission">
   <div>
     @if (pret()) {
-    <strong><i class="ri-checkbox-circle-line" style="color:#3d9a2b"></i> {{ 'Dossier complet' | t }}</strong>
+    <strong><i class="ri-checkbox-circle-line" style="color: var(--nj-succes)"></i> {{ 'Dossier complet' | t }}</strong>
     <div class="small" style="color: var(--gs-texte-doux)">{{ 'Vous pouvez l\'envoyer à notre équipe de vérification.' | t }}</div>
     } @else {
     <strong>{{ 'Encore quelques éléments' | t }}</strong>
