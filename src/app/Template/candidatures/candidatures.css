@@ -14,16 +14,16 @@ a.titre:hover { text-decoration: underline; }
 .frise .libelle { font-size: .78rem; color: var(--gs-texte-doux); font-weight: 600; }
 .frise li.fait .point { background: var(--gs-accent); border-color: var(--gs-accent); color: var(--gs-primaire); }
 .frise li.fait::before, .frise li.actuel::before, .frise li.refus::before { background: var(--gs-accent); }
-.frise li.actuel .point { border-color: var(--gs-primaire); color: var(--gs-primaire-texte); box-shadow: 0 0 0 4px rgba(7, 51, 65, .08); }
+.frise li.actuel .point { border-color: var(--gs-primaire); color: var(--gs-primaire-texte); box-shadow: 0 0 0 4px var(--gs-teinte); }
 .frise li.actuel .libelle, .frise li.fait .libelle { color: var(--gs-texte); }
-.frise li.refus .point { background: rgba(220, 53, 69, .1); border-color: var(--gs-danger); color: var(--gs-danger); }
-.frise li.refus .libelle { color: #b02a37; }
+.frise li.refus .point { background: var(--nj-danger-fond); border-color: var(--nj-danger); color: var(--nj-danger); }
+.frise li.refus .libelle { color: var(--nj-danger); }
 
 .encart.refus { border-left-color: var(--gs-gris); }
 
 .rappel-entretien { display: flex; gap: .75rem; align-items: flex-start; padding: .9rem 1.1rem; border-radius: 12px;
                     background: var(--gs-primaire); color: var(--gs-sur-fonce); }
 .rappel-entretien > i { font-size: 1.4rem; color: var(--gs-accent); }
-.rappel-entretien .meta { color: rgba(245, 253, 255, .75); }
+.rappel-entretien .meta { color: var(--nj-sur-marque-doux); }
 
 @media (max-width: 480px) { .frise .libelle { font-size: .7rem; } }

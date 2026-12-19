@@ -5,22 +5,22 @@
 .form-label { color: var(--gs-texte); font-weight: 500; font-size: .92rem; margin-bottom: .25rem; }
 .aide { color: var(--gs-texte-doux); font-size: .88rem; }
 .aide a, .alerte-identite a { color: var(--gs-primaire-texte); font-weight: 600; }
-.facultatif { font-size: .72rem; font-weight: 600; color: var(--gs-texte-doux); text-transform: uppercase; letter-spacing: .04em; }
+.facultatif { font-size: .85rem; font-weight: 400; color: var(--gs-texte-doux); }
 
 .barre-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .etat-cv { display: flex; align-items: center; gap: .5rem; color: var(--gs-texte); font-size: .92rem; }
 .etat-cv i { font-size: 1.2rem; color: var(--gs-texte-doux); }
-.alerte-identite { color: #8a6500; background: #fff8e1; border: 1px solid #f3dd9b; border-radius: 10px; padding: .6rem .9rem; font-size: .92rem; }
+.alerte-identite { color: var(--nj-attente); background: var(--nj-attente-fond); border: 1px solid transparent; border-radius: 10px; padding: .6rem .9rem; font-size: .92rem; }
 
 /* Un élément de liste (expérience, formation) */
-.element { position: relative; border: 1px solid var(--gs-bordure); border-radius: 12px; padding: 2.4rem .9rem .9rem; margin-bottom: .9rem; background: #fcfeff; }
+.element { position: relative; border: 1px solid var(--gs-bordure); border-radius: 12px; padding: 2.4rem .9rem .9rem; margin-bottom: .9rem; background: var(--gs-surface-douce); }
 .outils { position: absolute; top: .45rem; right: .5rem; display: flex; gap: .25rem; }
 .outils .btn { padding: .1rem .4rem; }
 
 /* Aperçu A4 mis à l'échelle de la colonne */
 .colonne-apercu { position: sticky; top: 1rem; }
 .page-a4 { position: relative; width: 100%; overflow: hidden; background: var(--gs-surface); border-radius: 6px;
-           box-shadow: 0 6px 24px rgba(7, 51, 65, .12); border: 1px solid var(--gs-bordure); }
+           box-shadow: 0 6px 24px rgba(18, 53, 43, .12); border: 1px solid var(--gs-bordure); }
 .page-a4 iframe { position: absolute; top: 0; left: 0; width: 794px; height: 1123px; border: 0; transform-origin: 0 0; }
 
 @media (max-width: 991.98px) {

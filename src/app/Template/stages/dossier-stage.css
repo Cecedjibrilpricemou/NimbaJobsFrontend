@@ -11,9 +11,9 @@
 /* Frise des étapes */
 .frise { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0; }
 .frise li { flex: 1 1 160px; display: flex; align-items: center; gap: .45rem; padding: .55rem .75rem; border-radius: 10px;
-            background: #f3f7f8; color: var(--gs-texte-doux); font-size: .9rem; font-weight: 500; }
-.frise li.fait { background: rgba(129, 216, 111, .18); color: #2f7a20; }
-.frise li.actuel { background: var(--gs-primaire); color: #fff; }
+            background: var(--gs-surface-douce); color: var(--gs-texte-doux); font-size: .9rem; font-weight: 500; }
+.frise li.fait { background: var(--nj-succes-fond); color: var(--nj-succes); }
+.frise li.actuel { background: var(--gs-primaire); color: var(--nj-sur-marque); }
 .frise li.actuel i { color: var(--gs-accent); }
 
 /* Convention en lecture seule */
@@ -26,21 +26,21 @@
 .validation { flex: 1 1 220px; display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .85rem; border-radius: 10px;
               border: 1px dashed var(--gs-bordure); font-size: .9rem; color: var(--gs-texte-doux); }
 .validation i { font-size: 1.3rem; }
-.validation.ok { border-style: solid; border-color: rgba(129, 216, 111, .6); background: rgba(129, 216, 111, .08); color: var(--gs-texte); }
-.validation.ok i { color: #3d9a2b; }
-.bloc-validation { padding: .9rem; border-radius: 12px; background: #f5fdff; border: 1px solid var(--gs-bordure); }
+.validation.ok { border-style: solid; border-color: var(--nj-succes); background: var(--nj-succes-fond); color: var(--gs-texte); }
+.validation.ok i { color: var(--nj-succes); }
+.bloc-validation { padding: .9rem; border-radius: 12px; background: var(--gs-surface-douce); border: 1px solid var(--gs-bordure); }
 
 .encart { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .9rem; border-radius: 10px; font-size: .92rem; }
 .encart i { font-size: 1.2rem; }
-.encart.attente { color: #8a6500; background: #fff8e1; border: 1px solid #f3dd9b; }
-.encart.refus { color: #9b1c2a; background: #fdf3f4; border: 1px solid #f3c6cb; }
+.encart.attente { color: var(--nj-attente); background: var(--nj-attente-fond); }
+.encart.refus { color: var(--nj-danger); background: var(--nj-danger-fond); }
 
 /* Points d'étape */
-.nouveau-suivi { padding: .9rem; border-radius: 12px; background: #f5fdff; border: 1px solid var(--gs-bordure); margin-bottom: 1rem; }
+.nouveau-suivi { padding: .9rem; border-radius: 12px; background: var(--gs-surface-douce); border: 1px solid var(--gs-bordure); margin-bottom: 1rem; }
 .suivi { border-top: 1px solid var(--gs-bordure); padding: .85rem 0; }
 .suivi header { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; color: var(--gs-primaire-texte); }
-.commentaire { display: flex; gap: .55rem; padding: .6rem .8rem; border-left: 3px solid var(--gs-accent); background: rgba(129, 216, 111, .08); border-radius: 0 8px 8px 0; }
-.commentaire i { color: #3d9a2b; font-size: 1.1rem; }
+.commentaire { display: flex; gap: .55rem; padding: .6rem .8rem; border-left: 3px solid var(--gs-accent); background: var(--gs-surface-douce); border-radius: 0 8px 8px 0; }
+.commentaire i { color: var(--gs-icone); font-size: 1.1rem; }
 
 /* Évaluation */
 .critere { border: 0; padding: 0; margin-bottom: .8rem; }
@@ -48,13 +48,13 @@
 .grille { list-style: none; padding: 0; margin: 0 0 1rem; }
 .grille li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--gs-bordure); }
 .note { font-weight: 600; font-size: .88rem; padding: .1rem .55rem; border-radius: 50rem; }
-.note.n1 { background: rgba(220, 53, 69, .12); color: #b02a37; }
-.note.n2 { background: rgba(228, 171, 0, .14); color: #9a7400; }
-.note.n3 { background: rgba(140, 176, 223, .22); color: #2c5a92; }
-.note.n4 { background: rgba(129, 216, 111, .2); color: #2f7a20; }
+.note.n1 { background: var(--nj-danger-fond); color: var(--nj-danger); }
+.note.n2 { background: var(--nj-attente-fond); color: var(--nj-attente); }
+.note.n3 { background: var(--nj-info-fond); color: var(--nj-info); }
+.note.n4 { background: var(--nj-succes-fond); color: var(--nj-succes); }
 
-.attestation { border: 1px solid rgba(129, 216, 111, .6); }
-.attestation .code { font-family: monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; color: var(--gs-primaire-texte); }
+.attestation { border: 1px solid var(--nj-succes); }
+.attestation .code { font-family: var(--nj-police-titre); font-variant-numeric: tabular-nums; font-size: 1.2rem; font-weight: 700; letter-spacing: .03em; color: var(--gs-primaire-texte); }
 
 /* Point 15 : avis sur l'entreprise */
 .avis-criteres { display: grid; gap: .4rem; }
