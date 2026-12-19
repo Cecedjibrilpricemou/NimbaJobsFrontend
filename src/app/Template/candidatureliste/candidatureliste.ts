@@ -10,7 +10,6 @@ import { TableauCandidatures } from '../../shared/tableau-candidatures/tableau-c
   imports: [TPipe, TableauCandidatures],
   template: `
     <h2 class="gs-titre-page">{{ 'Candidatures' | t }}</h2>
-    <div class="gs-trait"></div>
     <p class="gs-sous-titre">{{ 'Toutes les candidatures envoyées sur la plateforme.' | t }}</p>
     @if (chargement()) {
       <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
