@@ -14,6 +14,7 @@ export const EN: Record<string, string> = {
   "Créer un compte": "Sign up",
   "Menu": "Menu",
   "Ouvrir le menu": "Open menu",
+  "Fermer le menu": "Close menu",
   "Accueil": "Home",
   "Toutes les offres": "All jobs",
   "Déconnexion": "Sign out",

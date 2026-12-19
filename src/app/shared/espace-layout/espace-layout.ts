@@ -1,12 +1,15 @@
 import { TPipe } from '../preferences/traduction';
 import { PreferencesAffichage } from '../preferences/preferences-affichage';
 import { Component, inject, input, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { Logo } from '../logo/logo';
 import { Confirmation } from '../confirmation/confirmation';
 import { pageConnexionDuRole } from '../connexion';
+import { comportementMenuMobile } from '../menu-mobile';
 
 /** Un lien du menu latéral. "fragment" permet de viser une section (ex. accueil#stages). */
 export interface LienMenu {
@@ -67,6 +70,15 @@ export class EspaceLayout {
     });
   }
   readonly deconnexionEnCours = signal(false);
+
+  constructor() {
+    // Mobile : page bloquée derrière le menu ouvert, Échap pour le fermer
+    comportementMenuMobile(this.menuOuvert, '.btn-menu');
+    // Le menu se ferme aussi après un changement de page (bouton Retour du téléphone)
+    this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.fermerMenu());
+  }
 
   fermerMenu(): void {
     this.menuOuvert.set(false);

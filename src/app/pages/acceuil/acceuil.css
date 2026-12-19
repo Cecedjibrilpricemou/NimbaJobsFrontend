@@ -64,8 +64,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .liens-nav { gap: .25rem; }
 .liens-nav button { border: 0; background: none; color: var(--nj-encre); font-size: .98rem; padding: .5rem .8rem; border-radius: 8px; }
 .liens-nav button:hover { color: var(--nj-lien); text-decoration: underline; text-underline-offset: 4px; }
-.btn-burger { border: 0; background: none; color: var(--nj-encre); font-size: 1.7rem; line-height: 1; }
-.menu-mobile { border-top: 1px solid var(--nj-bordure); }
+.btn-burger { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -.4rem; border: 0; border-radius: 10px;
+              background: none; color: var(--nj-encre); font-size: 1.7rem; line-height: 1; }
+@media (hover: hover) { .btn-burger:hover { background: var(--nj-surface); } }
+/* Menu mobile : il défile lui-même si l'écran est petit, la page reste immobile derrière */
+.menu-mobile { border-top: 1px solid var(--nj-bordure); max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain;
+               padding-bottom: env(safe-area-inset-bottom); }
+.voile-menu { position: fixed; inset: 0; z-index: 1029; background: rgba(10, 21, 18, .5); }
 .menu-mobile button { display: flex; align-items: center; gap: .6rem; border: 0; background: none; color: var(--nj-encre);
                       text-align: left; padding: .7rem .5rem; border-radius: 8px; }
 .menu-mobile button i { color: var(--nj-lien); }

@@ -26,7 +26,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'ordinateur', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /(accueil|connexion)\.spec\.ts/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /(accueil|connexion|menu-mobile)\.spec\.ts/ },
   ],
   webServer: {
     command: `node e2e/serveur-statique.mjs ${PORT}`,
