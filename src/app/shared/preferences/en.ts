@@ -1396,4 +1396,12 @@ export const EN: Record<string, string> = {
   "Vous avez déjà postulé à cette offre": "You have already applied to this offer",
   "Candidature envoyée le": "Application sent on",
   "Voir ma candidature": "View my application",
+  // Pays du monde pour les bourses (choix du pays avec recherche)
+  "Tapez pour chercher un pays": "Type to search for a country",
+  "Aucun pays ne correspond": "No matching country",
+  "Afrique": "Africa",
+  "Europe": "Europe",
+  "Amériques": "Americas",
+  "Asie": "Asia",
+  "Océanie": "Oceania",
 };
