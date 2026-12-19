@@ -30,9 +30,9 @@ import { TPipe } from '../preferences/traduction';
   `,
   styles: `
     :host { display: inline-flex; }
-    .etoiles { display: inline-flex; gap: .1rem; color: #f2b01e; line-height: 1; }
+    .etoiles { display: inline-flex; gap: .1rem; color: var(--nj-or); line-height: 1; }
     .saisie button { border: 0; background: transparent; padding: .1rem; font-size: 1.6rem; color: var(--gs-bordure); cursor: pointer; line-height: 1; }
-    .saisie button.pleine { color: #f2b01e; }
+    .saisie button.pleine { color: var(--nj-or); }
     .saisie button:focus-visible { outline: 2px solid var(--gs-primaire-texte); border-radius: 6px; }
   `,
 })

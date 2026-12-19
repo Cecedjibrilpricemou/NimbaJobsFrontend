@@ -17,16 +17,16 @@
   <section class="bandeau">
     <div class="container">
       <div class="d-flex flex-wrap gap-2 mb-3">
-        <span [class]="type().badge + ' sur-fonce'"><i [class]="type().icone"></i>{{ type().libelle | t }}</span>
+        <span [class]="type().badge"><i [class]="type().icone"></i>{{ type().libelle | t }}</span>
         @if (o.mode_travail && o.mode_travail !== 'sur_site') {
-        <span class="badge-type sur-fonce"><i [class]="infoMode(o.mode_travail).icone"></i>{{ infoMode(o.mode_travail).libelle | t }}</span>
+        <span class="badge-type badge-type-stage"><i [class]="infoMode(o.mode_travail).icone"></i>{{ infoMode(o.mode_travail).libelle | t }}</span>
         }
         <span [class]="statut().badge"><i [class]="statut().icone"></i>{{ statut().libelle | t }}</span>
       </div>
       <h1>{{ o.titre | t }}</h1>
       <a [routerLink]="['/entreprises', o.entreprise.id]" class="entreprise">
         <i class="ri-building-4-line"></i> {{ o.entreprise.nom_entreprise }}
-        <i class="ri-verified-badge-fill gs-verifiee" [title]="'Entreprise vérifiée' | t" [aria-label]="'Entreprise vérifiée' | t"></i>
+        <i class="ri-shield-check-fill gs-verifiee" [title]="'Entreprise vérifiée' | t" [aria-label]="'Entreprise vérifiée' | t"></i>
       </a>
       <ul class="infos">
         <li><i class="ri-map-pin-line"></i> {{ o | lieuOffre }}</li>
@@ -51,7 +51,7 @@
             <div><dt>{{ 'Publiée le' | t }}</dt><dd>{{ o.created_at | date: 'd MMMM yyyy' }}</dd></div>
           </dl>
           }
-          <h2 class="h5 fw-semibold text-primary mb-3">{{ 'Description de l\'offre' | t }}</h2>
+          <h2 class="h5 fw-bold text-primary mb-3">{{ 'Description de l\'offre' | t }}</h2>
           <p class="description">{{ o.description }}</p>
         </article>
       </div>
@@ -103,10 +103,10 @@
 
           <!-- Entreprise -->
           <a [routerLink]="['/entreprises', o.entreprise.id]" class="gs-carte p-3 d-flex align-items-center gap-3 carte-entreprise">
-            <span class="avatar" aria-hidden="true">{{ o.entreprise.nom_entreprise.charAt(0) }}</span>
+            <span class="nj-arche-initiale" aria-hidden="true">{{ o.entreprise.nom_entreprise.charAt(0) }}</span>
             <span class="flex-grow-1 overflow-hidden">
               <strong class="d-block text-truncate">{{ o.entreprise.nom_entreprise }}</strong>
-              <small class="d-block gs-verifiee-texte"><i class="ri-verified-badge-fill"></i> {{ 'Entreprise vérifiée' | t }}</small>
+              <small class="d-block gs-verifiee-texte"><i class="ri-shield-check-fill"></i> {{ 'Entreprise vérifiée' | t }}</small>
               <small>{{ o.entreprise.secteur_activite }}@if (o.entreprise.localisation) { · {{ o.entreprise.localisation }} }</small>
             </span>
             <i class="ri-arrow-right-s-line"></i>

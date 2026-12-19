@@ -352,6 +352,17 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
   .gs-stat .libelle { font-size: .82rem; overflow-wrap: anywhere; }
 }
 
+/* ==========================================================================
+   Pages publiques (offre, entreprise, postuler, documents, vérification)
+   ========================================================================== */
+.page-publique, .page-postuler { min-height: 100vh; background: var(--nj-fond); }
+/* Initiale d'une entreprise dans une arche : rappel des photos de l'accueil */
+.nj-arche-initiale { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 54px;
+                     border-radius: 999px 999px 8px 8px; background: var(--nj-marque); color: var(--nj-or);
+                     font-family: var(--nj-police-titre); font-weight: 700; font-size: 1.2rem; text-transform: uppercase; }
+[data-theme="sombre"] .nj-arche-initiale { background: #12352b; }
+.nj-arche-initiale.grande { width: 84px; height: 104px; font-size: 2.2rem; box-shadow: -8px 8px 0 var(--nj-or); }
+
 /* KYC : badge « Entreprise vérifiée » (pages publiques) */
 .gs-verifiee { color: var(--nj-lien); }
 .gs-verifiee-texte { color: var(--nj-lien); font-weight: 700; font-size: .85rem; }
