@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { PARAMETRES, simuler } from './outils';
+import { OFFRES, PARAMETRES, simuler } from './outils';
 
 /** Sur mobile, les boutons langue et thème sont dans le menu : on l'ouvre d'abord. */
 async function bouton(page: Page, isMobile: boolean, nom: string) {
@@ -56,6 +56,17 @@ test.describe('Accueil', () => {
     await expect(page.locator('#stages').getByText('Comptable junior')).toBeVisible();
     await expect(page.locator('#stages').getByText("2 à 5 ans d'expérience")).toBeVisible();
     await expect(page.locator('#stages').getByText('Stage développeur Angular')).toHaveCount(0);
+  });
+
+  test('offre d\'organisme : candidature sur son site', async ({ page }) => {
+    const organisme = { ...OFFRES[1], id: 103, titre: 'Assistant de programme', entreprise_id: null, entreprise: null,
+      organisme: 'Fondation Exemple', entreprise_nom: 'Fondation Exemple', lien_candidature: 'https://exemple.org/postuler' };
+    await simuler(page, { 'GET /api/offre': [...OFFRES, organisme] });
+    await page.goto('/');
+    const carte = page.locator('#stages article').filter({ hasText: 'Assistant de programme' });
+    await expect(carte.getByText('Fondation Exemple')).toBeVisible();
+    await expect(carte.getByText('Candidature sur le site de l\'organisme')).toBeVisible();
+    await expect(page.locator('#stages article').filter({ hasText: 'Comptable junior' }).getByText('Candidature sur le site de l\'organisme')).toHaveCount(0);
   });
 
   test('passe en anglais puis revient en français', async ({ page, isMobile }) => {

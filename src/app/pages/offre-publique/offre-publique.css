@@ -8,6 +8,7 @@ h1, h2 { font-family: var(--nj-police-titre); }
 .entreprise { display: inline-flex; align-items: center; gap: .35rem; color: var(--nj-lien); font-weight: 700; font-size: 1.05rem;
               text-decoration: underline; text-underline-offset: 3px; }
 .entreprise:hover { color: var(--nj-encre); }
+.entreprise.organisme, .entreprise.organisme:hover { color: var(--nj-encre); text-decoration: none; }
 .infos { list-style: none; padding: 0; margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
 .infos li { color: var(--nj-encre-douce); font-size: 1rem; }
 .infos i { color: var(--nj-lien); margin-right: .25rem; }

@@ -18,6 +18,10 @@
         <li class="list-inline-item me-3"><i class="ri-calendar-line"></i> {{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</li>
         <li class="list-inline-item"><i class="ri-money-dollar-circle-line"></i>
           {{ o.salaire ? 'Gratification : ' + (o.salaire | montant: o.devise) : 'Gratification non précisée' }}</li>
+        @if (o.lien_candidature) {
+        <li class="list-inline-item mt-1 d-block"><i class="ri-external-link-line"></i> {{ 'Candidatures sur' | t }}
+          <a [href]="o.lien_candidature" target="_blank" rel="noopener noreferrer" class="text-break">{{ o.lien_candidature }}</a></li>
+        }
       </ul>
     </div>
     <div class="d-flex gap-2 align-self-start">

@@ -1,6 +1,11 @@
 export interface OffreModel {
     id: string;
-    entreprise_id: number;
+    /** null = offre publiée par l'admin pour un organisme sans compte (lot 2) */
+    entreprise_id: number | null;
+    /** Nom de l'organisme (offres publiées par l'admin) */
+    organisme?: string | null;
+    /** Page (https) où l'on postule hors de Nimba Jobs ; null = postuler sur Nimba Jobs */
+    lien_candidature?: string | null;
     titre: string;
     /** Priorité 2 : stage | emploi | alternance | freelance */
     type: 'stage' | 'emploi' | 'alternance' | 'freelance';
@@ -21,7 +26,8 @@ export interface OffreModel {
     date_fin: string;
     created_at: string;
     updated_at: string;
-    entreprise: EntrepriseModel;
+    /** null pour une offre d'organisme */
+    entreprise: EntrepriseModel | null;
     entreprise_nom: string;
     /** Présents dans "Mes offres" (espace entreprise) — lot 4 */
     candidatures_count?: number;

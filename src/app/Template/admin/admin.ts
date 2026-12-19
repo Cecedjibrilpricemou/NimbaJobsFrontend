@@ -19,6 +19,7 @@ export class Admin {
     { route: 'listeentreprise', libelle: 'Entreprises', icone: 'ri-building-2-line' },
     { route: 'listeetudiant', libelle: 'Candidats', icone: 'ri-graduation-cap-line' },
     { route: 'offre', libelle: 'Offres', icone: 'ri-briefcase-4-line' },
+    { route: 'publier-offre', libelle: 'Publier une offre', icone: 'ri-add-circle-line' },
     { route: 'candidature', libelle: 'Candidatures', icone: 'ri-team-line' },
     { route: 'avis', libelle: 'Avis', icone: 'ri-star-smile-line' },
     { route: 'message', libelle: 'Messages', icone: 'ri-mail-line' },

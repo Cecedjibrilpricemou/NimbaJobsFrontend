@@ -12,6 +12,7 @@ import { UserService } from '../services/user/user-service';
 import { EntetePublique } from '../shared/entete-publique/entete-publique';
 import { infoTypeOffre } from '../shared/type-offre';
 import { erreurFichierCv, tailleLisible } from '../shared/fichier-cv';
+import { postuleAilleurs } from '../shared/lien-candidature';
 
 /** Contraintes alignées sur la validation de l'API (CandidatureController). */
 const LETTRE_MIN = 20;
@@ -85,6 +86,11 @@ export class FormulaireCandidature implements OnInit {
 
     this.offreService.getOffrePublique(this.offreId).subscribe({
       next: (offre) => {
+        // Lot 2 : offre à postuler sur le site de l'organisme -> page de l'offre (bouton vers le lien)
+        if (postuleAilleurs(offre)) {
+          this.router.navigate(['/offres', offre.id], { replaceUrl: true });
+          return;
+        }
         this.offre.set(offre);
         this.chargementOffre.set(false);
       },

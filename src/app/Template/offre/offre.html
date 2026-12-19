@@ -63,7 +63,11 @@
           </td>
           <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</td>
           <td>
+            @if (o.lien_candidature) {
+            <span class="meta"><i class="ri-external-link-line"></i> {{ 'Sur votre site' | t }}</span>
+            } @else {
             <span class="fw-semibold">{{ o.candidatures_count ?? 0 }}</span><span class="meta ms-1">{{ 'candidature(s)' | t }}</span>
+            }
             @if (o.candidatures_en_attente_count) {
             <span class="badge-statut badge-attente ms-1">{{ o.candidatures_en_attente_count }} nouvelle{{ o.candidatures_en_attente_count > 1 ? 's' : '' }}</span>
             }

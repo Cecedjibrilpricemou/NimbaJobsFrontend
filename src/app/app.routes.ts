@@ -107,6 +107,9 @@ export const routes: Routes = [
             // KYC : examen du dossier d'une entreprise (id du compte)
             { path: 'entreprises/:id', loadComponent: () => import('./Template/kyc-entreprise/kyc-entreprise').then(m => m.KycEntreprise) },
             { path: 'offre', loadComponent: () => import('./Template/offreliste/offreliste').then(m => m.Offreliste) },
+            // Lot 2 : l'admin publie une offre pour un organisme sans compte (lien de candidature externe)
+            { path: 'publier-offre', data: { espace: 'admin' }, loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
+            { path: 'offre/modifier/:id', data: { espace: 'admin' }, loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
             { path: 'candidature', loadComponent: () => import('./Template/candidatureliste/candidatureliste').then(m => m.Candidatureliste) },
             { path: 'message', loadComponent: () => import('./messagecomponent/messagecomponent').then(m => m.Messagecomponent) },
             { path: 'parametre', loadComponent: () => import('./Template/parametreadmin/parametreadmin').then(m => m.Parametreadmin) },
