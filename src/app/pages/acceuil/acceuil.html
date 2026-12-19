@@ -22,12 +22,12 @@
     </nav>
 
     <div class="d-none d-lg-flex align-items-center gap-2">
-      <app-preferences-affichage fond="fonce" />
+      <app-preferences-affichage />
       @if (session()) {
-      <a [routerLink]="lienEspace()" class="btn btn-success btn-nav"><i class="ri-dashboard-line me-1"></i> {{ 'Mon espace' | t }}</a>
+      <a [routerLink]="lienEspace()" class="btn btn-or btn-nav"><i class="ri-dashboard-line me-1"></i> {{ 'Mon espace' | t }}</a>
       } @else {
-      <a routerLink="/connexion" class="btn btn-nav btn-contour-clair">{{ 'Se connecter' | t }}</a>
-      <a routerLink="/InscriptionEtudiant" class="btn btn-success btn-nav">{{ 'Créer un compte' | t }}</a>
+      <a routerLink="/connexion" class="btn btn-nav btn-contour">{{ 'Se connecter' | t }}</a>
+      <a routerLink="/InscriptionEtudiant" class="btn btn-or btn-nav">{{ 'Créer un compte' | t }}</a>
       }
     </div>
 
@@ -45,14 +45,14 @@
       <button type="button" (click)="allerA('fonctionnement')"><i class="ri-route-line"></i> {{ 'Comment ça marche' | t }}</button>
       <button type="button" (click)="allerA('faq')"><i class="ri-question-line"></i> {{ 'FAQ' | t }}</button>
       <button type="button" (click)="allerA('contact')"><i class="ri-mail-line"></i> {{ 'Contact' | t }}</button>
-      <div class="py-1"><app-preferences-affichage fond="fonce" /></div>
+      <div class="py-1"><app-preferences-affichage /></div>
       <div class="d-grid gap-2 mt-2">
         @if (session()) {
-        <a [routerLink]="lienEspace()" class="btn btn-success">{{ 'Mon espace' | t }}</a>
+        <a [routerLink]="lienEspace()" class="btn btn-or">{{ 'Mon espace' | t }}</a>
         } @else {
-        <a routerLink="/connexion" class="btn btn-contour-clair">{{ 'Se connecter' | t }}</a>
-        <a routerLink="/InscriptionEtudiant" class="btn btn-success">{{ 'Créer un compte étudiant' | t }}</a>
-        <a routerLink="/pro/inscription" class="btn btn-contour-clair">{{ 'Inscrire mon entreprise' | t }}</a>
+        <a routerLink="/connexion" class="btn btn-contour">{{ 'Se connecter' | t }}</a>
+        <a routerLink="/InscriptionEtudiant" class="btn btn-or">{{ 'Créer un compte étudiant' | t }}</a>
+        <a routerLink="/pro/inscription" class="btn btn-contour">{{ 'Inscrire mon entreprise' | t }}</a>
         }
       </div>
     </div>
@@ -63,8 +63,6 @@
 <main>
   <!-- ========== 2. Bandeau principal ========== -->
   <section class="bandeau" id="home" aria-labelledby="titre-principal">
-    <div class="star-container" aria-hidden="true"><canvas id="star-particle"></canvas></div>
-
     <div class="container position-relative">
       <div class="row justify-content-center text-center">
         <div class="col-xl-9 col-lg-10">
@@ -80,18 +78,18 @@
             <i class="ri-search-line" aria-hidden="true"></i>
             <label for="recherche-bandeau" class="visually-hidden">{{ 'Rechercher un stage' | t }}</label>
             <input #champRecherche id="recherche-bandeau" type="search" [placeholder]="'Ex. : Laravel, marketing, Kaloum…' | t">
-            <button type="submit" class="btn btn-success">{{ 'Rechercher' | t }}</button>
+            <button type="submit" class="btn btn-or">{{ 'Rechercher' | t }}</button>
           </form>
 
           <p class="lien-entreprise">
             {{ 'Vous recrutez ?' | t }}
             <a [routerLink]="session()?.role === 'entreprise' ? '/entreprisedashboard/ajoutoffre' : '/pro/inscription'">
-              {{ 'Publiez une offre gratuitement' | t }} <i class="ri-arrow-right-line"></i>
+              {{ 'Publiez une offre gratuitement' | t }}
             </a>
           </p>
 
-          <!-- Chiffres réels (API) -->
-          @if (stats(); as s) {
+          <!-- Chiffres réels (API), affichés seulement quand ils ne font plus « site vide » -->
+          @if (chiffresVisibles() && stats(); as s) {
           <ul class="chiffres" [aria-label]="'La plateforme en chiffres' | t">
             <li><strong>{{ s.offresOuvertes }}</strong> offre{{ s.offresOuvertes > 1 ? 's' : '' }} ouverte{{ s.offresOuvertes > 1 ? 's' : '' }}</li>
             <li><strong>{{ s.entreprises }}</strong> entreprise{{ s.entreprises > 1 ? 's' : '' }}</li>
@@ -108,7 +106,6 @@
   <section class="section-accueil" aria-labelledby="titre-publics">
     <div class="container">
       <div class="entete-section">
-        <span class="surtitre">{{ 'Pour qui ?' | t }}</span>
         <h2 id="titre-publics">{{ 'Une plateforme, deux façons d\'avancer' | t }}</h2>
       </div>
 
@@ -121,8 +118,8 @@
               @for (point of p().etudiants_points; track $index) { <li><i class="ri-check-line"></i> {{ point | t }}</li> }
             </ul>
             <div class="d-flex flex-wrap gap-2 mt-auto">
-              <a routerLink="/InscriptionEtudiant" class="btn btn-primary">{{ 'Créer mon compte étudiant' | t }}</a>
-              <button type="button" class="btn btn-lien" (click)="allerA('stages')">{{ 'Voir les offres' | t }} <i class="ri-arrow-down-line"></i></button>
+              <a routerLink="/InscriptionEtudiant" class="btn btn-foret">{{ 'Créer mon compte étudiant' | t }}</a>
+              <button type="button" class="btn btn-lien" (click)="allerA('stages')">{{ 'Voir les offres' | t }}</button>
             </div>
           </article>
         </div>
@@ -134,8 +131,8 @@
               @for (point of p().entreprises_points; track $index) { <li><i class="ri-check-line"></i> {{ point | t }}</li> }
             </ul>
             <div class="d-flex flex-wrap gap-2 mt-auto">
-              <a routerLink="/pro/inscription" class="btn btn-success">{{ 'Inscrire mon entreprise' | t }}</a>
-              <a routerLink="/pro/connexion" class="btn btn-lien clair">{{ 'Espace professionnel' | t }} <i class="ri-arrow-right-line"></i></a>
+              <a routerLink="/pro/inscription" class="btn btn-or">{{ 'Inscrire mon entreprise' | t }}</a>
+              <a routerLink="/pro/connexion" class="btn btn-lien clair">{{ 'Espace professionnel' | t }}</a>
             </div>
           </article>
         </div>
@@ -147,7 +144,6 @@
   <section class="section-accueil fond-clair" id="stages" aria-labelledby="titre-offres">
     <div class="container">
       <div class="entete-section">
-        <span class="surtitre">{{ 'Stages, emplois et missions' | t }}</span>
         <h2 id="titre-offres">{{ 'Les opportunités du moment' | t }}</h2>
         <p>{{ 'Filtrez par type, mot-clé, pays ou télétravail. Les offres ouvertes apparaissent en premier.' | t }}</p>
       </div>
@@ -210,14 +206,14 @@
       <div class="etat-vide">
         <i class="ri-wifi-off-line"></i>
         <p>{{ 'Impossible de charger les offres pour le moment.' | t }}</p>
-        <button type="button" class="btn btn-primary" (click)="chargerOffres()">{{ 'Réessayer' | t }}</button>
+        <button type="button" class="btn btn-foret" (click)="chargerOffres()">{{ 'Réessayer' | t }}</button>
       </div>
       } @else if (offresAffichees().length === 0) {
       <div class="etat-vide">
         <i class="ri-search-line"></i>
         @if (filtresActifs()) {
         <p>{{ 'Aucune offre ne correspond à votre recherche.' | t }}</p>
-        <button type="button" class="btn btn-primary" (click)="reinitialiserFiltres()">{{ 'Voir toutes les offres' | t }}</button>
+        <button type="button" class="btn btn-foret" (click)="reinitialiserFiltres()">{{ 'Voir toutes les offres' | t }}</button>
         } @else {
         <p>{{ 'Aucune offre ouverte pour le moment. Revenez bientôt !' | t }}</p>
         }
@@ -253,9 +249,7 @@
             @if (offre.statut === 'expire') {
             <span class="btn btn-ferme w-100 mt-auto" aria-disabled="true">{{ 'Candidatures closes' | t }}</span>
             } @else {
-            <span class="btn btn-primary w-100 mt-auto" aria-hidden="true">
-              {{ 'Voir l\'offre' | t }} <i class="ri-arrow-right-line"></i>
-            </span>
+            <span class="btn btn-foret w-100 mt-auto" aria-hidden="true">{{ 'Voir l\'offre' | t }}</span>
             }
           </article>
         </div>
@@ -264,7 +258,7 @@
 
       @if (offresFiltrees().length > offresAffichees().length) {
       <div class="text-center mt-4">
-        <button type="button" class="btn btn-outline-primary px-4" (click)="voirPlus()">
+        <button type="button" class="btn btn-contour px-4" (click)="voirPlus()">
           Voir plus d'offres ({{ offresFiltrees().length - offresAffichees().length }})
         </button>
       </div>
@@ -277,7 +271,6 @@
   <section class="section-accueil" id="fonctionnement" aria-labelledby="titre-fonctionnement">
     <div class="container">
       <div class="entete-section">
-        <span class="surtitre">{{ 'Comment ça marche' | t }}</span>
         <h2 id="titre-fonctionnement">{{ 'Trois étapes, pas une de plus' | t }}</h2>
       </div>
 
@@ -306,7 +299,6 @@
     <div class="container">
       <div class="row g-5">
         <div class="col-lg-6">
-          <span class="surtitre">{{ 'FAQ' | t }}</span>
           <h2 id="titre-faq" class="titre-section-gauche">{{ 'Questions fréquentes' | t }}</h2>
 
           <div class="faq">
@@ -353,7 +345,7 @@
                 <div class="invalid-feedback">{{ '10 caractères minimum.' | t }}</div>
               </div>
               <div class="col-12">
-                <button type="submit" class="btn btn-primary w-100" [disabled]="envoiEnCours()">
+                <button type="submit" class="btn btn-foret w-100" [disabled]="envoiEnCours()">
                   @if (envoiEnCours()) { <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Envoi…' | t }} }
                   @else { <i class="ri-send-plane-fill me-1"></i> {{ 'Envoyer le message' | t }} }
                 </button>
@@ -372,7 +364,7 @@
       <h2 id="titre-cta">{{ p().cta_titre | t }}</h2>
       @if (p().cta_texte) { <p>{{ p().cta_texte | t }}</p> }
       <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-        <a routerLink="/InscriptionEtudiant" class="btn btn-success btn-lg">{{ 'Je cherche un stage' | t }}</a>
+        <a routerLink="/InscriptionEtudiant" class="btn btn-or btn-lg">{{ 'Je cherche un stage' | t }}</a>
         <a routerLink="/pro/inscription" class="btn btn-contour-clair btn-lg">{{ 'Je recrute' | t }}</a>
       </div>
     </div>
