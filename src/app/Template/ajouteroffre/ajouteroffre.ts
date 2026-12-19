@@ -17,6 +17,8 @@ function datesCoherentes(groupe: AbstractControl): ValidationErrors | null {
 
 import { DEVISE_PAR_PAYS, DEVISES, libelleDevise, MODES_TRAVAIL } from '../../shared/lieu-offre';
 import { PAYS } from '../../shared/profil-candidat';
+import { GroupePays, PAYS_DU_MONDE } from '../../shared/pays-du-monde';
+import { ChoixPays } from '../../shared/choix-pays/choix-pays';
 
 /**
  * Formulaire d'offre — PUBLICATION et MODIFICATION (lot 4).
@@ -36,7 +38,7 @@ import { PAYS } from '../../shared/profil-candidat';
  */
 @Component({
   selector: 'app-ajouteroffre',
-  imports: [TPipe, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, ChoixPays],
   templateUrl: './ajouteroffre.html',
 })
 export class Ajouteroffre implements OnInit {
@@ -56,7 +58,9 @@ export class Ajouteroffre implements OnInit {
   readonly COUVERTURES = COUVERTURES;
   readonly couverture = signal<string[]>([]);
   // Offres panafricaines : pays, mode de travail, devise
-  readonly PAYS = PAYS;
+  /** Pays proposés : l'Afrique pour un emploi ou un stage, le monde entier pour une bourse */
+  readonly PAYS_AFRIQUE: readonly GroupePays[] = [{ continent: 'Afrique', pays: PAYS }];
+  readonly PAYS_DU_MONDE = PAYS_DU_MONDE;
   readonly MODES_TRAVAIL = MODES_TRAVAIL;
   readonly DEVISES = DEVISES;
   readonly libelleDevise = libelleDevise;
@@ -145,7 +149,12 @@ export class Ajouteroffre implements OnInit {
   constructor() {
     // Ville obligatoire sauf en télétravail et pour une bourse
     this.formajoutoffre.controls.mode_travail.valueChanges.subscribe(() => this.majReglesLieu());
-    this.formajoutoffre.controls.type.valueChanges.subscribe(() => this.majReglesLieu());
+    this.formajoutoffre.controls.type.valueChanges.subscribe((type) => {
+      this.majReglesLieu();
+      // Une bourse au Canada devenue offre d'emploi : le pays est à choisir en Afrique
+      const pays = this.formajoutoffre.controls.pays;
+      if (type !== 'bourse' && pays.value && !PAYS.includes(pays.value)) pays.setValue('');
+    });
     this.formajoutoffre.controls.mode_candidature.valueChanges.subscribe(() => this.majReglesCandidature());
     this.majReglesCandidature();
     // Devise proposée selon le pays (modifiable)

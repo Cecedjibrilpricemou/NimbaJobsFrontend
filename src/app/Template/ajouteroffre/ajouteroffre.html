@@ -42,11 +42,9 @@
     </div>
     <div class="col-md-4">
       <label for="pays" class="form-label fw-semibold">{{ (bourse ? 'Pays d\'études' : 'Pays') | t }} <span class="text-danger">*</span></label>
-      <select id="pays" class="form-select" formControlName="pays" [class.is-invalid]="invalide('pays')">
-        <option value="" disabled>{{ 'Choisir…' | t }}</option>
-        @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
-      </select>
-      <div class="invalid-feedback">{{ 'Le pays est obligatoire.' | t }}</div>
+      <!-- Une bourse peut se passer partout dans le monde ; les autres offres sont en Afrique -->
+      <app-choix-pays idChamp="pays" formControlName="pays" [groupes]="bourse ? PAYS_DU_MONDE : PAYS_AFRIQUE" [invalide]="invalide('pays')" />
+      @if (invalide('pays')) { <div class="invalid-feedback d-block">{{ 'Le pays est obligatoire.' | t }}</div> }
     </div>
 
     @if (!bourse) {

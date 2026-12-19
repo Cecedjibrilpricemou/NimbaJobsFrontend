@@ -107,7 +107,10 @@ test.describe('Administration', () => {
     await expect(page.getByLabel('Sur la plateforme')).toHaveCount(0);
     await page.getByLabel('Organisme qui recrute').fill('Fondation Exemple');
     await page.getByLabel('Titre de l\'offre').fill('Assistant de programme');
-    await page.locator('#pays').selectOption('Sénégal');
+    // Pays : quelques lettres suffisent, Entrée choisit le premier pays proposé
+    await page.locator('#pays').fill('sene');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#pays')).toHaveValue('Sénégal');
     await page.locator('#location').fill('Dakar');
     await page.locator('#date_debut').fill('2027-01-10');
     await page.locator('#date_fin').fill('2027-03-10');
@@ -142,20 +145,53 @@ test.describe('Administration', () => {
     await expect(page.getByText('Date limite de candidature')).toBeVisible();
     await page.getByLabel('Organisme qui recrute').fill('Fondation Exemple');
     await page.getByLabel('Titre de l\'offre').fill('Bourse de master en santé publique');
-    await page.locator('#pays').selectOption('Maroc');
+    // Une bourse peut se passer hors d'Afrique
+    await page.locator('#pays').fill('can');
+    await expect(page.getByRole('option', { name: 'Canada' })).toBeVisible();
+    await page.getByRole('option', { name: 'Canada' }).click();
     await page.locator('#date_debut').fill('2027-01-10');
     await page.locator('#date_fin').fill('2027-03-10');
     await page.locator('#duree').fill('2 ans');
     await page.locator('label[for=couverture-logement]').click();
     await page.locator('label[for=couverture-scolarite]').click();
-    await page.locator('#description').fill('Bourse complète pour un master de deux ans au Maroc.');
+    await page.locator('#description').fill('Bourse complète pour un master de deux ans au Canada.');
     await page.locator('#lien_candidature').fill('https://exemple.org/bourses');
     await page.getByRole('button', { name: /Publier l'offre/ }).click();
     await expect.poll(() => envoi).not.toBeNull();
     // La ville est facultative pour une bourse ; la couverture suit l'ordre de la liste
-    expect(envoi).toMatchObject({ type: 'bourse', pays: 'Maroc', location: null, couverture: ['scolarite', 'logement'], experience: null });
+    expect(envoi).toMatchObject({ type: 'bourse', pays: 'Canada', location: null, couverture: ['scolarite', 'logement'], experience: null });
     expect(envoi).not.toHaveProperty('mode_travail');
     expect(envoi).not.toHaveProperty('salaire');
+  });
+
+  test('choix du pays : recherche sans accents, monde entier seulement pour une bourse', async ({ page }) => {
+    await connecter(page, 'admin');
+    await simuler(page);
+    await page.goto('/admin/publier-offre');
+    const pays = page.locator('#pays');
+
+    // Offre d'emploi ou de stage : l'Afrique seulement
+    await pays.fill('canada');
+    await expect(page.getByText('Aucun pays ne correspond')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+
+    // Bourse : tous les continents ; « cote » trouve la Côte d'Ivoire, « usa » les États-Unis
+    await page.locator('label[for=type-bourse]').click();
+    await pays.fill('cote');
+    await expect(page.getByRole('option', { name: "Côte d'Ivoire" })).toBeVisible();
+    await pays.fill('usa');
+    await expect(page.getByRole('option', { name: 'États-Unis' })).toBeVisible();
+    await pays.fill('');
+    await pays.press('ArrowDown');
+    await expect(page.getByRole('listbox').getByText('Océanie')).toBeAttached();
+    await pays.fill('japon');
+    await pays.press('Enter');
+    await expect(pays).toHaveValue('Japon');
+
+    // Redevenue offre de stage : le Japon n'est plus possible, le pays est à choisir
+    await page.locator('label[for=type-stage]').click();
+    await expect(pays).toHaveValue('');
   });
 
   test('modération : publier un avis', async ({ page }) => {
