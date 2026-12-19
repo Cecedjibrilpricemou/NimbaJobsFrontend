@@ -79,6 +79,8 @@ export class Acceuil implements OnInit, AfterViewInit {
   readonly infoStatutOffre = infoStatutOffre;
   readonly infoTypeOffre = infoTypeOffre;
   readonly TYPES_OFFRE = TYPES_OFFRE;
+  /** Raccourcis de recherche sous la barre du bandeau */
+  readonly VILLES = ['Conakry', 'Kankan', 'Labé', 'Kindia', 'Nzérékoré'];
 
   /** Textes du site (nom, contact, bandeau, FAQ...) modifiables dans Admin > Paramètres */
   readonly parametres = inject(ParametresService);

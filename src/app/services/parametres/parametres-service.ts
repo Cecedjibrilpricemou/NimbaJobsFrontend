@@ -22,6 +22,11 @@ export interface ParametresSite {
   description_courte: string;
   titre_onglet: string;
   logo_url: string | null;
+  /** Photos de l'accueil envoyées par l'admin (null = photo d'origine du site) */
+  photo_accueil_1: string | null;
+  photo_accueil_2: string | null;
+  photo_accueil_3: string | null;
+  photo_entreprises: string | null;
   telephone: string | null;
   email_contact: string | null;
   adresse: string | null;
@@ -51,6 +56,10 @@ export const PARAMETRES_PAR_DEFAUT: ParametresSite = {
   description_courte: 'La plateforme panafricaine qui rapproche étudiants, jeunes diplômés et entreprises autour des stages et des premiers emplois.',
   titre_onglet: 'Nimba Jobs — Stages et emplois',
   logo_url: null,
+  photo_accueil_1: null,
+  photo_accueil_2: null,
+  photo_accueil_3: null,
+  photo_entreprises: null,
   telephone: '+224 627 08 26 01',
   email_contact: null,
   adresse: 'Conakry, Guinée',
@@ -77,6 +86,20 @@ export const PARAMETRES_PAR_DEFAUT: ParametresSite = {
  *    affichées se mettent à jour immédiatement, sans recharger ;
  *  - le titre de l'onglet du navigateur suit "titre_onglet".
  */
+/** Emplacements des photos de l'accueil (mêmes noms que l'API). */
+export type EmplacementPhoto = 'accueil_1' | 'accueil_2' | 'accueil_3' | 'entreprises';
+
+/**
+ * Photos d'origine (licence Pexels, voir public/images/accueil/CREDITS.md),
+ * affichées tant que l'admin n'en a pas envoyé d'autres.
+ */
+export const PHOTOS_PAR_DEFAUT: Record<EmplacementPhoto, string> = {
+  accueil_1: '/assets/images/accueil/etudiante.webp',
+  accueil_2: '/assets/images/accueil/etudiant.webp',
+  accueil_3: '/assets/images/accueil/diplomee.webp',
+  entreprises: '/assets/images/accueil/recruteuse.webp',
+};
+
 @Injectable({ providedIn: 'root' })
 export class ParametresService {
   private http = inject(HttpClient);
@@ -91,6 +114,16 @@ export class ParametresService {
   readonly logoUrl = computed(() => {
     const chemin = this._p().logo_url;
     return chemin ? `${environment.API_BASE}${chemin}` : null;
+  });
+
+  /** Adresse de chaque photo de l'accueil : celle envoyée par l'admin, sinon la photo d'origine */
+  readonly photos = computed(() => {
+    const p = this._p();
+    const photo = (e: EmplacementPhoto) => {
+      const chemin = p[`photo_${e}`];
+      return chemin ? `${environment.API_BASE}${chemin}` : PHOTOS_PAR_DEFAUT[e];
+    };
+    return { accueil_1: photo('accueil_1'), accueil_2: photo('accueil_2'), accueil_3: photo('accueil_3'), entreprises: photo('entreprises') };
   });
 
   /** Lien WhatsApp "wa.me" construit à partir du numéro */
@@ -142,6 +175,22 @@ export class ParametresService {
   supprimerLogo(): Observable<ParametresSite> {
     return this.http
       .delete<{ parametres: ParametresSite }>(`${this.url}/logo`)
+      .pipe(map((r) => r.parametres), tap((p) => this.appliquer(p)));
+  }
+
+  /** Admin : envoie une photo de l'accueil (JPG, PNG ou WebP, 2 Mo max) */
+  envoyerPhoto(emplacement: EmplacementPhoto, fichier: File): Observable<ParametresSite> {
+    const donnees = new FormData();
+    donnees.append('photo', fichier);
+    return this.http
+      .post<{ parametres: ParametresSite }>(`${this.url}/photos/${emplacement}`, donnees)
+      .pipe(map((r) => r.parametres), tap((p) => this.appliquer(p)));
+  }
+
+  /** Admin : rétablit la photo d'origine du site */
+  retablirPhoto(emplacement: EmplacementPhoto): Observable<ParametresSite> {
+    return this.http
+      .delete<{ parametres: ParametresSite }>(`${this.url}/photos/${emplacement}`)
       .pipe(map((r) => r.parametres), tap((p) => this.appliquer(p)));
   }
 

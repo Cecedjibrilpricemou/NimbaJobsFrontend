@@ -71,27 +71,44 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .menu-mobile button i { color: var(--nj-lien); }
 .menu-mobile button:hover { background: var(--nj-surface); }
 
-/* ---------- Bandeau ---------- */
-.bandeau { position: relative; padding: 9.5rem 0 5rem; background: var(--nj-fond); color: var(--nj-encre); }
+/* ---------- Bandeau : texte à gauche, photos en arches à droite ---------- */
+.bandeau { position: relative; padding: 8.5rem 0 4.5rem; background: var(--nj-fond); color: var(--nj-encre); }
+.grille-bandeau { display: grid; gap: 3rem; align-items: center; }
 .etiquette-bandeau { display: inline-flex; align-items: center; gap: .35rem; color: var(--nj-encre-douce); font-size: 1rem; font-weight: 700; }
 .etiquette-bandeau i { color: var(--nj-lien); }
 .titre-bandeau { font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 700 !important; line-height: 1.05; margin: 1rem 0 1.25rem;
                  color: var(--nj-encre); letter-spacing: -.02em; }
-.sous-titre-bandeau { font-size: clamp(1.05rem, 2vw, 1.2rem); color: var(--nj-encre-douce); max-width: 62ch; margin: 0 auto 2rem; }
+.sous-titre-bandeau { font-size: clamp(1.05rem, 2vw, 1.2rem); color: var(--nj-encre-douce); max-width: 56ch; margin: 0 0 2rem; }
 
-.recherche-bandeau { display: flex; align-items: center; gap: .5rem; max-width: 640px; margin: 0 auto; padding: .45rem .45rem .45rem 1.1rem;
+.recherche-bandeau { display: flex; align-items: center; gap: .5rem; max-width: 600px; padding: .45rem .45rem .45rem 1.1rem;
                      background: var(--nj-surface); border: 1.5px solid var(--nj-bordure); border-radius: 14px; }
 .recherche-bandeau > i { color: var(--nj-encre-douce); font-size: 1.2rem; }
 .recherche-bandeau input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 1.05rem; color: var(--nj-encre); background: transparent; padding: .5rem 0; }
 .recherche-bandeau input::placeholder { color: var(--nj-encre-douce); }
 .recherche-bandeau input:focus-visible { outline: none; }
 .recherche-bandeau:focus-within { border-color: var(--nj-lien); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nj-lien) 30%, transparent); }
+.villes { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 1rem 0 0; }
+.villes button { border: 1px solid var(--nj-bordure); background: var(--nj-surface); color: var(--nj-encre); border-radius: 50rem;
+                 padding: .45rem 1rem; font-size: .95rem; transition: border-color .15s; }
+.villes button:hover { border-color: var(--nj-encre); }
+
+/* Arches : la forme des sommets du Nimba. La grande photo porte une arche or décalée. */
+.arches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; max-width: 520px; }
+.arche { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; background: var(--nj-bordure);
+         border-radius: 50% 50% 12px 12px / 37.5% 37.5% 12px 12px; }
+.arche-haute { box-shadow: -8px 8px 0 var(--nj-or); }
+@media (min-width: 992px) {
+  .grille-bandeau { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .arches { grid-template-columns: 1.1fr 1fr; gap: 1rem; max-width: none; }
+  .arche-haute { grid-row: 1 / span 2; align-self: center; aspect-ratio: 3 / 5; border-radius: 50% 50% 14px 14px / 30% 30% 14px 14px;
+                 box-shadow: -16px 16px 0 var(--nj-or); }
+}
 
 .lien-entreprise { margin: 1.25rem 0 0; color: var(--nj-encre-douce); font-size: 1rem; }
 .lien-entreprise a { color: var(--nj-lien); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .lien-entreprise a:hover { color: var(--nj-encre); }
 
-.chiffres { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 2.5rem; margin: 3rem 0 0; padding: 1.5rem 0 0;
+.chiffres { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .75rem 2.5rem; margin: 3rem 0 0; padding: 1.5rem 0 0;
             border-top: 1px solid var(--nj-bordure); list-style: none; }
 .chiffres li { color: var(--nj-encre-douce); font-size: .95rem; }
 .chiffres strong { display: block; font-family: var(--nj-police-titre); font-size: 1.8rem; color: var(--nj-encre); line-height: 1.1; }
@@ -116,6 +133,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .carte-public.sombre { background: var(--nj-marque); border-color: transparent; }
 .carte-public.sombre h3, .carte-public.sombre li { color: var(--nj-sur-marque); }
 .carte-public.sombre li i { color: var(--nj-or); }
+.carte-public.avec-photo { position: relative; overflow: hidden; }
+.photo-carte { display: none; }
+@media (min-width: 768px) {
+  .carte-public.avec-photo { padding-right: calc(2.25rem + 36%); }
+  .photo-carte { display: block; position: absolute; top: 2.25rem; right: 2.25rem; bottom: 0; width: 32%; height: calc(100% - 2.25rem);
+                 object-fit: cover; border-radius: 999px 999px 0 0; }
+}
 .carte-public.sombre .icone-public { background: transparent; color: var(--nj-or); border-color: color-mix(in srgb, var(--nj-sur-marque) 25%, transparent); }
 
 /* ---------- Filtres des offres ---------- */
@@ -224,6 +248,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .recherche-bandeau > i { display: none; }
   .recherche-bandeau input { padding: .5rem; }
   .recherche-bandeau .btn { width: 100%; }
+  .arches { gap: .5rem; }
   .section-accueil { padding: 3.75rem 0; }
   .carte-public, .carte-contact { padding: 1.5rem; }
   .champ-filtre { min-width: 100%; }
@@ -231,5 +256,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* Respect du réglage système "réduire les animations" */
 @media (prefers-reduced-motion: reduce) {
-  .btn, .carte-offre, .nav-accueil, .faq-item, .faq-item button i, .squelette { transition: none; animation: none; }
+  .btn, .villes button, .carte-offre, .nav-accueil, .faq-item, .faq-item button i, .squelette { transition: none; animation: none; }
 }
