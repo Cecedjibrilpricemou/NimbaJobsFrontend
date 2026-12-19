@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { OFFRES, simuler } from './outils';
+import { BOURSE, OFFRES, simuler } from './outils';
 
 /** Point 13 — pages publiques partageables : offre, entreprise (avis), vérification d'attestation. */
 test.describe('Pages publiques', () => {
@@ -22,6 +22,20 @@ test.describe('Pages publiques', () => {
     await expect(page.getByText('exemple.org', { exact: true })).toBeVisible();
     await expect(page.getByText('Fondation Exemple').first()).toBeVisible();
     await expect(page.getByRole('link', { name: /^Postuler$/ })).toHaveCount(0);
+  });
+
+  test('bourse : pays d\'études, date limite et ce que couvre la bourse', async ({ page }) => {
+    await simuler(page, { 'GET /api/public/offres/104': BOURSE });
+    await page.goto('/offres/104');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bourse de master en santé publique');
+    await expect(page.getByText('Pays d\'études')).toBeVisible();
+    await expect(page.getByText('Niveau d\'études requis')).toBeVisible();
+    await expect(page.getByText(/Date limite : 15 févr\. 2027/)).toBeVisible();
+    const couvre = page.locator('ul.couverture');
+    await expect(couvre.getByText('Frais de scolarité')).toBeVisible();
+    await expect(couvre.getByText('Logement')).toBeVisible();
+    await expect(couvre.getByText('Assurance santé')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Postuler sur le site de l\'organisme' })).toHaveAttribute('href', 'https://exemple.org/bourses');
   });
 
   test('offre inexistante : message clair', async ({ page }) => {
