@@ -111,8 +111,8 @@
       <dl class="kyc-infos">
         <div><dt>{{ 'Raison sociale' | t }}</dt><dd>{{ d.entreprise.nom_entreprise }}</dd></div>
         <div><dt>{{ 'Forme juridique' | t }}</dt><dd>{{ formeLibelle() }}</dd></div>
-        @if (d.entreprise.rccm) { <div><dt>{{ 'RCCM' | t }}</dt><dd>{{ d.entreprise.rccm }}</dd></div> }
-        @if (d.entreprise.nif) { <div><dt>{{ 'NIF' | t }}</dt><dd>{{ d.entreprise.nif }}</dd></div> }
+        @if (d.entreprise.rccm) { <div><dt>{{ 'Registre du commerce' | t }}</dt><dd>{{ d.entreprise.rccm }}</dd></div> }
+        @if (d.entreprise.nif) { <div><dt>{{ 'Numéro fiscal' | t }}</dt><dd>{{ d.entreprise.nif }}</dd></div> }
         @if (d.entreprise.numero_agrement) { <div><dt>{{ 'Agrément' | t }}</dt><dd>{{ d.entreprise.numero_agrement }}</dd></div> }
         <div><dt>{{ 'Secteur' | t }}</dt><dd>{{ d.entreprise.secteur_activite }}</dd></div>
         <div><dt>{{ 'Siège' | t }}</dt><dd>{{ d.entreprise.adresse_siege || '—' }}, {{ d.entreprise.localisation }}@if (d.entreprise.pays) { ({{ d.entreprise.pays }}) }</dd></div>
@@ -140,12 +140,12 @@
           </div>
           @if (requis().rccm) {
           <div class="col-md-4">
-            <label class="form-label" for="k-rccm">{{ 'RCCM' | t }} <span class="text-danger">*</span></label>
+            <label class="form-label" for="k-rccm">{{ 'Registre du commerce (RCCM ou équivalent)' | t }} <span class="text-danger">*</span></label>
             <input id="k-rccm" class="form-control" formControlName="rccm" [class.is-invalid]="invalide('rccm')">
           </div>
           }
           <div class="col-md-4">
-            <label class="form-label" for="k-nif">{{ 'NIF' | t }} @if (requis().nif) { <span class="text-danger">*</span> }</label>
+            <label class="form-label" for="k-nif">{{ 'Numéro fiscal (NIF, IFU, NINEA…)' | t }} @if (requis().nif) { <span class="text-danger">*</span> }</label>
             <input id="k-nif" class="form-control" formControlName="nif" [class.is-invalid]="invalide('nif')">
           </div>
           @if (requis().agrement) {

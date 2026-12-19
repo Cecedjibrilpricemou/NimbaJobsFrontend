@@ -9,7 +9,7 @@ import { EspaceLayout, LienMenu } from '../../shared/espace-layout/espace-layout
   selector: 'app-etudiant-dashboard',
   imports: [RouterOutlet, EspaceLayout],
   template: `
-    <app-espace-layout libelleEspace="Espace étudiant" iconeEspace="ri-graduation-cap-line" [liens]="liens">
+    <app-espace-layout libelleEspace="Espace candidat" iconeEspace="ri-user-search-line" [liens]="liens">
       <router-outlet />
     </app-espace-layout>
   `,

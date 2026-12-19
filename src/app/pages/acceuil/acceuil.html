@@ -51,7 +51,7 @@
         <a [routerLink]="lienEspace()" class="btn btn-or">{{ 'Mon espace' | t }}</a>
         } @else {
         <a routerLink="/connexion" class="btn btn-contour">{{ 'Se connecter' | t }}</a>
-        <a routerLink="/InscriptionEtudiant" class="btn btn-or">{{ 'Créer un compte étudiant' | t }}</a>
+        <a routerLink="/InscriptionEtudiant" class="btn btn-or">{{ 'Créer un compte candidat' | t }}</a>
         <a routerLink="/pro/inscription" class="btn btn-contour">{{ 'Inscrire mon entreprise' | t }}</a>
         }
       </div>
@@ -81,7 +81,7 @@
             <button type="submit" class="btn btn-or">{{ 'Rechercher' | t }}</button>
           </form>
           <ul class="villes" [aria-label]="'Rechercher par ville' | t">
-            @for (ville of VILLES; track ville) {
+            @for (ville of VILLES(); track ville) {
             <li><button type="button" (click)="champRecherche.value = ville; rechercherDepuisBandeau(ville)">{{ ville }}</button></li>
             }
           </ul>
@@ -107,7 +107,7 @@
       <ul class="chiffres" [aria-label]="'La plateforme en chiffres' | t">
         <li><strong>{{ s.offresOuvertes }}</strong> offre{{ s.offresOuvertes > 1 ? 's' : '' }} ouverte{{ s.offresOuvertes > 1 ? 's' : '' }}</li>
         <li><strong>{{ s.entreprises }}</strong> entreprise{{ s.entreprises > 1 ? 's' : '' }}</li>
-        <li><strong>{{ s.etudiants }}</strong> étudiant{{ s.etudiants > 1 ? 's' : '' }} inscrit{{ s.etudiants > 1 ? 's' : '' }}</li>
+        <li><strong>{{ s.etudiants }}</strong> candidat{{ s.etudiants > 1 ? 's' : '' }} inscrit{{ s.etudiants > 1 ? 's' : '' }}</li>
         <li><strong>100 %</strong> {{ 'gratuit' | t }}</li>
       </ul>
       }
@@ -124,13 +124,13 @@
       <div class="row g-4">
         <div class="col-lg-6">
           <article class="carte-public h-100">
-            <span class="icone-public"><i class="ri-graduation-cap-line"></i></span>
+            <span class="icone-public"><i class="ri-user-search-line"></i></span>
             <h3>{{ p().etudiants_titre | t }}</h3>
             <ul>
               @for (point of p().etudiants_points; track $index) { <li><i class="ri-check-line"></i> {{ point | t }}</li> }
             </ul>
             <div class="d-flex flex-wrap gap-2 mt-auto">
-              <a routerLink="/InscriptionEtudiant" class="btn btn-foret">{{ 'Créer mon compte étudiant' | t }}</a>
+              <a routerLink="/InscriptionEtudiant" class="btn btn-foret">{{ 'Créer mon compte candidat' | t }}</a>
               <button type="button" class="btn btn-lien" (click)="allerA('stages')">{{ 'Voir les offres' | t }}</button>
             </div>
           </article>
@@ -289,7 +289,7 @@
 
       <div class="bascule-profil" role="tablist" [aria-label]="'Choisir un profil' | t">
         <button type="button" role="tab" [class.actif]="profilEtapes() === 'etudiant'" [attr.aria-selected]="profilEtapes() === 'etudiant'"
-          (click)="profilEtapes.set('etudiant')"><i class="ri-graduation-cap-line"></i> {{ 'Je suis étudiant' | t }}</button>
+          (click)="profilEtapes.set('etudiant')"><i class="ri-user-search-line"></i> {{ 'Je suis candidat' | t }}</button>
         <button type="button" role="tab" [class.actif]="profilEtapes() === 'entreprise'" [attr.aria-selected]="profilEtapes() === 'entreprise'"
           (click)="profilEtapes.set('entreprise')"><i class="ri-building-2-line"></i> {{ 'Je suis une entreprise' | t }}</button>
       </div>
@@ -414,7 +414,7 @@
         <h3>{{ 'Compte' | t }}</h3>
         <ul>
           <li><a routerLink="/connexion">{{ 'Se connecter' | t }}</a></li>
-          <li><a routerLink="/InscriptionEtudiant">{{ 'Inscription étudiant' | t }}</a></li>
+          <li><a routerLink="/InscriptionEtudiant">{{ 'Inscription candidat' | t }}</a></li>
           <li><a routerLink="/pro/inscription">{{ 'Inscription entreprise' | t }}</a></li>
         </ul>
       </div>

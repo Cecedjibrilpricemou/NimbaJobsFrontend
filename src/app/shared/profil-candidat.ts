@@ -94,8 +94,8 @@ export const PROFILS: Record<TypeProfil, {
     section: 'Votre diplôme', sectionIcone: 'ri-award-line', bouton: 'Créer mon compte jeune diplômé',
   },
   professionnel: {
-    titre: 'Trouvez votre prochaine mission.',
-    accroche: 'Emplois et missions freelance qui valorisent votre expérience.',
+    titre: 'Trouvez votre prochain poste.',
+    accroche: 'Emplois et missions qui valorisent votre expérience, partout en Afrique.',
     section: 'Votre expérience', sectionIcone: 'ri-briefcase-4-line', bouton: 'Créer mon compte professionnel',
   },
 };

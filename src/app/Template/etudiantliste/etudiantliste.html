@@ -1,11 +1,11 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
   <div>
-    <h2 class="gs-titre-page">{{ 'Étudiants' | t }} <small class="fw-normal" style="color: var(--gs-gris)">({{ etudiants().length }})</small></h2>
-    <p class="gs-sous-titre mb-0">{{ 'Comptes étudiants inscrits sur la plateforme.' | t }}</p>
+    <h2 class="gs-titre-page">{{ 'Candidats' | t }} <small class="fw-normal" style="color: var(--gs-gris)">({{ etudiants().length }})</small></h2>
+    <p class="gs-sous-titre mb-0">{{ 'Comptes candidats inscrits sur la plateforme : étudiants, jeunes diplômés et professionnels.' | t }}</p>
   </div>
   <div class="gs-recherche" style="min-width: 260px">
     <i class="ri-search-line"></i>
-    <input type="search" class="form-control" [placeholder]="'Nom, email, filière…' | t" [aria-label]="'Rechercher un étudiant' | t"
+    <input type="search" class="form-control" [placeholder]="'Nom, email, filière…' | t" [aria-label]="'Rechercher un candidat' | t"
       [value]="recherche()" (input)="recherche.set($any($event.target).value)">
   </div>
 </div>
@@ -15,16 +15,16 @@
   <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
   } @else if (erreur()) {
   <div class="gs-vide"><i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
-    <p class="mb-3">{{ 'Impossible de charger les étudiants.' | t }}</p>
+    <p class="mb-3">{{ 'Impossible de charger les candidats.' | t }}</p>
     <button type="button" class="btn btn-primary" (click)="charger()">{{ 'Réessayer' | t }}</button></div>
   } @else if (affiches().length === 0) {
-  <div class="gs-vide"><i class="ri-graduation-cap-line"></i><p class="mb-0">{{ 'Aucun étudiant.' | t }}</p></div>
+  <div class="gs-vide"><i class="ri-graduation-cap-line"></i><p class="mb-0">{{ 'Aucun candidat.' | t }}</p></div>
   } @else {
   <div class="table-responsive">
     <table class="table gs-table">
       <thead>
         <tr>
-          <th scope="col">{{ 'Étudiant' | t }}</th>
+          <th scope="col">{{ 'Candidat' | t }}</th>
           <th scope="col">{{ 'Profil' | t }}</th>
           <th scope="col">{{ 'Candidatures' | t }}</th>
           <th scope="col">{{ 'Inscription' | t }}</th>

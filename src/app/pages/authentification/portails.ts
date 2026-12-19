@@ -28,7 +28,7 @@ export const PORTAILS: Record<Espace, ConfigPortail> = {
     accroche: 'Recrutez les talents de demain.',
     titre: 'Connexion professionnelle',
     sousTitre: 'Accédez à l’espace de votre entreprise : offres, candidatures reçues, entretiens.',
-    placeholderEmail: 'rh@entreprise.gn',
+    placeholderEmail: 'rh@entreprise.com',
     arguments: [
       { icone: 'ri-briefcase-4-line', titre: 'Publiez vos offres', texte: 'Stage, emploi, alternance ou mission, en quelques minutes.' },
       { icone: 'ri-team-line', titre: 'Recevez des candidats qualifiés', texte: 'Profil, compétences et CV réunis dans un dossier clair.' },
