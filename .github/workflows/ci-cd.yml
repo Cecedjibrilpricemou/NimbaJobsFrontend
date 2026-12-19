@@ -6,8 +6,9 @@
 #   - main    -> PRODUCTION
 #
 # Sur chaque pull request et chaque push vers develop ou main :
-#   1. build     : build de production (erreurs de types et de templates
-#                  bloquantes) + dépendances vulnérables livrées au navigateur
+#   1. build     : tests unitaires (ng test), build de production (erreurs de
+#                  types et de templates bloquantes) + dépendances vulnérables
+#                  livrées au navigateur
 #   2. securite  : Semgrep (failles dans le code) + Gitleaks (secrets commités)
 #   3. sonarqube : analyse et "quality gate" (si SONAR_TOKEN est configuré)
 #   4. e2e       : tests navigateur Playwright sur le build (API simulée, point 13)
@@ -54,6 +55,8 @@ jobs:
           npm audit --audit-level=high || echo "::warning::Vulnérabilités dans les outils de développement (non livrés) : voir le détail ci-dessus."
       - name: Feuilles de style allégées à jour (npm run css:alleger)
         run: npm run css:verifier
+      - name: Tests unitaires (ng test)
+        run: npx ng test --no-watch --no-progress --browsers=ChromeHeadless
       - name: Build de production
         run: npx ng build --configuration production
       - uses: actions/upload-artifact@v4
