@@ -50,13 +50,19 @@ export class Parametreadmin implements OnInit {
 
   readonly enregistrement = signal(false);
   readonly envoiLogo = signal(false);
-  /** Photo de l'accueil en cours d'envoi (une à la fois) */
+  /** Photo du site en cours d'envoi (une à la fois) */
   readonly envoiPhoto = signal<EmplacementPhoto | null>(null);
-  readonly EMPLACEMENTS: { id: EmplacementPhoto; libelle: string }[] = [
-    { id: 'accueil_1', libelle: 'Haut de page : grande photo' },
-    { id: 'accueil_2', libelle: 'Haut de page : photo 2' },
-    { id: 'accueil_3', libelle: 'Haut de page : photo 3' },
-    { id: 'entreprises', libelle: 'Bloc « Entreprises »' },
+  readonly GROUPES_PHOTOS: { titre: string; emplacements: { id: EmplacementPhoto; libelle: string }[] }[] = [
+    { titre: "Photos de l'accueil", emplacements: [
+      { id: 'accueil_1', libelle: 'Haut de page : grande photo' },
+      { id: 'accueil_2', libelle: 'Haut de page : photo 2' },
+      { id: 'accueil_3', libelle: 'Haut de page : photo 3' },
+      { id: 'entreprises', libelle: 'Bloc « Entreprises »' },
+    ] },
+    { titre: 'Photos des pages de connexion', emplacements: [
+      { id: 'connexion', libelle: 'Connexion et inscription des candidats' },
+      { id: 'connexion_pro', libelle: 'Connexion et inscription des entreprises' },
+    ] },
   ];
 
   readonly form = this.fb.nonNullable.group({
@@ -240,7 +246,7 @@ export class Parametreadmin implements OnInit {
     });
   }
 
-  // ---------------- Photos de l'accueil ----------------
+  // ---------------- Photos du site ----------------
   /** Vrai si l'admin a remplacé la photo d'origine de cet emplacement */
   photoPersonnalisee(emplacement: EmplacementPhoto): boolean {
     return !!this.parametres.p()[`photo_${emplacement}`];
@@ -265,7 +271,7 @@ export class Parametreadmin implements OnInit {
     this.parametres.envoyerPhoto(emplacement, fichier).subscribe({
       next: () => {
         this.envoiPhoto.set(null);
-        this.notifications.succes("Photo mise à jour sur la page d'accueil.");
+        this.notifications.succes('Photo mise à jour sur le site.');
       },
       error: (err) => {
         this.envoiPhoto.set(null);

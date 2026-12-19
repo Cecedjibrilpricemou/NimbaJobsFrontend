@@ -1,4 +1,4 @@
-<app-auth-layout surtitre="Candidats" [accroche]="profil().titre" [arguments]="arguments">
+<app-auth-layout [accroche]="profil().titre" [arguments]="arguments">
 
   <h2 class="auth-titre">{{ 'Créer mon compte' | t }}</h2>
   <p class="auth-sous-titre">{{ 'Gratuit, en une minute. Déjà inscrit ?' | t }} <a routerLink="/connexion">{{ 'Se connecter' | t }}</a></p>
@@ -314,9 +314,9 @@
         @if (envoiEnCours()) {
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Création du compte…' | t }}
         } @else if (etape() < 2) {
-        {{ 'Suivant' | t }} <i class="ri-arrow-right-line"></i>
+        {{ 'Suivant' | t }}
         } @else {
-        {{ profil().bouton }} <i class="ri-arrow-right-line"></i>
+        {{ profil().bouton }}
         }
       </button>
     </div>

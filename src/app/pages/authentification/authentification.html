@@ -1,4 +1,4 @@
-<app-auth-layout [surtitre]="portail.surtitre" [accroche]="portail.accroche" [arguments]="portail.arguments"
+<app-auth-layout [accroche]="portail.accroche" [arguments]="portail.arguments"
   [description]="portail.description ?? ''" [theme]="espace">
 
   <h2 class="auth-titre">{{ portail.titre | t }}</h2>
@@ -12,7 +12,7 @@
     <span>{{ erreur() | t }}
       @if (espaceAttendu(); as bon) {
       <a [routerLink]="PAGE_CONNEXION[bon]" [queryParams]="{ email: authentification.controls.email.value }" class="d-block fw-semibold mt-1">
-        {{ bon === 'pro' ? 'Aller à l’espace professionnel' : 'Aller à la connexion candidat' }} <i class="ri-arrow-right-line"></i>
+        {{ bon === 'pro' ? 'Aller à l’espace professionnel' : 'Aller à la connexion candidat' }}
       </a>
       }
     </span>
@@ -57,7 +57,7 @@
       @if (enCours()) {
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Connexion…' | t }}
       } @else {
-      {{ 'Se connecter' | t }} <i class="ri-arrow-right-line"></i>
+      {{ 'Se connecter' | t }}
       }
     </button>
   </form>

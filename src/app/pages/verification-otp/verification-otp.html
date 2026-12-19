@@ -1,4 +1,4 @@
-<app-auth-layout surtitre="Vérification" accroche="Une dernière étape pour sécuriser votre compte."
+<app-auth-layout accroche="Une dernière étape pour sécuriser votre compte."
   [arguments]="arguments">
 
   @if (connexion(); as c) {
@@ -28,7 +28,7 @@
       @if (enCours()) {
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Vérification…' | t }}
       } @else {
-      {{ 'Valider et me connecter' | t }} <i class="ri-arrow-right-line"></i>
+      {{ 'Valider et me connecter' | t }}
       }
     </button>
   </form>
