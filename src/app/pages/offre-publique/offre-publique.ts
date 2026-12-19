@@ -14,6 +14,8 @@ import { infoMode, lieuOffre, LieuOffrePipe, MontantPipe } from '../../shared/li
 import { Seo } from '../../shared/seo';
 import { jobPosting } from '../../shared/donnees-structurees';
 import { domaineLien, lienExterne, postuleAilleurs } from '../../shared/lien-candidature';
+import { CandidatureService } from '../../services/candidature/candidature-service';
+import { CandidatureModel } from '../../models/candidature/candidature-model';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une offre : /offres/:id
@@ -21,6 +23,10 @@ import { domaineLien, lienExterne, postuleAilleurs } from '../../shared/lien-can
  * C'est le lien que l'on partage (WhatsApp, LinkedIn, Facebook) : il doit
  * s'ouvrir sans compte, présenter toute l'offre et mener à "Postuler".
  * (Avant, une offre n'avait pas d'adresse propre : impossible de la partager.)
+ *
+ * La même page sert dans l'espace candidat (/dashboardetudiant/offres/:id, route
+ * avec data.espace = 'etudiant') : sans l'entête public, avec « Retour aux offres »,
+ * et le formulaire de candidature reste lui aussi dans l'espace.
  */
 @Component({
   selector: 'app-offre-publique',
@@ -33,6 +39,12 @@ import { domaineLien, lienExterne, postuleAilleurs } from '../../shared/lien-can
 export class OffrePublique implements OnInit {
   readonly infoMode = infoMode;
   private route = inject(ActivatedRoute);
+  private candidatureService = inject(CandidatureService);
+  /** Page ouverte depuis l'espace candidat (menu de l'espace autour) */
+  readonly dansEspace = this.route.snapshot.data['espace'] === 'etudiant';
+  /** Liste des offres : celle de l'espace, ou la section « offres » de l'accueil */
+  readonly lienListe = this.dansEspace ? ['/dashboardetudiant/offres'] : ['/'];
+  readonly fragmentListe = this.dansEspace ? undefined : 'stages';
   private offreService = inject(OffreService);
   private seo = inject(Seo);
   private notifications = inject(NotificationService);
@@ -56,6 +68,11 @@ export class OffrePublique implements OnInit {
   readonly ailleurs = computed(() => postuleAilleurs(this.offre()));
   readonly lienCandidature = computed(() => lienExterne(this.offre()?.lien_candidature));
   readonly domaine = computed(() => domaineLien(this.offre()?.lien_candidature));
+  readonly lienPostuler = computed(() =>
+    this.dansEspace ? ['/dashboardetudiant/offres', this.offre()?.id, 'postuler'] : ['/offre', this.offre()?.id, 'postuler']
+  );
+  /** Candidature déjà envoyée par le candidat connecté pour cette offre */
+  readonly maCandidature = signal<CandidatureModel | null>(null);
 
   /** Adresse de cette page, utilisée pour le partage */
   readonly lien = computed(() => `${this.seo.origine()}/offres/${this.offre()?.id ?? ''}`);
@@ -75,15 +92,25 @@ export class OffrePublique implements OnInit {
       next: (offre) => {
         this.offre.set(offre);
         this.chargement.set(false);
-        this.referencer(offre);
+        // Dans l'espace (page protégée), pas de fiche pour les moteurs de recherche
+        if (!this.dansEspace) this.referencer(offre);
       },
       error: () => {
-        this.seo.introuvable();
-        this.seo.definir({ titre: 'Offre introuvable', description: "Cette offre n'existe pas ou n'est plus disponible.", chemin: `/offres/${id}`, indexable: false }, this.parametres.p().nom_plateforme);
         this.introuvable.set(true);
         this.chargement.set(false);
+        if (this.dansEspace) return;
+        this.seo.introuvable();
+        this.seo.definir({ titre: 'Offre introuvable', description: "Cette offre n'existe pas ou n'est plus disponible.", chemin: `/offres/${id}`, indexable: false }, this.parametres.p().nom_plateforme);
       },
     });
+
+    // Candidat connecté : a-t-il déjà postulé ? (bouton « Voir ma candidature » au lieu de « Postuler »)
+    if (this.auth.session()?.role === 'etudiant') {
+      this.candidatureService.mesCandidatures().subscribe({
+        next: (liste) => this.maCandidature.set(liste.find((c) => Number(c.offre_id) === id) ?? null),
+        error: () => {},
+      });
+    }
   }
 
   /** Point 2 : titre, aperçu de partage et fiche Google for Jobs (offre encore ouverte) */

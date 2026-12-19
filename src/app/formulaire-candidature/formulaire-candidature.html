@@ -1,5 +1,9 @@
-<div class="page-postuler">
+<div class="page-postuler" [class.dans-espace]="dansEspace">
+  @if (dansEspace) {
+  <a [routerLink]="[baseOffre, offreId]" class="retour"><i class="ri-arrow-left-s-line" aria-hidden="true"></i> {{ 'Retour à l\'offre' | t }}</a>
+  } @else {
   <app-entete-publique />
+  }
 
   <div class="container py-4 py-md-5">
     <div class="row justify-content-center">
@@ -12,7 +16,7 @@
         <div class="gs-carte gs-vide">
           <i class="ri-file-search-line"></i>
           <p class="mb-3">{{ 'Cette offre n\'existe pas ou a été retirée.' | t }}</p>
-          <a routerLink="/" fragment="stages" class="btn btn-primary">{{ 'Voir les offres disponibles' | t }}</a>
+          <a [routerLink]="lienListe" [fragment]="fragmentListe" class="btn btn-primary">{{ 'Voir les offres disponibles' | t }}</a>
         </div>
         } @else {
 
@@ -28,7 +32,7 @@
             <li><i class="ri-calendar-line"></i> {{ 'Début le' | t }} {{ offre()!.date_debut | date: 'dd/MM/yyyy' }}</li>
             }
           </ul>
-          <a [routerLink]="['/offres', offre()!.id]" class="lien-detail">{{ 'Relire l\'offre complète' | t }}</a>
+          <a [routerLink]="[baseOffre, offre()!.id]" class="lien-detail">{{ 'Relire l\'offre complète' | t }}</a>
         </section>
 
         @if (offre()!.statut === 'expire') {
@@ -36,7 +40,7 @@
         <div class="gs-carte gs-vide">
           <i class="ri-calendar-close-line" style="color: var(--gs-avertissement)"></i>
           <p class="mb-3">{{ 'Cette offre est expirée, les candidatures sont closes.' | t }}</p>
-          <a routerLink="/" fragment="stages" class="btn btn-primary">{{ 'Voir d\'autres offres' | t }}</a>
+          <a [routerLink]="lienListe" [fragment]="fragmentListe" class="btn btn-primary">{{ 'Voir d\'autres offres' | t }}</a>
         </div>
         } @else {
 

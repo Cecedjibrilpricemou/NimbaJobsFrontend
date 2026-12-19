@@ -67,6 +67,10 @@ export const routes: Routes = [
             { path: 'stages', data: { espace: 'etudiant' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
             { path: 'candidature', loadComponent: () => import('./Template/candidatures/candidatures').then(m => m.Candidatures) },
+            // Trouver une offre sans quitter l'espace : liste, détail et formulaire
+            { path: 'offres', loadComponent: () => import('./Template/offres-candidat/offres-candidat').then(m => m.OffresCandidat) },
+            { path: 'offres/:id', data: { espace: 'etudiant' }, loadComponent: () => import('./pages/offre-publique/offre-publique').then(m => m.OffrePublique) },
+            { path: 'offres/:id/postuler', data: { espace: 'etudiant' }, loadComponent: () => import('./formulaire-candidature/formulaire-candidature').then(m => m.FormulaireCandidature) },
             { path: '', redirectTo: 'tableau-de-bord', pathMatch: 'full' }
         ]
     },

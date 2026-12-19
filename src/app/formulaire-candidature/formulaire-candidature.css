@@ -39,3 +39,12 @@ h1, h2 { font-family: var(--nj-police-titre); }
                text-decoration: underline; text-underline-offset: 3px; }
 .lien-detail:hover { color: var(--nj-encre); }
 .fichier small a { color: var(--nj-lien); font-weight: 700; }
+
+/* Dans l'espace candidat : sous le menu de l'espace, sans l'entête public */
+.page-postuler.dans-espace { min-height: 0; background: transparent; }
+.dans-espace .container { max-width: none; padding-left: 0; padding-right: 0; }
+.dans-espace > .container.py-4 { padding-top: .5rem !important; }
+.dans-espace .row.justify-content-center { justify-content: flex-start !important; }
+.retour { display: inline-flex; align-items: center; gap: .15rem; color: var(--nj-lien); font-weight: 700; text-decoration: none; }
+.retour i { font-size: 1.25rem; }
+.retour:hover { color: var(--nj-encre); text-decoration: underline; text-underline-offset: 3px; }

@@ -1,0 +1,77 @@
+/* Liste d'offres (accueil et espace candidat) — charte du site (styles.css : --nj-*) */
+:host {
+  display: block;
+  --gs-primaire: #12352b;
+  --gs-fond: var(--nj-fond);
+  --gs-surface: var(--nj-surface);
+  --gs-texte: var(--nj-encre);
+  --gs-texte-doux: var(--nj-encre-douce);
+  --gs-bordure: var(--nj-bordure);
+}
+h3 { font-family: var(--nj-police-titre); }
+
+/* ---------- Boutons (mêmes que l'accueil) ---------- */
+.btn { border-radius: 10px; font-weight: 700; padding: .7rem 1.4rem; transition: background-color .15s, border-color .15s, color .15s; }
+.btn:hover { transform: none; }
+.btn-foret { background: var(--nj-marque); color: var(--nj-sur-marque); border: 1.5px solid var(--nj-marque); }
+.btn-foret:hover, .btn-foret:focus-visible { background: var(--nj-lien); border-color: var(--nj-lien); color: #fff; }
+:host-context([data-theme="sombre"]) .btn-foret { background: var(--nj-encre); color: var(--nj-fond); border-color: var(--nj-encre); }
+:host-context([data-theme="sombre"]) .btn-foret:hover { background: var(--nj-lien); border-color: var(--nj-lien); color: var(--nj-fond); }
+.btn-contour { background: transparent; color: var(--nj-encre); border: 1.5px solid var(--nj-encre); }
+.btn-contour:hover, .btn-contour:focus-visible { background: var(--nj-encre); color: var(--nj-fond); }
+.btn-lien-texte { border: 0; background: none; padding: 0; color: var(--nj-lien); font-weight: 700; text-decoration: underline; }
+/* Offre expirée : bouton neutre non cliquable */
+.btn-ferme { background: var(--nj-fond); color: var(--nj-encre-douce); border: 1px solid var(--nj-bordure); cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--nj-lien); outline-offset: 2px; box-shadow: none !important; }
+
+/* ---------- Filtres des offres ---------- */
+.filtres-offres { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem; background: var(--nj-surface);
+                  border: 1px solid var(--nj-bordure); border-radius: 14px; }
+.champ-filtre { position: relative; display: flex; align-items: center; min-width: 200px; }
+.champ-filtre i { position: absolute; left: .8rem; color: var(--nj-encre-douce); pointer-events: none; }
+.champ-filtre input, .champ-filtre select { width: 100%; padding: .65rem .9rem .65rem 2.3rem; border: 1px solid var(--nj-bordure);
+                                            border-radius: 10px; background: var(--nj-fond); color: var(--nj-encre); font-size: .98rem; }
+.interrupteur { display: inline-flex; align-items: center; gap: .5rem; color: var(--nj-encre-douce); font-size: .95rem; cursor: pointer; padding: 0 .5rem; }
+.interrupteur input { width: 1.1rem; height: 1.1rem; accent-color: var(--nj-lien); }
+.resultat-filtres { margin: 1rem 0 1.25rem; color: var(--nj-encre-douce); font-size: .95rem; }
+
+/* ---------- Cartes d'offres ----------
+   Grille souple : 4 colonnes sur l'accueil, moins dans l'espace (menu à gauche), 1 sur téléphone */
+.grille-offres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1.5rem; }
+.carte-offre { position: relative; display: flex; flex-direction: column; padding: 1.4rem; background: var(--nj-surface); border-radius: 16px;
+               border: 1px solid var(--nj-bordure); transition: border-color .15s; }
+.carte-offre:hover { border-color: var(--nj-encre); }
+.carte-offre.expiree { opacity: .72; }
+/* Toute la carte est cliquable (lien étendu sur le titre, accessible au clavier) */
+.lien-etendu { color: inherit; text-decoration: none; }
+.lien-etendu::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+.lien-etendu:focus-visible { outline: none; }
+.carte-offre:has(.lien-etendu:focus-visible) { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
+.avatar-entreprise { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+                     background: var(--nj-fond); color: var(--nj-encre); border: 1px solid var(--nj-bordure);
+                     font-family: var(--nj-police-titre); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; }
+.titre-offre { font-size: 1.15rem; font-weight: 700 !important; color: var(--nj-encre); margin: 0 0 .2rem; line-height: 1.3; }
+.entreprise-offre { color: var(--nj-encre); font-size: .98rem; margin: 0 0 .75rem; }
+.infos-offre { list-style: none; padding: 0; margin: 0 0 .75rem; display: grid; gap: .25rem; }
+.infos-offre li { color: var(--nj-encre-douce); font-size: .92rem; }
+.infos-offre i { color: var(--nj-lien); margin-right: .25rem; }
+.description-offre { color: var(--nj-encre-douce); font-size: .95rem; margin-bottom: 1.25rem; display: -webkit-box; -webkit-line-clamp: 3;
+                     line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* Squelette de chargement animé */
+.squelette { height: 340px; border: 0; background-size: 200% 100%; animation: chargement 1.2s infinite;
+             background-image: linear-gradient(90deg, var(--nj-fond) 25%, var(--nj-surface) 50%, var(--nj-fond) 75%); }
+@keyframes chargement { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.etat-vide { text-align: center; padding: 3rem 1rem; background: var(--nj-surface); border-radius: 16px; border: 1.5px dashed var(--nj-bordure); }
+.etat-vide i { font-size: 2.4rem; color: var(--nj-lien); }
+.etat-vide p { color: var(--nj-encre-douce); margin: .5rem 0 1rem; }
+
+/* Lot « offres dans l'espace candidat » : offre à laquelle le candidat a déjà répondu */
+.badge-postule { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem; border-radius: 6px; font-size: .82rem;
+                 font-weight: 700; background: var(--nj-succes-fond); color: var(--nj-succes); }
+
+@media (max-width: 575.98px) {
+  .champ-filtre { min-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .carte-offre, .squelette { transition: none; animation: none; }
+}
