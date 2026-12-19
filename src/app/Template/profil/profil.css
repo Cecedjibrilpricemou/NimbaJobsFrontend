@@ -1,7 +1,7 @@
 /* Profil étudiant — couleurs du thème (styles.css : --gs-*) */
 .section-form { display: flex; align-items: center; gap: .5rem; color: var(--gs-primaire-texte); font-size: 1.05rem;
                 font-weight: 600 !important; margin-bottom: 1rem; }
-.section-form i { color: #5bb848; }
+.section-form i { color: var(--gs-icone); }
 .form-label { color: var(--gs-texte); font-weight: 500; font-size: .95rem; }
 .aide { color: var(--gs-texte-doux); font-size: .88rem; font-weight: 400; }
 .facultatif { margin-left: .4rem; font-size: .75rem; font-weight: 600; color: var(--gs-texte-doux); text-transform: uppercase; letter-spacing: .04em; }
@@ -9,7 +9,7 @@
 /* Priorité 2 : bloc CV */
 .bloc-cv { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .icone-cv { font-size: 2rem; color: var(--gs-gris); }
-.icone-cv.present { color: #5bb848; }
+.icone-cv.present { color: var(--gs-icone); }
 
 /* Champ d'étiquettes (compétences) */
 .champ-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-height: 44px; cursor: text; }

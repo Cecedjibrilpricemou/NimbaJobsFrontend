@@ -1,161 +1,255 @@
 /*
- * Styles globaux de DevStage.
- * Lot 4 : Tailwind CSS et Angular Material ont été retirés. Le projet utilise
- * UNIQUEMENT Bootstrap + le thème assets/css/style.min.css + les variables
- * et composants --gs-* ci-dessous. (Avant : 4 frameworks CSS chargés en même
- * temps, avec des règles qui se contredisaient.)
+ * Styles globaux de Nimba Jobs.
+ * Le projet utilise UNIQUEMENT Bootstrap + le thème assets/css/style.min.css
+ * + les variables et composants ci-dessous. Ce fichier est chargé en dernier
+ * (angular.json) : ses règles passent devant celles du thème.
  */
 html, body { height: 100%; }
 body { margin: 0; }
 
 /* ==========================================================================
-   Charte graphique du projet (lot 3)
-   Valeurs reprises de assets/css/style.min.css (thème de l'accueil et de la
-   page de connexion) pour que les espaces connectés aient la même identité.
+   Charte Nimba Jobs (refonte design)
+   Couleurs inspirées de la Guinée et des monts Nimba, les mêmes sur toutes
+   les pages : accueil, connexion, espaces étudiant, entreprise et admin.
+   Contrastes vérifiés (texte normal ≥ 4,5:1) dans les deux thèmes.
    ========================================================================== */
 :root {
-  --gs-primaire: #073341;        /* bleu pétrole : bg-primary, btn-primary */
-  --gs-primaire-fonce: #032833;  /* footer, survols */
-  --gs-accent: #81d86f;          /* vert : btn-success, soulignés */
-  --gs-fond: #f5fdff;            /* bg-light */
-  --gs-sur-fonce: #f5fdff;       /* texte clair sur fond de marque (identique dans les deux thèmes) */
-  --gs-texte: #141822;           /* text-dark */
-  --gs-texte-doux: #8797a7;      /* paragraphes */
-  --gs-gris: #959797;            /* secondary */
-  --gs-avertissement: #e4ab00;
-  --gs-danger: #dc3545;
-  --gs-bordure: #e3eef1;
-  /* Point 12 : couleur de marque utilisée en TEXTE (titres, liens) et fond des cartes */
-  --gs-primaire-texte: #073341;
-  --gs-surface: #ffffff;
-  --gs-surface-douce: #f5fdff;
+  --nj-fond: #f3f6f2;          /* Brume du Nimba : fond de page */
+  --nj-surface: #ffffff;       /* fiches, formulaires */
+  --nj-surface-douce: #f3f6f2; /* encarts posés sur une fiche */
+  --nj-encre: #12352b;         /* Forêt dense : titres et texte */
+  --nj-encre-douce: #4a5f57;   /* texte secondaire */
+  --nj-or: #f2b705;            /* Or du Bouré : boutons principaux */
+  --nj-or-survol: #ffc72c;
+  --nj-sur-or: #12352b;        /* texte posé sur l'or */
+  --nj-lien: #1f6f8b;          /* Fleuve Niger : liens et icônes */
+  --nj-bordure: #d6e0da;
+  --nj-marque: #12352b;        /* fonds de marque (pied de page, carte entreprises) */
+  --nj-sur-marque: #f3f6f2;
+  --nj-sur-marque-doux: #c9d8d1;
+  --nj-police-titre: "Familjen Grotesk", "Atkinson Hyperlegible", system-ui, sans-serif;
+  /* Couleurs d'état : elles gardent leur sens (vert = oui, rouge = non) */
+  --nj-succes: #2f7a20;
+  --nj-succes-fond: rgba(47, 122, 32, .12);
+  --nj-attente: #8a6400;
+  --nj-attente-fond: rgba(242, 183, 5, .18);
+  --nj-danger: #b02a37;
+  --nj-danger-fond: rgba(220, 53, 69, .12);
+  --nj-info: #1a5e76;
+  --nj-info-fond: rgba(31, 111, 139, .12);
+}
+[data-theme="sombre"] {
+  --nj-fond: #0e1a16;
+  --nj-surface: #15251f;
+  --nj-surface-douce: #1a2d26;
+  --nj-encre: #e6efea;
+  --nj-encre-douce: #a7bbb2;
+  --nj-lien: #7cc3db;
+  --nj-bordure: #24372f;
+  --nj-marque: #0a1512;
+  --nj-succes: #9be38a;
+  --nj-succes-fond: rgba(155, 227, 138, .14);
+  --nj-attente: #f2c94c;
+  --nj-attente-fond: rgba(242, 201, 76, .14);
+  --nj-danger: #ff8a95;
+  --nj-danger-fond: rgba(255, 138, 149, .14);
+  --nj-info: #7cc3db;
+  --nj-info-fond: rgba(124, 195, 219, .14);
 }
 
 /* ==========================================================================
-   Point 12 — mode sombre (html[data-theme="sombre"], posé par ThemeService
-   et par le script d'index.html). Bootstrap suit via data-bs-theme="dark".
-   Le bleu pétrole reste la couleur des fonds de marque (boutons, menus) ;
-   en texte, il devient un bleu clair lisible sur fond sombre.
+   Variables --gs-* des espaces connectés : elles prennent la charte ci-dessus.
+   Les composants qui les utilisent suivent sans être modifiés.
+   ========================================================================== */
+:root {
+  --gs-primaire: #12352b;        /* Forêt : fonds de marque (menu, boutons), même valeur dans les deux thèmes */
+  --gs-primaire-fonce: #0b241d;  /* survols, pied de page */
+  --gs-accent: var(--nj-or);     /* Or : traits, pastilles, éléments actifs */
+  --gs-icone: var(--nj-lien);    /* icônes décoratives des titres et des listes */
+  --gs-fond: var(--nj-fond);
+  --gs-sur-fonce: var(--nj-sur-marque); /* texte clair sur fond de marque */
+  --gs-texte: var(--nj-encre);
+  --gs-texte-doux: var(--nj-encre-douce);
+  --gs-gris: var(--nj-encre-douce);
+  --gs-avertissement: #e4ab00;
+  --gs-danger: #dc3545;
+  --gs-bordure: var(--nj-bordure);
+  --gs-primaire-texte: var(--nj-encre); /* couleur de marque utilisée en TEXTE (titres, liens) */
+  --gs-surface: var(--nj-surface);
+  --gs-surface-douce: var(--nj-surface-douce);
+  --gs-teinte: rgba(18, 53, 43, .07);   /* fond léger aux couleurs de la forêt */
+
+  /* Bootstrap suit la charte (fond, texte, liens) */
+  --bs-body-font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --bs-body-bg: var(--nj-fond);
+  --bs-body-color: var(--nj-encre);
+  --bs-secondary-color: var(--nj-encre-douce);
+  --bs-border-color: var(--nj-bordure);
+  --bs-primary: #12352b;
+  --bs-primary-rgb: 18, 53, 43;
+  --bs-link-color: #1f6f8b;
+  --bs-link-color-rgb: 31, 111, 139;
+  --bs-link-hover-color: #12352b;
+  --bs-link-hover-color-rgb: 18, 53, 43;
+}
+
+/* ==========================================================================
+   Mode sombre (html[data-theme="sombre"], posé par ThemeService et par le
+   script d'index.html). Bootstrap suit via data-bs-theme="dark".
    ========================================================================== */
 [data-theme="sombre"] {
   color-scheme: dark;
-  --gs-primaire-texte: #8fd3e6;
-  --gs-fond: #0d171b;
-  --gs-surface: #142228;
-  --gs-surface-douce: #182a31;
-  --gs-texte: #e4eef1;
-  --gs-texte-doux: #9db1bb;
-  --gs-bordure: #26393f;
-  --bs-body-bg: #0d171b;
-  --bs-body-color: #e4eef1;
-  --bs-secondary-color: #9db1bb;
-  --bs-border-color: #26393f;
+  --gs-teinte: rgba(230, 239, 234, .07);
+  --bs-body-bg: var(--nj-fond);
+  --bs-body-color: var(--nj-encre);
+  --bs-secondary-color: var(--nj-encre-douce);
+  --bs-border-color: var(--nj-bordure);
+  --bs-link-color: #7cc3db;
+  --bs-link-color-rgb: 124, 195, 219;
+  --bs-link-hover-color: #e6efea;
+  --bs-link-hover-color-rgb: 230, 239, 234;
 }
-[data-theme="sombre"] body { background: var(--gs-fond); color: var(--gs-texte); }
-[data-theme="sombre"] .text-primary, [data-theme="sombre"] .text-dark { color: var(--gs-primaire-texte) !important; }
+body { background: var(--nj-fond); color: var(--nj-encre); }
 [data-theme="sombre"] .text-muted, [data-theme="sombre"] .text-secondary { color: var(--gs-texte-doux) !important; }
-[data-theme="sombre"] .bg-white, [data-theme="sombre"] .bg-light { background-color: var(--gs-surface) !important; }
-[data-theme="sombre"] .btn-light { background: var(--gs-surface-douce); color: var(--gs-texte); border-color: var(--gs-bordure) !important; }
-[data-theme="sombre"] .btn-light:hover { background: #20363e; color: var(--gs-texte); }
-[data-theme="sombre"] .btn-outline-primary { color: var(--gs-primaire-texte); border-color: var(--gs-primaire-texte); }
-[data-theme="sombre"] .btn-outline-primary:hover { background: var(--gs-primaire); color: #fff; }
-[data-theme="sombre"] .form-control, [data-theme="sombre"] .form-select { background-color: #0f1e23; color: var(--gs-texte); border-color: var(--gs-bordure); }
-[data-theme="sombre"] .form-control::placeholder { color: #6f8691; }
-[data-theme="sombre"] .form-control:disabled, [data-theme="sombre"] .form-select:disabled { background-color: #16262c; color: var(--gs-texte-doux); }
-[data-theme="sombre"] a { color: var(--gs-primaire-texte); }
-[data-theme="sombre"] .gs-carte { box-shadow: none; }
-[data-theme="sombre"] .badge-attente  { color: #f2c94c; }
-[data-theme="sombre"] .badge-acceptee { color: #9be38a; }
-[data-theme="sombre"] .badge-refusee  { color: #ff8a95; }
-[data-theme="sombre"] .badge-vue      { color: #9cc3f5; }
-[data-theme="sombre"] .badge-entretien { background: rgba(143, 211, 230, .14); color: var(--gs-primaire-texte); }
+[data-theme="sombre"] .bg-white { background-color: var(--gs-surface) !important; }
+[data-theme="sombre"] .btn-light:hover { background: #22392f; color: var(--gs-texte); }
+[data-theme="sombre"] .form-control, [data-theme="sombre"] .form-select { background-color: #10201a; color: var(--gs-texte); border-color: var(--gs-bordure); }
+[data-theme="sombre"] .form-control::placeholder { color: #7d938a; }
+[data-theme="sombre"] .form-control:disabled, [data-theme="sombre"] .form-select:disabled { background-color: #172921; color: var(--gs-texte-doux); }
+[data-theme="sombre"] a { color: var(--nj-lien); }
 [data-theme="sombre"] .modal-content, [data-theme="sombre"] .dropdown-menu { background: var(--gs-surface); color: var(--gs-texte); }
+
+/* ==========================================================================
+   Typographie et éléments de base (comme sur l'accueil)
+   ========================================================================== */
+h1, h2, h3, h4, h5, h6 { font-family: var(--nj-police-titre); }
+p { color: var(--nj-encre-douce); }   /* le thème utilisait un gris trop pâle (3:1) */
+.text-primary, .text-dark { color: var(--gs-primaire-texte) !important; }
+.text-success { color: var(--nj-succes) !important; }
+.bg-primary { background-color: var(--gs-primaire) !important; }
+.bg-light { background-color: var(--nj-fond) !important; }
+.border-primary { border-color: var(--nj-encre) !important; }
+.border-success { border-color: var(--nj-or) !important; }
+
+/* Boutons : coins de 10 px, gras, pas de saut au survol */
+.btn { border-radius: 10px; font-weight: 700; }
+.btn:hover { transform: none; }
+.btn:focus { box-shadow: none; }
+.btn.btn-light { background-color: var(--nj-surface-douce) !important; color: var(--nj-encre); border: 1px solid var(--nj-bordure); }
+.btn.btn-light:hover { border-color: var(--nj-encre); color: var(--nj-encre); }
+
+/* Focus clavier bien visible partout (même règle que l'accueil) */
+a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--nj-lien); outline-offset: 2px; box-shadow: none !important;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--nj-lien) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nj-lien) 30%, transparent) !important;
+}
+.form-check-input:checked { background-color: var(--nj-lien); border-color: var(--nj-lien); }
+
+/* Action principale : or, texte forêt (le thème force le fond avec !important) */
+.btn.btn-success {
+  --bs-btn-color: var(--nj-sur-or); --bs-btn-hover-color: var(--nj-sur-or); --bs-btn-active-color: var(--nj-sur-or);
+  --bs-btn-disabled-color: var(--nj-sur-or); --bs-btn-disabled-bg: var(--nj-or); --bs-btn-disabled-border-color: var(--nj-or);
+  background-color: var(--nj-or) !important; border: 1.5px solid var(--nj-or); color: var(--nj-sur-or);
+}
+.btn.btn-success:hover, .btn.btn-success:active { background-color: var(--nj-or-survol) !important; border-color: var(--nj-or-survol); color: var(--nj-sur-or); }
+
+/* Action secondaire : forêt (en sombre : fond clair, comme .btn-foret de l'accueil) */
+.btn.btn-primary {
+  --bs-btn-color: var(--nj-sur-marque); --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff;
+  --bs-btn-disabled-color: var(--nj-sur-marque); --bs-btn-disabled-bg: #12352b; --bs-btn-disabled-border-color: #12352b;
+  background-color: #12352b !important; border: 1.5px solid #12352b; color: var(--nj-sur-marque);
+}
+.btn.btn-primary:hover, .btn.btn-primary:active { background-color: #1f6f8b !important; border-color: #1f6f8b; color: #fff; }
+[data-theme="sombre"] .btn.btn-primary { background-color: var(--nj-encre) !important; border-color: var(--nj-encre); color: var(--nj-fond); --bs-btn-disabled-color: var(--nj-fond); }
+[data-theme="sombre"] .btn.btn-primary:hover, [data-theme="sombre"] .btn.btn-primary:active { background-color: var(--nj-lien) !important; border-color: var(--nj-lien); color: var(--nj-fond); }
+
+/* Bouton contour (Bootstrap utilise son bleu par défaut) */
+.btn.btn-outline-primary { --bs-btn-color: var(--nj-encre); --bs-btn-border-color: var(--nj-encre);
+  --bs-btn-hover-bg: var(--nj-encre); --bs-btn-hover-border-color: var(--nj-encre); --bs-btn-hover-color: var(--nj-fond);
+  --bs-btn-active-bg: var(--nj-encre); --bs-btn-active-border-color: var(--nj-encre); --bs-btn-active-color: var(--nj-fond);
+  --bs-btn-disabled-color: var(--nj-encre-douce); --bs-btn-disabled-border-color: var(--nj-bordure);
+  border: 1.5px solid var(--nj-encre); }
+
+/* Lien en forme de bouton */
+.btn.btn-link { color: var(--nj-lien); font-weight: 700; text-underline-offset: 3px; }
+.btn.btn-link:hover { color: var(--nj-encre); }
 
 /* Carte de contenu des espaces connectés */
 .gs-carte {
   background: var(--gs-surface);
   border: 1px solid var(--gs-bordure);
-  border-radius: 14px;
-  box-shadow: 0 2px 10px rgba(7, 51, 65, .05);
+  border-radius: 16px;
+  box-shadow: none;
 }
 
-/* Titre de page + trait vert (même motif que .section-title-border) */
-.gs-titre-page { color: var(--gs-primaire-texte); font-weight: 600 !important; margin-bottom: .25rem; }
+/* Titre de page */
+.gs-titre-page { font-family: var(--nj-police-titre); color: var(--gs-primaire-texte); font-weight: 700 !important;
+                 letter-spacing: -.01em; margin-bottom: .25rem; }
 .gs-sous-titre { color: var(--gs-texte-doux); font-size: 1rem; margin-bottom: 1.5rem; }
-.gs-trait { width: 50px; height: 3px; border-radius: 2px; background: var(--gs-accent); margin: .5rem 0 1rem; }
+/* L'ancien trait de couleur sous les titres n'est plus affiché : la charte
+   garde les titres sobres (le balisage sera retiré page par page). */
+.gs-trait { display: none; }
 
 /* Badges de statut des candidatures */
 .badge-statut { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .7rem; border-radius: 50rem;
-                font-size: .8rem; font-weight: 600; white-space: nowrap; }
-.badge-attente  { background: rgba(228, 171, 0, .14); color: #9a7400; }
-.badge-acceptee { background: rgba(129, 216, 111, .2); color: #2f7a20; }
-.badge-refusee  { background: rgba(220, 53, 69, .12); color: #b02a37; }
-.badge-vue       { background: rgba(140, 176, 223, .22); color: #2c5a92; }   /* priorité 2 */
-.badge-entretien { background: rgba(7, 51, 65, .1); color: var(--gs-primaire-texte); }
-
-/* Champs de formulaire : focus aux couleurs du thème */
-.gs-carte .form-control:focus, .gs-carte .form-select:focus {
-  border-color: var(--gs-primaire);
-  box-shadow: 0 0 0 .2rem rgba(7, 51, 65, .12) !important;
-}
+                font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.badge-attente   { background: var(--nj-attente-fond); color: var(--nj-attente); }
+.badge-acceptee  { background: var(--nj-succes-fond); color: var(--nj-succes); }
+.badge-refusee   { background: var(--nj-danger-fond); color: var(--nj-danger); }
+.badge-vue       { background: var(--nj-info-fond); color: var(--nj-info); }
+.badge-entretien { background: var(--gs-teinte); color: var(--gs-primaire-texte); }
 
 /* État vide (aucune donnée) */
 .gs-vide { text-align: center; padding: 2.5rem 1rem; color: var(--gs-texte-doux); }
-.gs-vide i { font-size: 2.6rem; color: var(--gs-accent); display: block; margin-bottom: .5rem; }
-
-/* Lot 3 — Accessibilité : le texte blanc sur le vert du thème (#81d86f) a un
-   contraste de 1,9:1 (illisible ; minimum recommandé 4,5:1). On écrit le texte
-   des boutons verts en bleu pétrole du thème (contraste ~7:1). */
-.btn.btn-success {
-  --bs-btn-color: var(--gs-primaire);
-  --bs-btn-hover-color: var(--gs-primaire);
-  --bs-btn-active-color: var(--gs-primaire);
-  --bs-btn-disabled-color: var(--gs-primaire);
-  color: var(--gs-primaire);
-  font-weight: 600;
-}
+.gs-vide i { font-size: 2.4rem; color: var(--gs-icone); display: block; margin-bottom: .5rem; }
 
 /* ==========================================================================
-   Composants partagés des espaces connectés (lot 4)
+   Composants partagés des espaces connectés
    Réutilisés par les espaces étudiant, entreprise et admin.
    ========================================================================== */
 
 /* Compteurs (tableaux de bord) */
 .gs-stat { display: flex; align-items: center; gap: .9rem; height: 100%; padding: 1rem; }
 .gs-stat .icone { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 1.45rem; flex-shrink: 0;
-                  background: rgba(7, 51, 65, .08); color: var(--gs-primaire-texte); }
-.gs-stat .icone.attente  { background: rgba(228, 171, 0, .14); color: #9a7400; }
-.gs-stat .icone.succes   { background: rgba(129, 216, 111, .2); color: #2f7a20; }
-.gs-stat .icone.danger   { background: rgba(220, 53, 69, .12); color: #b02a37; }
-.gs-stat .valeur { font-size: 1.6rem; font-weight: 700; color: var(--gs-texte); line-height: 1.1; }
-.gs-stat .libelle { font-size: .85rem; color: var(--gs-texte-doux); }
+                  background: var(--gs-teinte); color: var(--gs-primaire-texte); }
+.gs-stat .icone.attente  { background: var(--nj-attente-fond); color: var(--nj-attente); }
+.gs-stat .icone.succes   { background: var(--nj-succes-fond); color: var(--nj-succes); }
+.gs-stat .icone.danger   { background: var(--nj-danger-fond); color: var(--nj-danger); }
+.gs-stat .valeur { font-family: var(--nj-police-titre); font-size: 1.6rem; font-weight: 700; color: var(--gs-texte); line-height: 1.1; }
+.gs-stat .libelle { font-size: .9rem; color: var(--gs-texte-doux); }
 
-/* Filtres en pastilles */
+/* Filtres en pastilles (mêmes pastilles que les villes de l'accueil) */
 .gs-filtres { display: flex; flex-wrap: wrap; gap: .5rem; }
 .gs-filtres button { border: 1px solid var(--gs-bordure); background: var(--gs-surface); color: var(--gs-texte); border-radius: 50rem;
-                     padding: .4rem .9rem; font-size: .9rem; transition: all .2s; }
-.gs-filtres button:hover { border-color: var(--gs-primaire); }
-.gs-filtres button.actif { background: var(--gs-primaire); border-color: var(--gs-primaire); color: var(--gs-sur-fonce); }
+                     padding: .45rem 1rem; font-size: .95rem; transition: border-color .15s, background-color .15s; }
+.gs-filtres button:hover { border-color: var(--nj-encre); }
+.gs-filtres button.actif { background: var(--nj-encre); border-color: var(--nj-encre); color: var(--nj-fond); font-weight: 700; }
 .gs-filtres .compteur { display: inline-block; min-width: 1.4rem; margin-left: .3rem; padding: 0 .35rem; border-radius: 50rem;
-                        background: rgba(129, 216, 111, .25); font-size: .78rem; font-weight: 600; }
+                        background: var(--gs-teinte); font-size: .78rem; font-weight: 700; }
+.gs-filtres button.actif .compteur { background: var(--nj-or); color: var(--nj-sur-or); }
 
 /* Champ de recherche */
 .gs-recherche { position: relative; align-self: flex-start; height: fit-content; } /* ne pas s'étirer avec les filtres */
-.gs-recherche i { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--gs-gris); }
+.gs-recherche i { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--gs-texte-doux); }
 .gs-recherche input { padding-left: 2.4rem; border-radius: 50rem; border-color: var(--gs-bordure); }
 
 /* Tableaux */
-.gs-table { margin-bottom: 0; }
-.gs-table thead th { background: var(--gs-fond); color: var(--gs-primaire-texte); font-size: .8rem; text-transform: uppercase;
-                     letter-spacing: .5px; font-weight: 600; border-bottom: 1px solid var(--gs-bordure); padding: .85rem 1rem; white-space: nowrap; }
+.gs-table { margin-bottom: 0; --bs-table-bg: transparent; --bs-table-color: var(--gs-texte); }
+.gs-table thead th { background: var(--gs-fond); color: var(--gs-texte-doux); font-size: .88rem; font-weight: 700;
+                     border-bottom: 1px solid var(--gs-bordure); padding: .85rem 1rem; white-space: nowrap; }
 .gs-table td { padding: .9rem 1rem; border-color: var(--gs-bordure); vertical-align: middle; }
-.gs-table tbody tr:hover { background: rgba(245, 253, 255, .8); }
-.gs-table .titre { font-weight: 600; color: var(--gs-texte); }
-.gs-table .meta { font-size: .85rem; color: var(--gs-texte-doux); }
+.gs-table tbody tr:hover { background: color-mix(in srgb, var(--nj-fond) 70%, transparent); }
+.gs-table .titre { font-weight: 700; color: var(--gs-texte); }
+.gs-table .meta { font-size: .88rem; color: var(--gs-texte-doux); }
 /* Le tableau passe en cartes quand SON CONTENEUR est étroit (requête de
    conteneur) : ça couvre le mobile ET les écrans moyens où le menu latéral
    réduit la place disponible (avant : colonne Actions coupée vers 800 px). */
 .gs-carte:has(> .table-responsive > .gs-table) { container-type: inline-size; }
+/* L'en-tête coloré du tableau suit les coins arrondis de la carte */
+.gs-carte > .table-responsive:has(> .gs-table) { border-radius: inherit; }
 @container (max-width: 760px) {
   .gs-table thead { display: none; }
   .gs-table, .gs-table tbody, .gs-table tr, .gs-table td { display: block; width: 100%; }
@@ -167,75 +261,73 @@ body { margin: 0; }
 
 /* Boutons d'action (icône seule) */
 .gs-btn-action { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--gs-bordure);
-                 background: var(--gs-surface); color: var(--gs-primaire-texte); font-size: 1.1rem; margin: 0 .15rem; transition: all .2s; }
-.gs-btn-action:hover:not(:disabled) { background: var(--gs-primaire); color: var(--gs-sur-fonce); border-color: var(--gs-primaire); }
-.gs-btn-action.succes { color: #2f7a20; }
-.gs-btn-action.succes:hover:not(:disabled) { background: var(--gs-accent); color: var(--gs-primaire); border-color: var(--gs-accent); }
-.gs-btn-action.danger { color: var(--gs-danger); }
+                 background: var(--gs-surface); color: var(--gs-primaire-texte); font-size: 1.1rem; margin: 0 .15rem;
+                 transition: background-color .15s, border-color .15s, color .15s; }
+.gs-btn-action:hover:not(:disabled) { background: var(--nj-encre); color: var(--nj-fond); border-color: var(--nj-encre); }
+.gs-btn-action.succes { color: var(--nj-succes); }
+.gs-btn-action.succes:hover:not(:disabled) { background: var(--nj-or); color: var(--nj-sur-or); border-color: var(--nj-or); }
+.gs-btn-action.danger { color: var(--nj-danger); }
 .gs-btn-action.danger:hover:not(:disabled) { background: var(--gs-danger); color: #fff; border-color: var(--gs-danger); }
 .gs-btn-action:disabled { opacity: .45; }
 
-/* Bouton contour aux couleurs du thème (Bootstrap utilise son bleu par défaut) */
-.btn.btn-outline-primary { --bs-btn-color: var(--gs-primaire); --bs-btn-border-color: var(--gs-primaire);
-  --bs-btn-hover-bg: var(--gs-primaire); --bs-btn-hover-border-color: var(--gs-primaire); --bs-btn-hover-color: var(--gs-sur-fonce);
-  --bs-btn-active-bg: var(--gs-primaire-fonce); --bs-btn-active-color: var(--gs-sur-fonce); border: 1px solid var(--gs-primaire); }
-
 /* Badges de statut des offres et des entreprises */
-.badge-encours   { background: rgba(129, 216, 111, .2); color: #2f7a20; }
-.badge-avenir    { background: rgba(140, 176, 223, .22); color: #2c5a92; }
-.badge-expire    { background: rgba(149, 151, 151, .18); color: #5f6161; }
+.badge-encours   { background: var(--nj-succes-fond); color: var(--nj-succes); }
+.badge-avenir    { background: var(--nj-info-fond); color: var(--nj-info); }
+.badge-expire    { background: var(--gs-teinte); color: var(--gs-texte-doux); }
 
 /* Fenêtre modale de détail (lettre de motivation, message...) */
-.gs-modale-fond { position: fixed; inset: 0; z-index: 1050; background: rgba(20, 24, 34, .45); }
+.gs-modale-fond { position: fixed; inset: 0; z-index: 1050; background: rgba(10, 21, 18, .5); }
 .gs-modale { position: fixed; z-index: 1055; top: 50%; left: 50%; transform: translate(-50%, -50%);
              width: min(560px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow-y: auto; }
 
-/* ---------- Priorité 2 : type d'offre (stage, emploi, alternance, freelance) ---------- */
-.badge-type { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; border-radius: 6px;
-              font-size: .75rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
-.badge-type-stage      { background: rgba(7, 51, 65, .08);    color: var(--gs-primaire-texte); }
-.badge-type-emploi     { background: rgba(129, 216, 111, .2); color: #2f7a20; }
-.badge-type-alternance { background: rgba(140, 176, 223, .22); color: #2c5a92; }
-.badge-type-freelance  { background: rgba(228, 171, 0, .16);  color: #8a6800; }
+/* ---------- Type d'offre (stage, emploi, alternance, freelance) ---------- */
+.badge-type { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem; border-radius: 6px;
+              font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.badge-type-stage      { background: var(--gs-teinte); color: var(--nj-encre); }
+.badge-type-emploi     { background: var(--nj-info-fond); color: var(--nj-info); }
+.badge-type-alternance { background: var(--nj-attente-fond); color: var(--nj-attente); }
+.badge-type-freelance  { background: rgba(160, 82, 45, .12); color: #8a4b22; }  /* terre de latérite */
+[data-theme="sombre"] .badge-type-freelance { background: rgba(240, 167, 122, .14); color: #f0a77a; }
 
 /* Choix sous forme de pastilles (type d'offre, type de profil) */
 .gs-choix { display: flex; flex-wrap: wrap; gap: .5rem; }
 .gs-choix input { position: absolute; opacity: 0; pointer-events: none; }
 .gs-choix label { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .9rem; border-radius: 10px; cursor: pointer;
-                  border: 1px solid var(--gs-bordure); background: var(--gs-surface); color: var(--gs-texte); font-weight: 600; font-size: .92rem;
-                  transition: border-color .15s, background .15s; }
-.gs-choix label:hover { border-color: var(--gs-accent); }
-.gs-choix input:checked + label { border-color: var(--gs-primaire); background: var(--gs-primaire); color: #fff; }
-.gs-choix input:checked + label i { color: var(--gs-accent); }
-.gs-choix input:focus-visible + label { outline: 2px solid var(--gs-accent); outline-offset: 2px; }
+                  border: 1px solid var(--gs-bordure); background: var(--gs-surface); color: var(--gs-texte); font-weight: 700; font-size: .95rem;
+                  transition: border-color .15s, background-color .15s; }
+.gs-choix label:hover { border-color: var(--nj-encre); }
+.gs-choix input:checked + label { border-color: var(--nj-encre); background: var(--nj-encre); color: var(--nj-fond); }
+.gs-choix input:checked + label i { color: var(--nj-or); }
+[data-theme="sombre"] .gs-choix input:checked + label i { color: #8a6400; }
+.gs-choix input:focus-visible + label { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
 
 /* Étiquettes de compétences */
-.gs-tag { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem; border-radius: 50rem;
-          background: rgba(129, 216, 111, .16); color: var(--gs-primaire-texte); font-size: .85rem; font-weight: 600; }
+.gs-tag { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .7rem; border-radius: 50rem;
+          background: var(--gs-teinte); color: var(--gs-primaire-texte); font-size: .88rem; font-weight: 700; }
 .gs-tag button { border: 0; background: none; padding: 0; color: inherit; line-height: 1; opacity: .7; }
 .gs-tag button:hover { opacity: 1; }
 
-/* ---------- Priorité 2 : dossier candidat (tableau des candidatures reçues) ---------- */
+/* ---------- Dossier candidat (tableau des candidatures reçues) ---------- */
 .btn-lien-titre { border: 0; background: none; padding: 0; text-align: left; display: inline-flex; align-items: center; gap: .4rem; }
-.btn-lien-titre:hover { color: var(--gs-primaire-texte); text-decoration: underline; }
-.pastille-nouveau { width: 8px; height: 8px; border-radius: 50%; background: var(--gs-accent); flex-shrink: 0;
-                    box-shadow: 0 0 0 3px rgba(129, 216, 111, .25); }
+.btn-lien-titre:hover { color: var(--nj-lien); text-decoration: underline; text-underline-offset: 3px; }
+.pastille-nouveau { width: 9px; height: 9px; border-radius: 50%; background: var(--nj-or); flex-shrink: 0;
+                    box-shadow: 0 0 0 1.5px var(--nj-encre); }
 .gs-table tr.nouvelle .titre { font-weight: 700; }
 
 .gs-modale.dossier { width: min(720px, calc(100vw - 2rem)); padding: 0; display: flex; flex-direction: column; }
 .dossier-entete { display: flex; align-items: flex-start; gap: .75rem; padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--gs-bordure); }
 .dossier-entete > div { flex-grow: 1; }
 .dossier-corps { padding: 1.1rem 1.25rem; overflow-y: auto; }
-.dossier-corps .meta, .dossier-entete .meta { color: var(--gs-texte-doux); font-size: .85rem; }
+.dossier-corps .meta, .dossier-entete .meta { color: var(--gs-texte-doux); font-size: .88rem; }
 .dossier-pied { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .9rem 1.25rem; border-top: 1px solid var(--gs-bordure); }
 .dossier-infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem 1.25rem; margin-bottom: .9rem; }
-.dossier-infos dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gs-texte-doux); font-weight: 600; }
+.dossier-infos dt { font-size: .88rem; color: var(--gs-texte-doux); font-weight: 700; }
 .dossier-infos dd { margin: 0; color: var(--gs-texte); }
 .dossier .presentation { color: var(--gs-texte); font-style: italic; margin-bottom: .5rem; }
 .dossier .lettre { white-space: pre-line; color: var(--gs-texte); background: var(--gs-fond); border-radius: 10px; padding: .9rem 1rem; margin: 0; }
 .encart { display: flex; gap: .65rem; align-items: flex-start; margin-top: 1rem; padding: .8rem 1rem; border-radius: 10px;
-          background: rgba(7, 51, 65, .05); border-left: 3px solid var(--gs-primaire); color: var(--gs-texte); font-size: .95rem; }
-.encart > i { font-size: 1.25rem; color: var(--gs-primaire-texte); }
+          background: var(--nj-info-fond); border-left: 3px solid var(--nj-lien); color: var(--gs-texte); font-size: .95rem; }
+.encart > i { font-size: 1.25rem; color: var(--nj-lien); }
 .decision { margin-top: 1rem; padding: 1rem; border-radius: 12px; border: 1px solid var(--gs-bordure); background: var(--gs-surface); }
 
 /* ---------- Petits écrans (audit responsive) ---------- */
@@ -257,40 +349,14 @@ body { margin: 0; }
   .gs-stat { gap: .6rem; padding: .8rem; }
   .gs-stat .icone { width: 38px; height: 38px; font-size: 1.15rem; border-radius: 10px; }
   .gs-stat .valeur { font-size: 1.35rem; }
-  .gs-stat .libelle { font-size: .8rem; overflow-wrap: anywhere; }
+  .gs-stat .libelle { font-size: .82rem; overflow-wrap: anywhere; }
 }
 
 /* KYC : badge « Entreprise vérifiée » (pages publiques) */
-.gs-verifiee { color: var(--gs-accent); }
-.gs-verifiee-texte { color: #3d9a2b; font-weight: 600; font-size: .8rem; }
+.gs-verifiee { color: var(--nj-lien); }
+.gs-verifiee-texte { color: var(--nj-lien); font-weight: 700; font-size: .85rem; }
 
-/* ==========================================================================
-   Charte du site public (refonte design, lot 1)
-   Couleurs inspirées de la Guinée et des monts Nimba. Utilisées par les pages
-   publiques ; les espaces connectés gardent les variables --gs-* ci-dessus.
-   Contrastes vérifiés (texte normal ≥ 4,5:1) dans les deux thèmes.
-   ========================================================================== */
-:root {
-  --nj-fond: #f3f6f2;          /* Brume du Nimba : fond de page */
-  --nj-surface: #ffffff;       /* fiches, formulaires */
-  --nj-encre: #12352b;         /* Forêt dense : titres et texte */
-  --nj-encre-douce: #4a5f57;   /* texte secondaire */
-  --nj-or: #f2b705;            /* Or du Bouré : boutons principaux */
-  --nj-or-survol: #ffc72c;
-  --nj-sur-or: #12352b;        /* texte posé sur l'or */
-  --nj-lien: #1f6f8b;          /* Fleuve Niger : liens */
-  --nj-bordure: #d6e0da;
-  --nj-marque: #12352b;        /* fonds de marque (pied de page, carte entreprises) */
-  --nj-sur-marque: #f3f6f2;
-  --nj-sur-marque-doux: #c9d8d1;
-  --nj-police-titre: "Familjen Grotesk", "Atkinson Hyperlegible", system-ui, sans-serif;
-}
-[data-theme="sombre"] {
-  --nj-fond: #0e1a16;
-  --nj-surface: #15251f;
-  --nj-encre: #e6efea;
-  --nj-encre-douce: #a7bbb2;
-  --nj-lien: #7cc3db;
-  --nj-bordure: #24372f;
-  --nj-marque: #0a1512;
+/* Mouvement réduit : pas d'animation décorative */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }

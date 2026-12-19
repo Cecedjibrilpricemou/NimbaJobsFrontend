@@ -18,18 +18,19 @@ import { NotificationService } from '../../services/notification/notification-se
     </div>
   `,
   styles: `
-    /* Couleurs reprises du thème du projet (assets/css/style.min.css) */
+    /* Couleurs de la charte (styles.css : --nj-*), lisibles dans les deux thèmes */
     .toasts { position: fixed; top: 1rem; right: 1rem; z-index: 2000; display: flex; flex-direction: column; gap: .5rem; width: min(380px, calc(100vw - 2rem)); }
     .toast-item { display: flex; align-items: flex-start; gap: .6rem; padding: .85rem 1rem; border-radius: 10px; background: var(--gs-surface);
-                  color: #141822; box-shadow: 0 8px 24px rgba(7, 51, 65, .18); border-left: 4px solid #073341; font-size: .95rem;
+                  color: var(--nj-encre); box-shadow: 0 8px 24px rgba(10, 21, 18, .18); border: 1px solid var(--nj-bordure);
+                  border-left: 4px solid var(--nj-lien); font-size: .95rem;
                   animation: entree .25s ease-out; }
     .toast-item i { font-size: 1.2rem; line-height: 1.3; }
-    .toast-succes { border-left-color: #81d86f; } .toast-succes > i { color: #5bb848; }
-    .toast-erreur { border-left-color: #dc3545; } .toast-erreur > i { color: #dc3545; }
-    .toast-avertissement { border-left-color: #e4ab00; } .toast-avertissement > i { color: #e4ab00; }
-    .toast-info > i { color: #073341; }
-    .btn-fermer { border: 0; background: transparent; color: #959797; padding: 0; line-height: 1; }
-    .btn-fermer:hover { color: #141822; }
+    .toast-succes { border-left-color: var(--nj-succes); } .toast-succes > i { color: var(--nj-succes); }
+    .toast-erreur { border-left-color: var(--nj-danger); } .toast-erreur > i { color: var(--nj-danger); }
+    .toast-avertissement { border-left-color: var(--nj-or); } .toast-avertissement > i { color: var(--nj-attente); }
+    .toast-info > i { color: var(--nj-lien); }
+    .btn-fermer { border: 0; background: transparent; color: var(--nj-encre-douce); padding: 0; line-height: 1; }
+    .btn-fermer:hover { color: var(--nj-encre); }
     /* Mobile : sous la barre supérieure, pour ne pas masquer le bouton du menu */
     @media (max-width: 991.98px) { .toasts { top: 4.25rem; } }
     @keyframes entree { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }

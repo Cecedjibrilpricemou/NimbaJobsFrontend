@@ -6,7 +6,7 @@
 <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else {
 <form class="gs-carte p-3 p-md-4 mb-4" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
-  <h5 class="text-primary fw-semibold mb-3"><i class="ri-building-2-line me-1" style="color:#5bb848"></i> {{ 'Entreprise' | t }}</h5>
+  <h5 class="text-primary fw-semibold mb-3"><i class="ri-building-2-line me-1" style="color:var(--gs-icone)"></i> {{ 'Entreprise' | t }}</h5>
   <div class="row g-3 mb-4">
     <div class="col-md-6">
       <label class="form-label" for="nom">{{ 'Nom de l\'entreprise' | t }} <span class="text-danger">*</span></label>
@@ -42,7 +42,7 @@
     </div>
   </div>
 
-  <h5 class="text-primary fw-semibold mb-3"><i class="ri-global-line me-1" style="color:#5bb848"></i> {{ 'Présence en ligne' | t }} <small class="fw-normal" style="color: var(--gs-gris)">{{ '(facultatif)' | t }}</small></h5>
+  <h5 class="text-primary fw-semibold mb-3"><i class="ri-global-line me-1" style="color:var(--gs-icone)"></i> {{ 'Présence en ligne' | t }} <small class="fw-normal" style="color: var(--gs-gris)">{{ '(facultatif)' | t }}</small></h5>
   <div class="row g-3">
     <div class="col-md-6">
       <label class="form-label" for="logo"><i class="ri-image-line"></i> {{ 'Logo (lien vers l\'image)' | t }}</label>
