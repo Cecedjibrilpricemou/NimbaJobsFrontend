@@ -46,13 +46,13 @@ export interface ParametresSite {
  * est injoignable). Identiques aux défauts de l'API.
  */
 export const PARAMETRES_PAR_DEFAUT: ParametresSite = {
-  nom_plateforme: 'EmploiStage',
+  nom_plateforme: 'Nimba Jobs',
   slogan: 'Stages et premiers emplois en Afrique',
   description_courte: 'La plateforme panafricaine qui rapproche étudiants, jeunes diplômés et entreprises autour des stages et des premiers emplois.',
-  titre_onglet: 'EmploiStage — Stages et emplois en Afrique',
+  titre_onglet: 'Nimba Jobs — Stages et emplois',
   logo_url: null,
   telephone: '+224 627 08 26 01',
-  email_contact: 'DevStage@gmail.com',
+  email_contact: null,
   adresse: 'Conakry, Guinée',
   facebook: null,
   linkedin: null,
@@ -60,7 +60,7 @@ export const PARAMETRES_PAR_DEFAUT: ParametresSite = {
   whatsapp: null,
   accueil_titre_1: 'Trouvez votre stage.',
   accueil_titre_2: 'Recrutez vos futurs talents.',
-  accueil_sous_titre: 'DevStage met en relation les étudiants, les jeunes diplômés et les entreprises. Postulez avec votre CV en quelques clics, ou publiez vos offres gratuitement.',
+  accueil_sous_titre: 'Nimba Jobs met en relation les étudiants, les jeunes diplômés et les entreprises. Postulez avec votre CV en quelques clics, ou publiez vos offres gratuitement.',
   etudiants_titre: 'Étudiants & jeunes diplômés',
   etudiants_points: [],
   entreprises_titre: 'Entreprises & recruteurs',

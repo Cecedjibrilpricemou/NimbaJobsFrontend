@@ -263,3 +263,34 @@ body { margin: 0; }
 /* KYC : badge « Entreprise vérifiée » (pages publiques) */
 .gs-verifiee { color: var(--gs-accent); }
 .gs-verifiee-texte { color: #3d9a2b; font-weight: 600; font-size: .8rem; }
+
+/* ==========================================================================
+   Charte du site public (refonte design, lot 1)
+   Couleurs inspirées de la Guinée et des monts Nimba. Utilisées par les pages
+   publiques ; les espaces connectés gardent les variables --gs-* ci-dessus.
+   Contrastes vérifiés (texte normal ≥ 4,5:1) dans les deux thèmes.
+   ========================================================================== */
+:root {
+  --nj-fond: #f3f6f2;          /* Brume du Nimba : fond de page */
+  --nj-surface: #ffffff;       /* fiches, formulaires */
+  --nj-encre: #12352b;         /* Forêt dense : titres et texte */
+  --nj-encre-douce: #4a5f57;   /* texte secondaire */
+  --nj-or: #f2b705;            /* Or du Bouré : boutons principaux */
+  --nj-or-survol: #ffc72c;
+  --nj-sur-or: #12352b;        /* texte posé sur l'or */
+  --nj-lien: #1f6f8b;          /* Fleuve Niger : liens */
+  --nj-bordure: #d6e0da;
+  --nj-marque: #12352b;        /* fonds de marque (pied de page, carte entreprises) */
+  --nj-sur-marque: #f3f6f2;
+  --nj-sur-marque-doux: #c9d8d1;
+  --nj-police-titre: "Familjen Grotesk", "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+[data-theme="sombre"] {
+  --nj-fond: #0e1a16;
+  --nj-surface: #15251f;
+  --nj-encre: #e6efea;
+  --nj-encre-douce: #a7bbb2;
+  --nj-lien: #7cc3db;
+  --nj-bordure: #24372f;
+  --nj-marque: #0a1512;
+}

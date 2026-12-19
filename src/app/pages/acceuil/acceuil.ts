@@ -1,7 +1,7 @@
 import { TPipe } from '../../shared/preferences/traduction';
 import { PreferencesAffichage } from '../../shared/preferences/preferences-affichage';
 import {
-  AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal,
+  AfterViewInit, Component, ElementRef, HostListener, OnInit, PLATFORM_ID, computed, inject, signal,
 } from '@angular/core';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { Seo } from '../../shared/seo';
@@ -32,6 +32,12 @@ const ESPACE_PAR_ROLE: Record<string, string> = {
 /** Nombre d'offres affichées avant "Voir plus". */
 const OFFRES_PAR_PAGE = 8;
 
+/**
+ * Les chiffres du bandeau n'apparaissent qu'à partir de ce nombre d'offres ouvertes :
+ * « 0 offre, 0 entreprise » donne l'impression d'un site vide ou abandonné.
+ */
+export const SEUIL_CHIFFRES = 20;
+
 import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../shared/lieu-offre';
 
 /**
@@ -57,7 +63,7 @@ import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../share
   templateUrl: './acceuil.html',
   styleUrl: './acceuil.css',
 })
-export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
+export class Acceuil implements OnInit, AfterViewInit {
   private offreService = inject(OffreService);
   private messageService = inject(Messagesservice);
   private seo = inject(Seo);
@@ -138,6 +144,7 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
 
   // ---------------- Chiffres réels ----------------
   readonly stats = signal<{ offresOuvertes: number; entreprises: number; etudiants: number } | null>(null);
+  readonly chiffresVisibles = computed(() => (this.stats()?.offresOuvertes ?? 0) >= SEUIL_CHIFFRES);
 
   // ---------------- Comment ça marche ----------------
   readonly profilEtapes = signal<'etudiant' | 'entreprise'>('etudiant');
@@ -255,11 +262,10 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // --------------------------------------------------------------------
-  // Effets visuels (ex-assets/js/app.js et star.js, déplacés au lot 4)
+  // Barre de navigation
   // --------------------------------------------------------------------
-  private animationEtoiles?: number;
 
-  /** Barre de navigation : transparente sur le bandeau, colorée après 50 px */
+  /** Barre de navigation : transparente sur le bandeau, avec un fond après 50 px */
   @HostListener('window:scroll')
   surDefilement(): void {
     if (!this.navigateur) return;
@@ -267,59 +273,7 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (!this.navigateur) return; // rien à animer pendant le rendu serveur
+    if (!this.navigateur) return; // rien à mesurer pendant le rendu serveur
     this.surDefilement();
-    this.demarrerEtoiles();
-  }
-
-  ngOnDestroy(): void {
-    if (this.animationEtoiles) cancelAnimationFrame(this.animationEtoiles);
-  }
-
-  /** Particules scintillantes du bandeau (respecte "réduire les animations") */
-  private demarrerEtoiles(): void {
-    const canvas = this.elementRef.nativeElement.querySelector<HTMLCanvasElement>('#star-particle');
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    // On mesure la section : le conteneur absolu du canevas peut mesurer 0 px au départ
-    const zone = (canvas.closest('section') ?? canvas.parentElement)!;
-    const etoiles = Array.from({ length: 70 }, () => ({ x: 0, y: 0, r: 0, dx: 0, dy: 0, phase: 0, vitesse: 0 }));
-    const dimensionner = () => {
-      canvas.width = Math.max(zone.clientWidth, 1);
-      canvas.height = Math.max(zone.clientHeight, 1);
-      for (const e of etoiles) {
-        e.x = Math.random() * canvas.width;
-        e.y = Math.random() * canvas.height;
-        e.r = 1 + Math.random() * 3;
-        e.dx = (Math.random() - 0.5) * 0.35;
-        e.dy = (Math.random() - 0.5) * 0.25;
-        e.phase = Math.random() * Math.PI * 2;
-        e.vitesse = 0.01 + Math.random() * 0.02;
-      }
-    };
-    dimensionner();
-
-    const dessiner = () => {
-      if (canvas.width !== zone.clientWidth && zone.clientWidth > 0) dimensionner();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const e of etoiles) {
-        e.x = (e.x + e.dx + canvas.width) % canvas.width;
-        e.y = (e.y + e.dy + canvas.height) % canvas.height;
-        e.phase += e.vitesse;
-        const opacite = (Math.sin(e.phase) + 1) / 2;
-        const degrade = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 2);
-        degrade.addColorStop(0, `rgba(245, 253, 255, ${opacite * 0.9})`);   // --gs-fond
-        degrade.addColorStop(0.5, `rgba(129, 216, 111, ${opacite * 0.45})`); // --gs-accent
-        degrade.addColorStop(1, 'rgba(129, 216, 111, 0)');
-        ctx.fillStyle = degrade;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r * 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      this.animationEtoiles = requestAnimationFrame(dessiner);
-    };
-    dessiner();
   }
 }
