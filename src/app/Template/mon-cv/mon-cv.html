@@ -18,7 +18,7 @@
     <i class="ri-checkbox-circle-fill text-success"></i>
     <span>{{ 'CV utilisé pour vos candidatures depuis le' | t }} {{ etat()!.cv_genere_le | date: 'd MMM y à HH:mm' }}</span>
     } @else if (etat()!.a_un_cv) {
-    <i class="ri-file-pdf-2-line"></i><span>{{ 'Vos candidatures utilisent le CV que vous avez envoyé.' | t }}</span>
+    <i class="ri-file-pdf-line"></i><span>{{ 'Vos candidatures utilisent le CV que vous avez envoyé.' | t }}</span>
     } @else {
     <i class="ri-information-line"></i><span>{{ 'Aucun CV n\'est encore proposé à vos candidatures.' | t }}</span>
     }
