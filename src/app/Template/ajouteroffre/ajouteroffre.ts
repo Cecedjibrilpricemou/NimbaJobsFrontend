@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { OffreService } from '../../services/offre/offre-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
-import { DOMAINES, EXPERIENCES, NIVEAUX, TYPES_OFFRE } from '../../shared/type-offre';
+import { COUVERTURES, DOMAINES, EXPERIENCES, NIVEAUX, TYPES_OFFRE } from '../../shared/type-offre';
 import { MOTIF_LIEN_HTTPS } from '../../shared/lien-candidature';
 
 /** La date de fin ne peut pas précéder la date de début (même règle que l'API). */
@@ -52,6 +52,9 @@ export class Ajouteroffre implements OnInit {
   readonly DOMAINES = DOMAINES;
   readonly NIVEAUX = NIVEAUX;
   readonly EXPERIENCES = EXPERIENCES;
+  /** Lot 3 : ce que couvre une bourse (cases à cocher, hors du FormGroup) */
+  readonly COUVERTURES = COUVERTURES;
+  readonly couverture = signal<string[]>([]);
   // Offres panafricaines : pays, mode de travail, devise
   readonly PAYS = PAYS;
   readonly MODES_TRAVAIL = MODES_TRAVAIL;
@@ -102,6 +105,23 @@ export class Ajouteroffre implements OnInit {
     return this.formajoutoffre.value.mode_travail === 'teletravail';
   }
 
+  /** Lot 3 : bourse d'études (pays d'études, date limite, couverture ; ni mode de travail ni rémunération) */
+  get bourse(): boolean {
+    return this.formajoutoffre.value.type === 'bourse';
+  }
+
+  basculerCouverture(valeur: string): void {
+    this.couverture.update((liste) => (liste.includes(valeur) ? liste.filter((v) => v !== valeur) : [...liste, valeur]));
+  }
+
+  /** Ville obligatoire, sauf en télétravail et pour une bourse */
+  private majReglesLieu(): void {
+    const { location, mode_travail, type } = this.formajoutoffre.controls;
+    if (type.value === 'bourse' || mode_travail.value === 'teletravail') location.removeValidators(Validators.required);
+    else location.addValidators(Validators.required);
+    location.updateValueAndValidity({ emitEvent: false });
+  }
+
   get modeEdition(): boolean {
     return this.offreId !== null;
   }
@@ -123,13 +143,9 @@ export class Ajouteroffre implements OnInit {
   }
 
   constructor() {
-    // Ville obligatoire sauf en télétravail
-    this.formajoutoffre.controls.mode_travail.valueChanges.subscribe((mode) => {
-      const ville = this.formajoutoffre.controls.location;
-      if (mode === 'teletravail') ville.removeValidators(Validators.required);
-      else ville.addValidators(Validators.required);
-      ville.updateValueAndValidity({ emitEvent: false });
-    });
+    // Ville obligatoire sauf en télétravail et pour une bourse
+    this.formajoutoffre.controls.mode_travail.valueChanges.subscribe(() => this.majReglesLieu());
+    this.formajoutoffre.controls.type.valueChanges.subscribe(() => this.majReglesLieu());
     this.formajoutoffre.controls.mode_candidature.valueChanges.subscribe(() => this.majReglesCandidature());
     this.majReglesCandidature();
     // Devise proposée selon le pays (modifiable)
@@ -164,6 +180,8 @@ export class Ajouteroffre implements OnInit {
         // L'admin peut aussi corriger l'offre d'une entreprise : pas d'organisme alors
         this.pourOrganisme.set(this.espaceAdmin && !offre.entreprise_id);
         this.majReglesCandidature();
+        this.couverture.set(offre.couverture ?? []);
+        this.majReglesLieu();
         this.formajoutoffre.controls.devise.setValue(offre.devise ?? DEVISE_PAR_PAYS[offre.pays ?? ''] ?? 'GNF');
         this.formajoutoffre.controls.mode_travail.updateValueAndValidity();
         this.chargement.set(false);
@@ -196,6 +214,14 @@ export class Ajouteroffre implements OnInit {
     // Lot 2 : lien externe seulement si choisi ; organisme seulement pour l'admin
     valeurs.lien_candidature = this.parLien ? valeurs.lien_candidature.trim() : null;
     delete valeurs.mode_candidature;
+    // Lot 3 : une bourse n'a ni mode de travail, ni rémunération, ni expérience demandée
+    if (valeurs.type === 'bourse') {
+      valeurs.couverture = this.COUVERTURES.map((c) => c.valeur).filter((v) => this.couverture().includes(v));
+      valeurs.experience = null;
+      delete valeurs.mode_travail;
+      delete valeurs.salaire;
+      delete valeurs.devise;
+    }
     if (this.pourOrganisme()) valeurs.organisme = valeurs.organisme.trim();
     else delete valeurs.organisme;
 

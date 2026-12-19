@@ -33,9 +33,13 @@
       <span class="entreprise organisme"><i class="ri-government-line"></i> {{ o.entreprise_nom }}</span>
       }
       <ul class="infos">
-        <li><i class="ri-map-pin-line"></i> {{ o | lieuOffre }}</li>
+        <li><i class="ri-map-pin-line"></i> @if (bourse()) { {{ 'Études :' | t }} } {{ o | lieuOffre }}</li>
         <li><i class="ri-time-line"></i> {{ o.duree }}</li>
+        @if (bourse()) {
+        <li><i class="ri-calendar-close-line"></i> {{ 'Date limite :' | t }} {{ o.date_fin | date: 'd MMM yyyy' }}</li>
+        } @else {
         <li><i class="ri-calendar-line"></i> {{ 'Du' | t }} {{ o.date_debut | date: 'd MMM yyyy' }} {{ 'au' | t }} {{ o.date_fin | date: 'd MMM yyyy' }}</li>
+        }
         @if (o.salaire) {
         <li><i class="ri-money-dollar-circle-line"></i> {{ o.salaire | montant: o.devise }}{{ o.type === 'stage' ? ' de gratification' : '' }}</li>
         }
@@ -48,15 +52,22 @@
       <!-- Détail -->
       <div class="col-lg-8">
         <article class="gs-carte p-3 p-md-4">
-          @if (o.domaine || o.niveau_requis || experience()) {
+          @if (o.domaine || o.niveau_requis || experience() || bourse()) {
           <dl class="criteres">
+            @if (bourse() && o.pays) { <div><dt>{{ 'Pays d\'études' | t }}</dt><dd>{{ o.pays }}</dd></div> }
             @if (o.domaine) { <div><dt>{{ 'Domaine' | t }}</dt><dd>{{ o.domaine }}</dd></div> }
-            @if (o.niveau_requis) { <div><dt>{{ 'Niveau requis' | t }}</dt><dd>{{ o.niveau_requis }}</dd></div> }
+            @if (o.niveau_requis) { <div><dt>{{ (bourse() ? 'Niveau d\'études requis' : 'Niveau requis') | t }}</dt><dd>{{ o.niveau_requis }}</dd></div> }
             @if (experience(); as e) { <div><dt>{{ 'Expérience demandée' | t }}</dt><dd>{{ e.libelle | t }}</dd></div> }
             <div><dt>{{ 'Publiée le' | t }}</dt><dd>{{ o.created_at | date: 'd MMMM yyyy' }}</dd></div>
           </dl>
           }
-          <h2 class="h5 fw-bold text-primary mb-3">{{ 'Description de l\'offre' | t }}</h2>
+          @if (couverture().length) {
+          <h2 class="h6 fw-bold mb-2">{{ 'La bourse couvre' | t }}</h2>
+          <ul class="couverture">
+            @for (c of couverture(); track c.valeur) { <li><i [class]="c.icone" aria-hidden="true"></i> {{ c.libelle | t }}</li> }
+          </ul>
+          }
+          <h2 class="h5 fw-bold text-primary mb-3">{{ (bourse() ? 'Description de la bourse' : 'Description de l\'offre') | t }}</h2>
           <p class="description">{{ o.description }}</p>
         </article>
       </div>

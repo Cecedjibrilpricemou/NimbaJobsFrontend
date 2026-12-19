@@ -25,6 +25,16 @@ export const OFFRES = [
   },
 ];
 
+/** Lot 3 : bourse d'études publiée par l'admin pour un organisme (lien externe) */
+export const BOURSE = {
+  id: 104, entreprise_id: null, entreprise: null, organisme: 'Fondation Exemple', entreprise_nom: 'Fondation Exemple',
+  titre: 'Bourse de master en santé publique', description: 'Bourse complète pour un master de deux ans.',
+  location: 'Rabat', pays: 'Maroc', mode_travail: 'sur_site', duree: '2 ans', salaire: null, devise: null,
+  statut: 'en_cours', date_debut: '2026-11-01', date_fin: '2027-02-15', type: 'bourse', domaine: 'Santé',
+  niveau_requis: 'Licence (Bac+3)', experience: null, couverture: ['scolarite', 'logement'],
+  lien_candidature: 'https://exemple.org/bourses', created_at: '2026-11-20T08:00:00Z',
+};
+
 export const PARAMETRES = {
   nom_plateforme: 'EmploiStage', slogan: 'Stages et premiers emplois en Afrique',
   description_courte: 'La plateforme panafricaine qui rapproche étudiants, jeunes diplômés et entreprises autour des stages et des premiers emplois.',

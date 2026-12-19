@@ -125,6 +125,39 @@ test.describe('Administration', () => {
     await expect(page).toHaveURL(/\/admin\/offre$/);
   });
 
+  test('publier une bourse : ni mode de travail ni rémunération', async ({ page }) => {
+    await connecter(page, 'admin');
+    let envoi: Record<string, unknown> | null = null;
+    await simuler(page, {
+      'POST /api/offre': (route) => {
+        envoi = route.request().postDataJSON();
+        return { statut: 201, corps: { message: 'Enregistrement effectué avec succès.', offre: { id: 121 }, entreprise_nom: 'Fondation Exemple', is_admin: true } };
+      },
+    });
+    await page.goto('/admin/publier-offre');
+    await page.locator('label[for=type-bourse]').click();
+    await expect(page.getByText('Mode de travail')).toHaveCount(0);
+    await expect(page.locator('#salaire')).toHaveCount(0);
+    await expect(page.locator('#experience')).toHaveCount(0);
+    await expect(page.getByText('Date limite de candidature')).toBeVisible();
+    await page.getByLabel('Organisme qui recrute').fill('Fondation Exemple');
+    await page.getByLabel('Titre de l\'offre').fill('Bourse de master en santé publique');
+    await page.locator('#pays').selectOption('Maroc');
+    await page.locator('#date_debut').fill('2027-01-10');
+    await page.locator('#date_fin').fill('2027-03-10');
+    await page.locator('#duree').fill('2 ans');
+    await page.locator('label[for=couverture-logement]').click();
+    await page.locator('label[for=couverture-scolarite]').click();
+    await page.locator('#description').fill('Bourse complète pour un master de deux ans au Maroc.');
+    await page.locator('#lien_candidature').fill('https://exemple.org/bourses');
+    await page.getByRole('button', { name: /Publier l'offre/ }).click();
+    await expect.poll(() => envoi).not.toBeNull();
+    // La ville est facultative pour une bourse ; la couverture suit l'ordre de la liste
+    expect(envoi).toMatchObject({ type: 'bourse', pays: 'Maroc', location: null, couverture: ['scolarite', 'logement'], experience: null });
+    expect(envoi).not.toHaveProperty('mode_travail');
+    expect(envoi).not.toHaveProperty('salaire');
+  });
+
   test('modération : publier un avis', async ({ page }) => {
     await connecter(page, 'admin');
     let decision: Record<string, unknown> | null = null;

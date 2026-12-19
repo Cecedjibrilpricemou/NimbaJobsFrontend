@@ -8,7 +8,7 @@ import { ParametresService } from '../../services/parametres/parametres-service'
 import { NotificationService } from '../../services/notification/notification-service';
 import { OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
-import { infoExperience, infoTypeOffre } from '../../shared/type-offre';
+import { infoExperience, infoTypeOffre, libellesCouverture } from '../../shared/type-offre';
 import { EntetePublique } from '../../shared/entete-publique/entete-publique';
 import { infoMode, lieuOffre, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
 import { Seo } from '../../shared/seo';
@@ -46,6 +46,9 @@ export class OffrePublique implements OnInit {
   readonly statut = computed(() => infoStatutOffre(this.offre()?.statut ?? ''));
   readonly type = computed(() => infoTypeOffre(this.offre()?.type));
   readonly experience = computed(() => infoExperience(this.offre()?.experience));
+  /** Lot 3 : bourse d'études et ce qu'elle couvre */
+  readonly bourse = computed(() => this.offre()?.type === 'bourse');
+  readonly couverture = computed(() => libellesCouverture(this.offre()?.couverture));
   readonly ouverte = computed(() => !!this.offre() && this.offre()!.statut !== 'expire');
   /** Seuls les candidats (ou visiteurs) postulent ; une entreprise ou l'admin consulte. */
   readonly peutPostuler = computed(() => !['entreprise', 'admin'].includes(this.auth.session()?.role ?? ''));
@@ -98,7 +101,8 @@ export class OffrePublique implements OnInit {
       },
       this.parametres.p().nom_plateforme
     );
-    this.seo.donneesStructurees('ld-offre', ouverte ? jobPosting(offre, this.seo.origine()) : null);
+    // Une bourse n'est pas un emploi : pas de fiche « JobPosting » pour Google
+    this.seo.donneesStructurees('ld-offre', ouverte && offre.type !== 'bourse' ? jobPosting(offre, this.seo.origine()) : null);
   }
 
   async copierLien(): Promise<void> {

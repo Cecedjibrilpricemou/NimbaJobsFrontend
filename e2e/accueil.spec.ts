@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { OFFRES, PARAMETRES, simuler } from './outils';
+import { BOURSE, OFFRES, PARAMETRES, simuler } from './outils';
 
 /** Sur mobile, les boutons langue et thème sont dans le menu : on l'ouvre d'abord. */
 async function bouton(page: Page, isMobile: boolean, nom: string) {
@@ -67,6 +67,18 @@ test.describe('Accueil', () => {
     await expect(carte.getByText('Fondation Exemple')).toBeVisible();
     await expect(carte.getByText('Candidature sur le site de l\'organisme')).toBeVisible();
     await expect(page.locator('#stages article').filter({ hasText: 'Comptable junior' }).getByText('Candidature sur le site de l\'organisme')).toHaveCount(0);
+  });
+
+  test('bourses : filtre, date limite et ce que couvre la bourse', async ({ page }) => {
+    await simuler(page, { 'GET /api/offre': [...OFFRES, BOURSE] });
+    await page.goto('/');
+    await page.locator('#stages').scrollIntoViewIfNeeded();
+    await page.locator('.types-offre').getByRole('button', { name: /Bourse/ }).click();
+    const carte = page.locator('#stages article').filter({ hasText: 'Bourse de master en santé publique' });
+    await expect(carte).toBeVisible();
+    await expect(carte.getByText('Couvre : Frais de scolarité, Logement')).toBeVisible();
+    await expect(carte.getByText(/Date limite : 15 févr\. 2027/)).toBeVisible();
+    await expect(page.locator('#stages').getByText('Comptable junior')).toHaveCount(0);
   });
 
   test('passe en anglais puis revient en français', async ({ page, isMobile }) => {
