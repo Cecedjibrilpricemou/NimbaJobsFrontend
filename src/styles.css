@@ -193,10 +193,6 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .gs-titre-page { font-family: var(--nj-police-titre); color: var(--gs-primaire-texte); font-weight: 700 !important;
                  letter-spacing: -.01em; margin-bottom: .25rem; }
 .gs-sous-titre { color: var(--gs-texte-doux); font-size: 1rem; margin-bottom: 1.5rem; }
-/* L'ancien trait de couleur sous les titres n'est plus affiché : la charte
-   garde les titres sobres (le balisage sera retiré page par page). */
-.gs-trait { display: none; }
-
 /* Badges de statut des candidatures */
 .badge-statut { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .7rem; border-radius: 50rem;
                 font-size: .8rem; font-weight: 700; white-space: nowrap; }

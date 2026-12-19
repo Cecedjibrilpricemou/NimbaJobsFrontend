@@ -18,8 +18,8 @@ import { Etoiles } from '../../shared/etoiles/etoiles';
   template: `
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
       <div>
-        <h1 class="h4 fw-semibold text-primary mb-1"><i class="ri-star-smile-line me-1"></i>{{ 'Avis sur les entreprises' | t }}</h1>
-        <p class="text-muted mb-0">{{ 'Vérifiez chaque avis avant publication : pas de nom de personne, pas d\\'insulte, pas d\\'information privée.' | t }}</p>
+        <h2 class="gs-titre-page">{{ 'Avis sur les entreprises' | t }}</h2>
+        <p class="gs-sous-titre mb-0">{{ 'Vérifiez chaque avis avant publication : pas de nom de personne, pas d\\'insulte, pas d\\'information privée.' | t }}</p>
       </div>
     </div>
 
@@ -41,7 +41,7 @@ import { Etoiles } from '../../shared/etoiles/etoiles';
       <article class="gs-carte p-3 p-md-4 mb-3">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
           <app-etoiles [valeur]="a.note" /><strong>{{ a.note }}/5</strong>
-          <span class="text-muted">· {{ a.auteur }}@if (a.poste) { · {{ a.poste }} }</span>
+          <span class="text-muted">{{ a.auteur }}@if (a.poste) { · {{ a.poste }} }</span>
           <a class="ms-auto" [routerLink]="['/entreprises', a.entreprise.id]" target="_blank">{{ a.entreprise.nom }} <i class="ri-external-link-line"></i></a>
         </div>
         <ul class="criteres mb-2">
@@ -80,7 +80,7 @@ import { Etoiles } from '../../shared/etoiles/etoiles';
   styles: `
     .onglets { display: flex; flex-wrap: wrap; gap: .4rem; }
     .onglets button { border: 1px solid var(--gs-bordure); background: var(--gs-surface); color: var(--gs-texte); border-radius: 50rem; padding: .35rem .9rem; font-size: .9rem; }
-    .onglets button.actif { background: var(--gs-primaire); border-color: var(--gs-primaire); color: var(--gs-sur-fonce); }
+    .onglets button.actif { background: var(--nj-encre); border-color: var(--nj-encre); color: var(--nj-fond); font-weight: 700; }
     .criteres { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .9rem; color: var(--gs-texte-doux); }
     .texte { white-space: pre-line; }
     .reponse { padding: .5rem .8rem; border-left: 3px solid var(--gs-accent); background: var(--gs-surface-douce); border-radius: 0 10px 10px 0; font-size: .92rem; }
