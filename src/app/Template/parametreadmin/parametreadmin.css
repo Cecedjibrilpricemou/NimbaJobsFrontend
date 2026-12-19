@@ -4,7 +4,7 @@
 .onglets button { position: relative; display: inline-flex; align-items: center; gap: .4rem; border: 0; background: none;
                   padding: .55rem 1rem; border-radius: 10px; color: var(--gs-texte-doux); font-weight: 600; font-size: .93rem; }
 .onglets button:hover { color: var(--gs-primaire-texte); background: var(--gs-fond); }
-.onglets button.actif { background: var(--gs-primaire); color: var(--gs-sur-fonce); }
+.onglets button.actif { background: var(--nj-encre); color: var(--nj-fond); }
 .pastille-erreur { width: 8px; height: 8px; border-radius: 50%; background: var(--gs-danger); }
 
 .titre-bloc { display: flex; align-items: center; gap: .45rem; color: var(--gs-primaire-texte); font-size: 1.05rem; font-weight: 600 !important; margin-bottom: 1rem; }
@@ -32,21 +32,21 @@
 .photo-admin strong { color: var(--gs-texte); font-size: .92rem; }
 
 .ligne-liste { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
-.ligne-liste .coche { color: #2f7a20; font-size: 1.1rem; }
+.ligne-liste .coche { color: var(--nj-succes); font-size: 1.1rem; }
 .btn-lien-ajout { border: 0; background: none; color: var(--gs-primaire-texte); font-weight: 600; padding: .25rem 0; }
-.btn-lien-ajout:hover { color: #2f7a20; transform: none; }
+.btn-lien-ajout:hover { color: var(--nj-lien); }
 
 .question { padding: 1rem; border: 1px solid var(--gs-bordure); border-radius: 12px; background: var(--gs-fond); }
 .question .numero { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
                     background: var(--gs-primaire); color: var(--gs-sur-fonce); font-size: .85rem; font-weight: 700; }
 
 .icone-compte { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; font-size: 1.4rem;
-                background: rgba(7, 51, 65, .08); color: var(--gs-primaire-texte); }
+                background: var(--gs-teinte); color: var(--gs-primaire-texte); }
 
 /* Barre collée en bas : toujours accessible pendant la saisie */
 .barre-enregistrement { position: sticky; bottom: 1rem; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
                         gap: .75rem; padding: .85rem 1.1rem; border-radius: 14px; background: var(--gs-surface); border: 1px solid var(--gs-bordure);
-                        box-shadow: 0 10px 30px rgba(7, 51, 65, .12); color: var(--gs-texte-doux); }
-.barre-enregistrement i { color: #2f7a20; }
-.barre-enregistrement.modifie { border-color: var(--gs-avertissement); }
-.barre-enregistrement.modifie i { color: #9a7400; }
+                        box-shadow: 0 10px 30px rgba(18, 53, 43, .12); color: var(--gs-texte-doux); }
+.barre-enregistrement i { color: var(--nj-succes); }
+.barre-enregistrement.modifie { border-color: var(--nj-or); }
+.barre-enregistrement.modifie i { color: var(--nj-attente); }
