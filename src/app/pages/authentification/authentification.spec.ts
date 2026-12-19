@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Authentification } from './authentification';
+import { FOURNISSEURS_TEST } from '../../../testing/fournisseurs-test';
 
 describe('Authentification', () => {
   let component: Authentification;
@@ -8,7 +9,8 @@ describe('Authentification', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Authentification]
+      imports: [Authentification],
+      providers: FOURNISSEURS_TEST,
     })
     .compileComponents();
 

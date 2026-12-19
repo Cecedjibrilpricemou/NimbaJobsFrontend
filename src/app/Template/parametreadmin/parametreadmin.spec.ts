@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Parametreadmin } from './parametreadmin';
+import { FOURNISSEURS_TEST } from '../../../testing/fournisseurs-test';
 
 describe('Parametreadmin', () => {
   let component: Parametreadmin;
@@ -8,7 +9,8 @@ describe('Parametreadmin', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Parametreadmin]
+      imports: [Parametreadmin],
+      providers: FOURNISSEURS_TEST,
     })
     .compileComponents();
 
