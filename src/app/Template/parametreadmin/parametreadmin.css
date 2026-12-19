@@ -8,7 +8,7 @@
 .pastille-erreur { width: 8px; height: 8px; border-radius: 50%; background: var(--gs-danger); }
 
 .titre-bloc { display: flex; align-items: center; gap: .45rem; color: var(--gs-primaire-texte); font-size: 1.05rem; font-weight: 600 !important; margin-bottom: 1rem; }
-.titre-bloc i { color: #5bb848; }
+.titre-bloc i { color: var(--gs-icone); }
 .form-label { font-weight: 500; font-size: .93rem; color: var(--gs-texte); }
 .aide { color: var(--gs-gris); font-size: .85rem; }
 

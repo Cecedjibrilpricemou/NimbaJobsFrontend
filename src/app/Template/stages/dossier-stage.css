@@ -1,7 +1,7 @@
 /* Point 5 — dossier de stage (couleurs du thème : styles.css --gs-*) */
 .retour { color: var(--gs-primaire-texte); font-weight: 600; text-decoration: none; display: inline-flex; gap: .3rem; align-items: center; }
 .section-form { display: flex; align-items: center; gap: .5rem; color: var(--gs-primaire-texte); font-size: 1.05rem; font-weight: 600 !important; margin-bottom: 1rem; }
-.section-form i { color: #5bb848; }
+.section-form i { color: var(--gs-icone); }
 .sous-section { color: var(--gs-primaire-texte); font-weight: 600; margin: .6rem 0 0; display: flex; gap: .35rem; align-items: center; }
 .form-label { color: var(--gs-texte); font-weight: 500; font-size: .92rem; margin-bottom: .25rem; }
 .aide { color: var(--gs-texte-doux); font-size: .88rem; }

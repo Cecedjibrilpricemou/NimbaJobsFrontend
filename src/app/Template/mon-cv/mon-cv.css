@@ -1,7 +1,7 @@
 /* Point 4 — Mon CV (couleurs du thème : styles.css --gs-*) */
 .section-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--gs-primaire-texte); font-size: 1.05rem;
                 font-weight: 600 !important; margin-bottom: 1rem; }
-.section-form i { color: #5bb848; }
+.section-form i { color: var(--gs-icone); }
 .form-label { color: var(--gs-texte); font-weight: 500; font-size: .92rem; margin-bottom: .25rem; }
 .aide { color: var(--gs-texte-doux); font-size: .88rem; }
 .aide a, .alerte-identite a { color: var(--gs-primaire-texte); font-weight: 600; }

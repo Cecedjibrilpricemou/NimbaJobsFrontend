@@ -20,7 +20,7 @@ import { ParametresService } from '../../services/parametres/parametres-service'
     @if (afficherNom()) { <span>{{ parametres.p().nom_plateforme }}</span> }
   `,
   styles: `
-    :host { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; letter-spacing: .5px; }
+    :host { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--nj-police-titre); font-weight: 700; }
     .logo-icone { color: var(--gs-accent); }
     .logo-image { width: auto; max-width: 160px; object-fit: contain; border-radius: 6px; }
   `,
