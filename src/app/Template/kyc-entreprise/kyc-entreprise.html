@@ -86,8 +86,8 @@
     <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-infos">
       <h5 id="titre-infos" class="text-primary fw-semibold mb-3"><i class="ri-building-2-line me-1" style="color:var(--gs-icone)"></i> {{ 'Informations déclarées' | t }}</h5>
       <dl class="kyc-infos">
-        <div><dt>{{ 'RCCM' | t }}</dt><dd>{{ d.entreprise.rccm || '—' }}</dd></div>
-        <div><dt>{{ 'NIF' | t }}</dt><dd>{{ d.entreprise.nif || '—' }}</dd></div>
+        <div><dt>{{ 'Registre du commerce' | t }}</dt><dd>{{ d.entreprise.rccm || '—' }}</dd></div>
+        <div><dt>{{ 'Numéro fiscal' | t }}</dt><dd>{{ d.entreprise.nif || '—' }}</dd></div>
         @if (d.entreprise.numero_agrement) { <div><dt>{{ 'Agrément' | t }}</dt><dd>{{ d.entreprise.numero_agrement }}</dd></div> }
         <div><dt>{{ 'Siège' | t }}</dt><dd>{{ d.entreprise.adresse_siege || '—' }}, {{ d.entreprise.localisation }}@if (d.entreprise.pays) { ({{ d.entreprise.pays }}) } @else { <span class="text-danger">{{ '· pays non renseigné' | t }}</span> }</dd></div>
         <div><dt>{{ 'Téléphone' | t }}</dt><dd>{{ d.entreprise.contact }}</dd></div>
@@ -151,7 +151,7 @@
   <label for="message-decision" class="form-label small fw-semibold">
     {{ decision() === 'refuser' ? 'Motif' : 'Message' }} <span class="fw-normal" style="color: var(--gs-texte-doux)">(envoyé à l'entreprise{{ decision() === 'completer' && nonConformes() ? ', avec les pièces à remplacer' : '' }})</span></label>
   <textarea id="message-decision" class="form-control mb-4" rows="3" maxlength="1000" [(ngModel)]="message"
-    [placeholder]="decision() === 'refuser' ? 'Ex : entreprise introuvable au registre du commerce…' : 'Ex : merci de fournir un extrait RCCM de moins de 3 mois.'"></textarea>
+    [placeholder]="decision() === 'refuser' ? 'Ex : entreprise introuvable au registre du commerce…' : 'Ex : merci de fournir un extrait du registre du commerce de moins de 3 mois.'"></textarea>
   }
 </app-confirmation>
 }

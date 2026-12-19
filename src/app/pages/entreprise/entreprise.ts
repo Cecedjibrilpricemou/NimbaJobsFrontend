@@ -40,7 +40,7 @@ export class Entreprise {
   readonly arguments: ArgumentAuth[] = [
     { icone: 'ri-team-line', titre: 'Des candidats qualifiés', texte: 'Étudiants, jeunes diplômés et professionnels, avec profil et CV.' },
     { icone: 'ri-share-line', titre: 'Des offres qui circulent', texte: 'Chaque offre a sa page, à partager sur WhatsApp et LinkedIn.' },
-    { icone: 'ri-shield-check-line', titre: 'Un badge « Entreprise vérifiée »', texte: 'Nous vérifions RCCM, NIF et responsable : les candidats vous font confiance.' },
+    { icone: 'ri-shield-check-line', titre: 'Un badge « Entreprise vérifiée »', texte: 'Nous vérifions le registre du commerce, le numéro fiscal et le responsable : les candidats vous font confiance.' },
   ];
 
   readonly PAYS = PAYS;

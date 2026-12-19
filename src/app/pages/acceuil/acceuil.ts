@@ -79,8 +79,19 @@ export class Acceuil implements OnInit, AfterViewInit {
   readonly infoStatutOffre = infoStatutOffre;
   readonly infoTypeOffre = infoTypeOffre;
   readonly TYPES_OFFRE = TYPES_OFFRE;
-  /** Raccourcis de recherche sous la barre du bandeau */
-  readonly VILLES = ['Conakry', 'Kankan', 'Labé', 'Kindia', 'Nzérékoré'];
+  /**
+   * Raccourcis de recherche sous la barre du bandeau : les villes qui ont le plus d'offres
+   * ouvertes. Tant qu'il y en a moins de 3, de grandes villes de plusieurs pays d'Afrique.
+   */
+  readonly VILLES = computed(() => {
+    const compte = new Map<string, number>();
+    for (const o of this.offres()) {
+      const ville = o.location?.trim();
+      if (ville && o.statut !== 'expire') compte.set(ville, (compte.get(ville) ?? 0) + 1);
+    }
+    const villes = [...compte.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr')).map(([v]) => v).slice(0, 5);
+    return villes.length >= 3 ? villes : ['Conakry', 'Dakar', 'Abidjan', 'Douala', 'Lagos'];
+  });
 
   /** Textes du site (nom, contact, bandeau, FAQ...) modifiables dans Admin > Paramètres */
   readonly parametres = inject(ParametresService);
@@ -153,7 +164,7 @@ export class Acceuil implements OnInit, AfterViewInit {
   readonly etapes = {
     etudiant: [
       { icone: 'ri-user-add-line', titre: 'Créez votre compte', texte: 'Inscription gratuite avec votre email, puis complétez votre profil (filière, niveau, établissement).' },
-      { icone: 'ri-search-eye-line', titre: 'Trouvez une offre', texte: 'Stage, emploi, alternance ou freelance : filtrez par type, mot-clé et ville.' },
+      { icone: 'ri-search-eye-line', titre: 'Trouvez une offre', texte: 'Stage, emploi, alternance ou freelance : filtrez par type, mot-clé, pays et ville.' },
       { icone: 'ri-send-plane-line', titre: 'Postulez en 1 minute', texte: 'Une lettre de motivation, votre CV en PDF, et suivez le statut de chaque candidature.' },
     ],
     entreprise: [
