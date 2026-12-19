@@ -1,8 +1,7 @@
 <a routerLink="/entreprisedashboard/offre" class="d-inline-flex align-items-center gap-1 mb-3 small fw-semibold text-primary text-decoration-none">
-  <i class="ri-arrow-left-line"></i> {{ 'Mes offres' | t }}
+  <i class="ri-arrow-left-s-line" aria-hidden="true"></i> {{ 'Mes offres' | t }}
 </a>
 <h2 class="gs-titre-page">{{ modeEdition ? "Modifier l'offre" : 'Publier une offre' }}</h2>
-<div class="gs-trait"></div>
 <p class="gs-sous-titre">
   {{ modeEdition ? 'Les modifications sont visibles immédiatement sur l’accueil.' : 'Stage, emploi, alternance ou mission : les candidats pourront postuler dès la publication.' }}
 </p>
@@ -117,7 +116,7 @@
 
   <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4 pt-3 border-top">
     <a routerLink="/entreprisedashboard/offre" class="btn btn-light border">{{ 'Annuler' | t }}</a>
-    <button type="submit" class="btn btn-primary px-4" [disabled]="enregistrement()">
+    <button type="submit" class="btn btn-success px-4" [disabled]="enregistrement()">
       @if (enregistrement()) {
       <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Enregistrement…' | t }}
       } @else if (modeEdition) {

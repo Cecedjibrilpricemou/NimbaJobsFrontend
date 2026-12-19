@@ -41,7 +41,7 @@
       @for (piece of d.pieces; track piece.type) {
       <div class="kyc-piece">
         <div class="kyc-piece-icone" [class.ok]="piece.document?.statut === 'conforme'" [class.ko]="piece.document?.statut === 'non_conforme'">
-          <i [class]="piece.document ? (piece.document.mime === 'application/pdf' ? 'ri-file-pdf-2-line' : 'ri-image-line') : 'ri-file-forbid-line'"></i>
+          <i [class]="piece.document ? (piece.document.mime === 'application/pdf' ? 'ri-file-pdf-line' : 'ri-image-line') : 'ri-file-forbid-line'"></i>
         </div>
         <div class="kyc-piece-corps">
           <div class="kyc-piece-titre">{{ piece.libelle | t }}
