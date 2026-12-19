@@ -1,5 +1,9 @@
-<div class="page-publique">
+<div class="page-publique" [class.dans-espace]="dansEspace">
+  @if (dansEspace) {
+  <a [routerLink]="lienListe" class="retour"><i class="ri-arrow-left-s-line" aria-hidden="true"></i> {{ 'Retour aux offres' | t }}</a>
+  } @else {
   <app-entete-publique />
+  }
 
   @if (chargement()) {
   <div class="container py-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
@@ -8,7 +12,7 @@
     <div class="gs-carte gs-vide mx-auto" style="max-width: 560px">
       <i class="ri-file-search-line"></i>
       <p class="mb-3">{{ 'Cette offre n\'existe pas ou n\'est plus disponible.' | t }}</p>
-      <a routerLink="/" fragment="stages" class="btn btn-primary">{{ 'Voir les offres du moment' | t }}</a>
+      <a [routerLink]="lienListe" [fragment]="fragmentListe" class="btn btn-primary">{{ 'Voir les offres du moment' | t }}</a>
     </div>
   </div>
   } @else if (offre(); as o) {
@@ -76,10 +80,14 @@
       <aside class="col-lg-4">
         <div class="colonne-collante">
           <div class="gs-carte p-3 p-md-4 mb-3">
-            @if (!ouverte()) {
+            @if (maCandidature(); as c) {
+            <p class="mb-2 fw-semibold"><i class="ri-check-double-line text-success me-1"></i> {{ 'Vous avez déjà postulé à cette offre' | t }}</p>
+            <p class="petit mb-3">{{ 'Candidature envoyée le' | t }} {{ c.created_at | date: 'd MMMM yyyy' }}.</p>
+            <a routerLink="/dashboardetudiant/candidature" class="btn btn-success w-100 fw-semibold">{{ 'Voir ma candidature' | t }}</a>
+            } @else if (!ouverte()) {
             <p class="mb-2 fw-semibold"><i class="ri-calendar-close-line text-warning me-1"></i> {{ 'Candidatures closes' | t }}</p>
             <p class="petit mb-3">{{ 'Cette offre est expirée. D\'autres opportunités vous attendent.' | t }}</p>
-            <a routerLink="/" fragment="stages" class="btn btn-primary w-100">{{ 'Voir les offres ouvertes' | t }}</a>
+            <a [routerLink]="lienListe" [fragment]="fragmentListe" class="btn btn-primary w-100">{{ 'Voir les offres ouvertes' | t }}</a>
             } @else if (ailleurs()) {
             @if (lienCandidature(); as lien) {
             <a [href]="lien" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg w-100 fw-semibold">
@@ -90,7 +98,7 @@
             <p class="petit mb-0"><i class="ri-information-line me-1"></i> {{ 'La candidature se fait directement auprès de l\'organisme.' | t }}</p>
             }
             } @else if (peutPostuler()) {
-            <a [routerLink]="['/offre', o.id, 'postuler']" class="btn btn-success btn-lg w-100 fw-semibold">
+            <a [routerLink]="lienPostuler()" class="btn btn-success btn-lg w-100 fw-semibold">
               <i class="ri-send-plane-fill me-1"></i> {{ 'Postuler' | t }}
             </a>
             <p class="petit mt-2 mb-0 text-center">

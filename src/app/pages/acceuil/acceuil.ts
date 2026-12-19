@@ -3,7 +3,7 @@ import { PreferencesAffichage } from '../../shared/preferences/preferences-affic
 import {
   AfterViewInit, Component, ElementRef, HostListener, OnInit, PLATFORM_ID, computed, inject, signal,
 } from '@angular/core';
-import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { Seo } from '../../shared/seo';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,8 +16,6 @@ import { EntrepriseService } from '../../services/Inscription/entreprise-service
 import { AuthService } from '../../services/Auth/auth-service';
 import { OffreModel } from '../../models/offre/offre-model';
 import { MessageModel } from '../../models/message-model/message-model';
-import { infoStatutOffre } from '../../shared/statut-offre';
-import { EXPERIENCES, infoExperience, infoTypeOffre, libellesCouverture, TypeOffre, TYPES_OFFRE } from '../../shared/type-offre';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ParametresService } from '../../services/parametres/parametres-service';
 import { Logo } from '../../shared/logo/logo';
@@ -30,16 +28,14 @@ const ESPACE_PAR_ROLE: Record<string, string> = {
   admin: '/admin',
 };
 
-/** Nombre d'offres affichées avant "Voir plus". */
-const OFFRES_PAR_PAGE = 8;
-
 /**
  * Les chiffres du bandeau n'apparaissent qu'à partir de ce nombre d'offres ouvertes :
  * « 0 offre, 0 entreprise » donne l'impression d'un site vide ou abandonné.
  */
 export const SEUIL_CHIFFRES = 20;
 
-import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../shared/lieu-offre';
+import { ListeOffres } from '../../shared/liste-offres/liste-offres';
+import { FiltresOffres } from '../../shared/liste-offres/filtres-offres';
 
 /**
  * Page d'accueil (refonte UX).
@@ -60,7 +56,7 @@ import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../share
   // Point 2 : la page est rendue par le serveur (robots), puis redessinée dans le
   // navigateur, qui connaît la session (Se connecter / Mon espace)
   host: { ngSkipHydration: 'true' },
-  imports: [TPipe, PreferencesAffichage, RouterLink, ReactiveFormsModule, DatePipe, Logo, LieuOffrePipe],
+  imports: [TPipe, PreferencesAffichage, RouterLink, ReactiveFormsModule, Logo, ListeOffres],
   templateUrl: './acceuil.html',
   styleUrl: './acceuil.css',
 })
@@ -77,12 +73,6 @@ export class Acceuil implements OnInit, AfterViewInit {
   private fb = inject(FormBuilder);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly infoStatutOffre = infoStatutOffre;
-  readonly infoTypeOffre = infoTypeOffre;
-  readonly infoExperience = infoExperience;
-  readonly libellesCouverture = libellesCouverture;
-  readonly EXPERIENCES = EXPERIENCES;
-  readonly TYPES_OFFRE = TYPES_OFFRE;
   /**
    * Raccourcis de recherche sous la barre du bandeau : les villes qui ont le plus d'offres
    * ouvertes. Tant qu'il y en a moins de 3, de grandes villes de plusieurs pays d'Afrique.
@@ -121,51 +111,8 @@ export class Acceuil implements OnInit, AfterViewInit {
   readonly offres = signal<OffreModel[]>([]);
   readonly chargementOffres = signal(true);
   readonly erreurOffres = signal(false);
-  readonly recherche = signal('');
-  /** Filtres panafricains : pays et mode de travail */
-  readonly pays = signal('');
-  readonly mode = signal('');
-  /** Expérience demandée (débutant, 2 à 5 ans, confirmé, cadre) */
-  readonly experience = signal('');
-  readonly MODES_TRAVAIL = MODES_TRAVAIL;
-  readonly infoMode = infoMode;
-  /** Priorité 2 : filtre par type (stage, emploi, alternance, freelance) */
-  readonly typeFiltre = signal<'' | TypeOffre>('');
-  /** Par défaut on masque les offres expirées (candidatures closes) */
-  readonly afficherExpirees = signal(false);
-  readonly limite = signal(OFFRES_PAR_PAGE);
-
-  /** Lieux proposés dans le filtre (tirés des offres existantes) */
-  /** Pays présents dans les offres (filtre) */
-  readonly paysOffres = computed(() =>
-    [...new Set(this.offres().map((o) => o.pays).filter((p): p is string => !!p))].sort((a, b) => a.localeCompare(b, 'fr'))
-  );
-
-  /** Offres filtrées : ouvertes (en cours, à venir) d'abord, puis par date de publication */
-  readonly offresFiltrees = computed(() => {
-    const terme = this.recherche().trim().toLowerCase();
-    const ordre: Record<string, number> = { en_cours: 0, en_attente: 1, expire: 2 };
-    return this.offres()
-      .filter((o) => this.afficherExpirees() || o.statut !== 'expire')
-      .filter((o) => !this.pays() || o.pays === this.pays())
-      .filter((o) => !this.mode() || (o.mode_travail ?? 'sur_site') === this.mode())
-      .filter((o) => !this.experience() || o.experience === this.experience())
-      .filter((o) => !this.typeFiltre() || (o.type ?? 'stage') === this.typeFiltre())
-      .filter((o) => !terme || `${o.titre} ${o.description} ${o.entreprise_nom} ${o.domaine ?? ''} ${o.location ?? ''}`.toLowerCase().includes(terme))
-      .sort((a, b) => (ordre[a.statut] ?? 3) - (ordre[b.statut] ?? 3));
-  });
-  readonly offresAffichees = computed(() => this.offresFiltrees().slice(0, this.limite()));
-  readonly filtresActifs = computed(() => !!(this.recherche() || this.pays() || this.mode() || this.experience() || this.typeFiltre() || this.afficherExpirees()));
-
-  /** Nombre d'offres ouvertes par type (affiché sur les pastilles du filtre) */
-  compterType(type: '' | TypeOffre): number {
-    return this.offres().filter((o) => (this.afficherExpirees() || o.statut !== 'expire') && (!type || (o.type ?? 'stage') === type)).length;
-  }
-
-  choisirType(type: '' | TypeOffre): void {
-    this.typeFiltre.set(type);
-    this.limite.set(OFFRES_PAR_PAGE);
-  }
+  /** Recherche et filtres de la liste (composant partagé avec l'espace candidat) */
+  readonly filtres = new FiltresOffres();
 
   // ---------------- Chiffres réels ----------------
   readonly stats = signal<{ offresOuvertes: number; entreprises: number; etudiants: number } | null>(null);
@@ -239,23 +186,8 @@ export class Acceuil implements OnInit, AfterViewInit {
 
   /** Recherche lancée depuis le bandeau : on applique le filtre et on descend aux offres */
   rechercherDepuisBandeau(terme: string): void {
-    this.recherche.set(terme);
-    this.limite.set(OFFRES_PAR_PAGE);
+    this.filtres.changer(this.filtres.recherche, terme);
     this.allerA('stages');
-  }
-
-  reinitialiserFiltres(): void {
-    this.recherche.set('');
-    this.pays.set('');
-    this.mode.set('');
-    this.experience.set('');
-    this.typeFiltre.set('');
-    this.afficherExpirees.set(false);
-    this.limite.set(OFFRES_PAR_PAGE);
-  }
-
-  voirPlus(): void {
-    this.limite.update((n) => n + OFFRES_PAR_PAGE);
   }
 
   /** Défilement doux vers une section (et fermeture du menu mobile) */

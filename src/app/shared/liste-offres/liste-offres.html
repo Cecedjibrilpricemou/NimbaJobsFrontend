@@ -1,0 +1,136 @@
+<!-- Priorité 2 : filtre par type d'offre -->
+<div class="gs-filtres types-offre mb-3" role="group" [aria-label]="'Type d\'offre' | t">
+  <button type="button" [class.actif]="f().type() === ''" (click)="f().changer(f().type, '')">{{ 'Toutes' | t }} <span class="compteur">{{ compterType('') }}</span></button>
+  @for (t of TYPES_OFFRE; track t.valeur) {
+  <button type="button" [class.actif]="f().type() === t.valeur" (click)="f().changer(f().type, t.valeur)">
+    <i [class]="t.icone"></i> {{ t.libelle | t }} <span class="compteur">{{ compterType(t.valeur) }}</span>
+  </button>
+  }
+</div>
+
+<!-- Barre de filtres -->
+<div class="filtres-offres">
+  <div class="champ-filtre flex-grow-1">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <label for="filtre-recherche" class="visually-hidden">{{ 'Mot-clé' | t }}</label>
+    <input id="filtre-recherche" type="search" [placeholder]="'Mot-clé : Angular, comptabilité, Dakar…' | t"
+      [value]="f().recherche()" (input)="f().changer(f().recherche, $any($event.target).value)">
+  </div>
+  <div class="champ-filtre">
+    <i class="ri-earth-line" aria-hidden="true"></i>
+    <label for="filtre-pays" class="visually-hidden">{{ 'Pays' | t }}</label>
+    <select id="filtre-pays" [value]="f().pays()" (change)="f().changer(f().pays, $any($event.target).value)">
+      <option value="">{{ 'Tous les pays' | t }}</option>
+      @for (p of paysOffres(); track p) { <option [value]="p">{{ p }}</option> }
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <i class="ri-home-wifi-line" aria-hidden="true"></i>
+    <label for="filtre-mode" class="visually-hidden">{{ 'Mode de travail' | t }}</label>
+    <select id="filtre-mode" [value]="f().mode()" (change)="f().changer(f().mode, $any($event.target).value)">
+      <option value="">{{ 'Sur site ou à distance' | t }}</option>
+      @for (m of MODES_TRAVAIL; track m.valeur) { <option [value]="m.valeur">{{ m.libelle | t }}</option> }
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <i class="ri-medal-line" aria-hidden="true"></i>
+    <label for="filtre-experience" class="visually-hidden">{{ 'Expérience demandée' | t }}</label>
+    <select id="filtre-experience" [value]="f().experience()" (change)="f().changer(f().experience, $any($event.target).value)">
+      <option value="">{{ 'Toute expérience' | t }}</option>
+      @for (e of EXPERIENCES; track e.valeur) { <option [value]="e.valeur">{{ e.libelle | t }}</option> }
+    </select>
+  </div>
+  <label class="interrupteur">
+    <input type="checkbox" [checked]="f().expirees()" (change)="f().changer(f().expirees, $any($event.target).checked)">
+    <span>{{ 'Inclure les offres expirées' | t }}</span>
+  </label>
+</div>
+
+@if (!chargement() && !erreur()) {
+<p class="resultat-filtres" aria-live="polite">
+  {{ offresFiltrees().length }} offre{{ offresFiltrees().length > 1 ? 's' : '' }}
+  @if (f().actifs()) { · <button type="button" class="btn-lien-texte" (click)="f().reinitialiser()">{{ 'Réinitialiser les filtres' | t }}</button> }
+</p>
+}
+
+@if (chargement()) {
+<!-- Squelettes de chargement : la page ne "saute" pas à l'arrivée des données -->
+<div class="grille-offres" aria-hidden="true">
+  @for (i of [1, 2, 3, 4]; track i) {
+  <div class="carte-offre squelette"></div>
+  }
+</div>
+} @else if (erreur()) {
+<div class="etat-vide">
+  <i class="ri-wifi-off-line"></i>
+  <p>{{ 'Impossible de charger les offres pour le moment.' | t }}</p>
+  <button type="button" class="btn btn-foret" (click)="reessayer.emit()">{{ 'Réessayer' | t }}</button>
+</div>
+} @else if (offresAffichees().length === 0) {
+<div class="etat-vide">
+  <i class="ri-search-line"></i>
+  @if (f().actifs()) {
+  <p>{{ 'Aucune offre ne correspond à votre recherche.' | t }}</p>
+  <button type="button" class="btn btn-foret" (click)="f().reinitialiser()">{{ 'Voir toutes les offres' | t }}</button>
+  } @else {
+  <p>{{ 'Aucune offre ouverte pour le moment. Revenez bientôt !' | t }}</p>
+  }
+</div>
+} @else {
+<div class="grille-offres">
+  @for (offre of offresAffichees(); track offre.id) {
+  <div>
+    <article class="carte-offre h-100" [class.expiree]="offre.statut === 'expire'">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <span class="avatar-entreprise" aria-hidden="true">{{ (offre.entreprise_nom || '?').charAt(0) }}</span>
+        <span [class]="infoStatutOffre(offre.statut).badge">
+          <i [class]="infoStatutOffre(offre.statut).icone"></i>{{ infoStatutOffre(offre.statut).libelle | t }}
+        </span>
+      </div>
+      <div class="d-flex flex-wrap gap-1 mb-2">
+        <span [class]="infoTypeOffre(offre.type).badge">
+          <i [class]="infoTypeOffre(offre.type).icone"></i>{{ infoTypeOffre(offre.type).libelle | t }}
+        </span>
+        @if (offre.mode_travail && offre.mode_travail !== 'sur_site') {
+        <span class="badge-type badge-type-alternance"><i [class]="infoMode(offre.mode_travail).icone"></i>{{ infoMode(offre.mode_travail).libelle | t }}</span>
+        }
+        @if (postulees().has(+offre.id)) {
+        <span class="badge-postule"><i class="ri-check-double-line" aria-hidden="true"></i>{{ 'Déjà postulé' | t }}</span>
+        }
+      </div>
+      <!-- Le titre mène à la page publique de l'offre (partageable) -->
+      <h3 class="titre-offre"><a [routerLink]="[lienOffre(), offre.id]" class="lien-etendu">{{ offre.titre | t }}</a></h3>
+      <p class="entreprise-offre">{{ offre.entreprise_nom }}</p>
+      <ul class="infos-offre">
+        <li><i class="ri-map-pin-line"></i> {{ offre | lieuOffre }}</li>
+        <li><i class="ri-time-line"></i> {{ offre.duree }}</li>
+        @if (infoExperience(offre.experience); as e) { <li><i class="ri-medal-line"></i> {{ e.court | t }}</li> }
+        @if (offre.type === 'bourse' && libellesCouverture(offre.couverture).length) {
+        <li><i class="ri-hand-heart-line"></i> {{ 'Couvre :' | t }} @for (c of libellesCouverture(offre.couverture); track c.valeur; let dernier = $last) { {{ c.libelle | t }}{{ dernier ? '' : ', ' }} }</li>
+        }
+        @if (offre.lien_candidature || !offre.entreprise_id) { <li><i class="ri-external-link-line"></i> {{ 'Candidature sur le site de l\'organisme' | t }}</li> }
+        @if (offre.type === 'bourse') {
+        <li><i class="ri-calendar-close-line"></i> {{ 'Date limite :' | t }} {{ offre.date_fin | date: 'd MMM yyyy' }}</li>
+        } @else {
+        <li><i class="ri-calendar-line"></i> {{ 'Dès le' | t }} {{ offre.date_debut | date: 'd MMM yyyy' }}</li>
+        }
+      </ul>
+      <p class="description-offre">{{ offre.description }}</p>
+      @if (offre.statut === 'expire') {
+      <span class="btn btn-ferme w-100 mt-auto" aria-disabled="true">{{ 'Candidatures closes' | t }}</span>
+      } @else {
+      <span class="btn btn-foret w-100 mt-auto" aria-hidden="true">{{ 'Voir l\'offre' | t }}</span>
+      }
+    </article>
+  </div>
+  }
+</div>
+
+@if (offresFiltrees().length > offresAffichees().length) {
+<div class="text-center mt-4">
+  <button type="button" class="btn btn-contour px-4" (click)="f().voirPlus()">
+    {{ 'Voir plus d\'offres' | t }} ({{ offresFiltrees().length - offresAffichees().length }})
+  </button>
+</div>
+}
+}

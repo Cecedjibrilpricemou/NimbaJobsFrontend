@@ -1387,4 +1387,13 @@ export const EN: Record<string, string> = {
   "Facultatif en télétravail": "Optional for remote work",
   "Ex : Plateau, Dakar": "E.g. Plateau, Dakar",
   "Ex : Bourse de master en santé publique": "E.g. Master's scholarship in public health",
+  // Offres dans l'espace candidat
+  "Stages, emplois, alternances, missions et bourses : filtrez par type, mot-clé, pays ou télétravail.": "Internships, jobs, work-study, missions and scholarships: filter by type, keyword, country or remote work.",
+  "Voir plus d'offres": "See more offers",
+  "Déjà postulé": "Already applied",
+  "Retour aux offres": "Back to offers",
+  "Retour à l'offre": "Back to the offer",
+  "Vous avez déjà postulé à cette offre": "You have already applied to this offer",
+  "Candidature envoyée le": "Application sent on",
+  "Voir ma candidature": "View my application",
 };

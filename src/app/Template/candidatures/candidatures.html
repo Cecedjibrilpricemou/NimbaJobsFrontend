@@ -37,7 +37,7 @@
   <p class="mb-0">{{ 'Aucune candidature dans cette catégorie.' | t }}</p>
   } @else {
   <p class="mb-3">{{ 'Vous n\'avez encore postulé à aucune offre.' | t }}</p>
-  <a routerLink="/" fragment="stages" class="btn btn-success">{{ 'Découvrir les offres' | t }}</a>
+  <a routerLink="../offres" class="btn btn-success">{{ 'Découvrir les offres' | t }}</a>
   }
 </div>
 } @else {
@@ -47,7 +47,7 @@
     <header class="d-flex flex-wrap justify-content-between align-items-start gap-2">
       <div class="overflow-hidden">
         @if (c.offre) {
-        <a [routerLink]="['/offres', c.offre.id]" class="titre">{{ c.offre.titre }}</a>
+        <a [routerLink]="['../offres', c.offre.id]" class="titre">{{ c.offre.titre }}</a>
         } @else { <span class="titre">{{ 'Offre supprimée' | t }}</span> }
         <div class="meta">
           <i class="ri-building-line"></i> {{ c.offre?.entreprise?.nom_entreprise ?? '—' }}
