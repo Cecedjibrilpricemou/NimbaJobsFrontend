@@ -64,12 +64,12 @@
         @if (requis().rccm) {
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="rccm">{{ 'Numéro RCCM' | t }}</label>
+            <label for="rccm">{{ 'Registre du commerce (RCCM ou équivalent)' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'rccm')">
               <i class="ri-file-list-3-line" aria-hidden="true"></i>
               <input id="rccm" type="text" formControlName="rccm" [placeholder]="'Numéro du registre du commerce' | t">
             </div>
-            @if (invalide('entreprise', 'rccm')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Numéro RCCM obligatoire et valide.' | t }}</div> }
+            @if (invalide('entreprise', 'rccm')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Numéro du registre du commerce obligatoire et valide.' | t }}</div> }
           </div>
         </div>
         }
@@ -87,12 +87,12 @@
         }
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="nif">{{ 'NIF' | t }} @if (!requis().nif) { <small class="fw-normal">{{ 'facultatif' | t }}</small> }</label>
+            <label for="nif">{{ 'Numéro fiscal (NIF, IFU, NINEA…)' | t }} @if (!requis().nif) { <small class="fw-normal">{{ 'facultatif' | t }}</small> }</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'nif')">
               <i class="ri-hashtag" aria-hidden="true"></i>
               <input id="nif" type="text" formControlName="nif" [placeholder]="'Numéro d\'identification fiscale' | t">
             </div>
-            @if (invalide('entreprise', 'nif')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'NIF obligatoire et valide.' | t }}</div> }
+            @if (invalide('entreprise', 'nif')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Numéro fiscal obligatoire et valide.' | t }}</div> }
           </div>
         </div>
       </div>
@@ -144,7 +144,7 @@
         <label for="site">{{ 'Site web' | t }} <small class="fw-normal">{{ 'facultatif' | t }}</small></label>
         <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'site_web')">
           <i class="ri-global-line" aria-hidden="true"></i>
-          <input id="site" type="url" formControlName="site_web" [placeholder]="'https://www.entreprise.gn' | t" autocomplete="url">
+          <input id="site" type="url" formControlName="site_web" [placeholder]="'https://www.entreprise.com' | t" autocomplete="url">
         </div>
         @if (invalide('entreprise', 'site_web')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Lien invalide (https://…).' | t }}</div> }
       </div>
@@ -191,7 +191,7 @@
             <label for="respemail">{{ 'Email du responsable' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('responsable', 'resp_email')">
               <i class="ri-mail-line" aria-hidden="true"></i>
-              <input id="respemail" type="email" formControlName="resp_email" [placeholder]="'prenom.nom@entreprise.gn' | t" autocomplete="email">
+              <input id="respemail" type="email" formControlName="resp_email" [placeholder]="'prenom.nom@entreprise.com' | t" autocomplete="email">
             </div>
             @if (invalide('responsable', 'resp_email')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Email invalide.' | t }}</div> }
           </div>
@@ -227,7 +227,7 @@
         <label for="email">{{ 'Email de connexion' | t }}</label>
         <div class="auth-saisie" [class.invalide]="invalide('acces', 'email')">
           <i class="ri-mail-line" aria-hidden="true"></i>
-          <input id="email" type="email" formControlName="email" [placeholder]="'rh@entreprise.gn' | t" autocomplete="email">
+          <input id="email" type="email" formControlName="email" [placeholder]="'rh@entreprise.com' | t" autocomplete="email">
         </div>
         @if (invalide('acces', 'email')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Email invalide.' | t }}</div> }
         <div class="auth-aide">{{ 'Un code à 6 chiffres y sera envoyé. De préférence une adresse au nom de domaine de l\'entreprise.' | t }}</div>
@@ -253,7 +253,7 @@
         }
       </div>
       <div class="auth-alerte info mb-3"><i class="ri-shield-check-line"></i>
-        <span>{{ 'Après la vérification de votre email, vous déposerez vos pièces (RCCM, NIF, pièce d\'identité…) puis notre équipe validera votre compte.' | t }}</span></div>
+        <span>{{ 'Après la vérification de votre email, vous déposerez vos pièces (registre du commerce, numéro fiscal, pièce d\'identité…) puis notre équipe validera votre compte.' | t }}</span></div>
     </div>
     }
 

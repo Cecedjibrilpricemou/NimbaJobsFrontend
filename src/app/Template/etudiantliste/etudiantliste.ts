@@ -76,7 +76,7 @@ export class Etudiantliste implements OnInit {
     this.userService.supprimerUtilisateur(e.id).subscribe({
       next: () => {
         this.etudiants.update((l) => l.filter((x) => x.id !== e.id));
-        this.notifications.succes('Compte étudiant supprimé.');
+        this.notifications.succes('Compte candidat supprimé.');
         this.aSupprimer.set(null);
         this.suppression.set(false);
       },
