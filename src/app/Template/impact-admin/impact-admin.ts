@@ -41,8 +41,8 @@ const LIBELLES: Record<string, string> = {
   template: `
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
-        <h1 class="h4 fw-semibold text-primary mb-1"><i class="ri-line-chart-line me-1"></i>{{ 'Impact de la plateforme' | t }}</h1>
-        <p class="text-muted mb-0">{{ 'Ce que la plateforme produit : placements, délais, pays, filières, satisfaction.' | t }}</p>
+        <h2 class="gs-titre-page">{{ 'Impact de la plateforme' | t }}</h2>
+        <p class="gs-sous-titre mb-0">{{ 'Ce que la plateforme produit : placements, délais, pays, filières, satisfaction.' | t }}</p>
       </div>
       <div class="periodes" role="group" [aria-label]="'Période' | t">
         @for (p of periodes; track p.valeur) {
@@ -106,7 +106,7 @@ const LIBELLES: Record<string, string> = {
             <text [attr.x]="M - 6" [attr.y]="g.y + 4" text-anchor="end" class="axe">{{ g.valeur }}</text>
           }
           @for (s of series; track s.cle) {
-            <polyline [attr.points]="points(s.cle)" fill="none" [attr.stroke]="s.couleur" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+            <polyline [attr.points]="points(s.cle)" fill="none" [style.stroke]="s.couleur" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
           }
           @for (m of i.evolution; track m.mois; let k = $index) {
             <text [attr.x]="x(k)" [attr.y]="H - 6" text-anchor="middle" class="axe">{{ moisCourt(m.mois) }}</text>
@@ -146,30 +146,35 @@ const LIBELLES: Record<string, string> = {
     }
   `,
   styles: `
-    .periodes { display: inline-flex; border: 1px solid var(--gs-bordure); border-radius: 50rem; overflow: hidden; background: var(--gs-surface); }
-    .periodes button { border: 0; background: transparent; color: var(--gs-texte); padding: .35rem .85rem; font-size: .88rem; }
-    .periodes button.actif { background: var(--gs-primaire); color: var(--gs-sur-fonce); }
+    /* Couleurs des courbes : vérifiées (daltonisme, contraste) pour chaque thème */
+    :host { --serie-inscrits: #1878a3; --serie-candidatures: #a8431c; --serie-placements: #b88a00; }
+    :host-context([data-theme="sombre"]) { --serie-inscrits: #3d9fd0; --serie-candidatures: #e8687a; --serie-placements: #b39700; }
+    .periodes { display: inline-flex; border: 1px solid var(--nj-bordure); border-radius: 50rem; overflow: hidden; background: var(--nj-surface); }
+    .periodes button { border: 0; background: transparent; color: var(--nj-encre); padding: .4rem .9rem; font-size: .9rem; }
+    .periodes button.actif { background: var(--nj-encre); color: var(--nj-fond); font-weight: 700; }
     .tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .75rem; transition: opacity .2s; }
     .tuiles.estompe { opacity: .5; }
-    .tuile { display: flex; flex-direction: column; padding: 1rem 1.1rem; border: 1px solid var(--gs-bordure); border-radius: 14px; background: var(--gs-surface); }
-    .tuile .valeur { font-size: 1.7rem; font-weight: 700; color: var(--gs-primaire-texte); line-height: 1.1; }
-    .tuile .libelle { font-weight: 600; color: var(--gs-texte); margin-top: .2rem; }
-    .tuile small { color: var(--gs-texte-doux); }
-    .tuile.principale { background: var(--gs-primaire); border-color: var(--gs-primaire); grid-column: span 2; }
-    .tuile.principale .valeur { color: var(--gs-accent); font-size: 2.4rem; }
-    .tuile.principale .libelle, .tuile.principale small { color: var(--gs-sur-fonce); }
+    .tuile { display: flex; flex-direction: column; padding: 1rem 1.1rem; border: 1px solid var(--nj-bordure); border-radius: 16px; background: var(--nj-surface); }
+    .tuile .valeur { font-family: var(--nj-police-titre); font-size: 1.8rem; font-weight: 700; color: var(--nj-encre); line-height: 1.1; }
+    .tuile .libelle { font-weight: 700; color: var(--nj-encre); margin-top: .2rem; }
+    .tuile small { color: var(--nj-encre-douce); }
+    /* Le chiffre qui compte : placements, en or sur forêt */
+    .tuile.principale { background: #12352b; border-color: #12352b; grid-column: span 2; }
+    .tuile.principale .valeur { color: var(--nj-or); font-size: 2.6rem; }
+    .tuile.principale .libelle { color: var(--nj-sur-marque); }
+    .tuile.principale small { color: var(--nj-sur-marque-doux); }
     @media (max-width: 575.98px) { .tuile.principale { grid-column: auto; } }
     .graphe { width: 100%; height: auto; display: block; }
-    .graphe .grille { stroke: var(--gs-bordure); stroke-width: 1; }
-    .graphe .axe { fill: var(--gs-texte-doux); font-size: 11px; }
-    .legende { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: 0; margin: 0; font-size: .85rem; color: var(--gs-texte-doux); }
+    .graphe .grille { stroke: var(--nj-bordure); stroke-width: 1; }
+    .graphe .axe { fill: var(--nj-encre-douce); font-size: 11px; }
+    .legende { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: 0; margin: 0; font-size: .88rem; color: var(--nj-encre-douce); }
     .legende span { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: .35rem; vertical-align: middle; }
     .barres { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
     .barres li { display: grid; grid-template-columns: minmax(90px, 40%) 1fr 2.5rem; gap: .6rem; align-items: center; font-size: .92rem; }
     .barres .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .barres strong { text-align: right; color: var(--gs-texte); }
-    .barre { height: 9px; border-radius: 99px; background: var(--gs-surface-douce); overflow: hidden; }
-    .barre span { display: block; height: 100%; border-radius: 99px; background: var(--gs-primaire-texte); }
+    .barres strong { text-align: right; color: var(--nj-encre); }
+    .barre { height: 9px; border-radius: 99px; background: var(--nj-surface-douce); overflow: hidden; }
+    .barre span { display: block; height: 100%; border-radius: 99px; background: var(--nj-lien); }
   `,
 })
 export class ImpactAdmin implements OnInit {
@@ -182,9 +187,9 @@ export class ImpactAdmin implements OnInit {
     { valeur: '365', libelle: '12 mois' }, { valeur: 'tout', libelle: 'Depuis le début' },
   ];
   readonly series = [
-    { cle: 'inscrits' as const, libelle: 'Inscriptions de candidats', couleur: '#8797a7' },
-    { cle: 'candidatures' as const, libelle: 'Candidatures', couleur: '#2f8fb0' },
-    { cle: 'placements' as const, libelle: 'Placements', couleur: '#5bb848' },
+    { cle: 'inscrits' as const, libelle: 'Inscriptions de candidats', couleur: 'var(--serie-inscrits)' },
+    { cle: 'candidatures' as const, libelle: 'Candidatures', couleur: 'var(--serie-candidatures)' },
+    { cle: 'placements' as const, libelle: 'Placements', couleur: 'var(--serie-placements)' },
   ];
   readonly periode = signal<Periode>('365');
   readonly impact = signal<Impact | null>(null);

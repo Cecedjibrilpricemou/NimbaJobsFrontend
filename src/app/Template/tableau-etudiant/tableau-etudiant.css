@@ -1,51 +1,45 @@
-/* Tableau de bord étudiant — couleurs du thème (styles.css : --gs-*) */
-.rappel-profil { border-left: 4px solid var(--gs-accent); }
-.rappel-profil > i { font-size: 2rem; color: var(--gs-primaire-texte); }
-.rappel-profil p { color: var(--gs-texte-doux); }
+/* Tableau de bord étudiant — charte de l'accueil (styles.css : --nj-*) */
+.rappel-profil { border-left: 4px solid var(--nj-or); }
+.rappel-profil > i { font-size: 2rem; color: var(--nj-lien); }
+.rappel-profil p { color: var(--nj-encre-douce); }
 
 .stat { display: flex; align-items: center; gap: .9rem; height: 100%; }
 .stat .icone { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 1.45rem; flex-shrink: 0; }
-.stat .total    { background: rgba(7, 51, 65, .08);   color: var(--gs-primaire-texte); }
-.stat .attente  { background: rgba(228, 171, 0, .14); color: #9a7400; }
-.stat .acceptee { background: rgba(129, 216, 111, .2); color: #2f7a20; }
-.stat .refusee  { background: rgba(220, 53, 69, .12); color: #b02a37; }
-.stat .valeur { font-size: 1.6rem; font-weight: 700; color: var(--gs-texte); line-height: 1.1; }
-.stat .libelle { font-size: .85rem; color: var(--gs-texte-doux); }
-
-.lien-voir { color: var(--gs-primaire-texte); font-weight: 600; font-size: .9rem; }
-.lien-voir:hover { color: #5bb848; }
+.stat .total    { background: var(--gs-teinte);        color: var(--nj-encre); }
+.stat .attente  { background: var(--nj-attente-fond);  color: var(--nj-attente); }
+.stat .acceptee { background: var(--nj-succes-fond);   color: var(--nj-succes); }
+.stat .refusee  { background: var(--nj-danger-fond);   color: var(--nj-danger); }
+.stat .valeur { font-family: var(--nj-police-titre); font-size: 1.6rem; font-weight: 700; color: var(--nj-encre); line-height: 1.1; }
+.stat .libelle { font-size: .9rem; color: var(--nj-encre-douce); }
 
 .liste-candidatures { margin: 0; }
 .liste-candidatures li { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-                         padding: .85rem 0; border-bottom: 1px solid var(--gs-bordure); }
+                         padding: .85rem 0; border-bottom: 1px solid var(--nj-bordure); }
 .liste-candidatures li:last-child { border-bottom: 0; }
-.liste-candidatures .titre { font-weight: 600; color: var(--gs-texte); }
-.liste-candidatures .meta { font-size: .85rem; color: var(--gs-texte-doux); }
+.liste-candidatures .titre { font-weight: 700; color: var(--nj-encre); }
+.liste-candidatures .meta { font-size: .88rem; color: var(--nj-encre-douce); }
 
-.profil dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; color: var(--gs-gris); font-weight: 600; }
-.profil dd { color: var(--gs-texte); margin-bottom: .7rem; word-break: break-word; }
+/* Mon profil : libellés en texte normal (plus de majuscules forcées) */
+.profil dt { font-size: .88rem; color: var(--nj-encre-douce); font-weight: 400; }
+.profil dd { color: var(--nj-encre); font-weight: 700; margin-bottom: .7rem; word-break: break-word; }
 
-/* Bouton contour aux couleurs du thème (Bootstrap utilise son bleu par défaut) */
-.btn-outline-primary { color: var(--gs-primaire-texte); border: 1px solid var(--gs-primaire); }
-.btn-outline-primary:hover { background: var(--gs-primaire); color: var(--gs-sur-fonce); }
-
-/* Priorité 2 : offres recommandées */
-.carte-reco { display: flex; flex-direction: column; gap: .35rem; padding: 1rem; color: var(--gs-texte); text-decoration: none;
-              transition: border-color .15s, transform .15s; }
-.carte-reco:hover { border-color: var(--gs-accent); transform: translateY(-2px); }
-.carte-reco .titre { color: var(--gs-primaire-texte); line-height: 1.3; }
-.carte-reco .meta { color: var(--gs-texte-doux); font-size: .85rem; }
-.carte-reco .raisons { margin-top: auto; padding-top: .35rem; font-size: .8rem; font-weight: 600; color: #2f7a20; }
-.astuce { color: var(--gs-texte-doux); font-size: .92rem; }
-.astuce i { color: var(--gs-avertissement); }
-.astuce a { color: var(--gs-primaire-texte); font-weight: 600; }
-/* Point 1 : invitation aux alertes email */
+/* Offres recommandées : mêmes cartes que l'accueil */
+.carte-reco { display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem; color: var(--nj-encre); text-decoration: none;
+              transition: border-color .15s; }
+.carte-reco:hover { border-color: var(--nj-encre); color: var(--nj-encre); }
+.carte-reco .titre { font-family: var(--nj-police-titre); color: var(--nj-encre); line-height: 1.3; }
+.carte-reco .meta { color: var(--nj-encre-douce); font-size: .88rem; }
+.carte-reco .raisons { margin-top: auto; padding-top: .35rem; font-size: .85rem; font-weight: 700; color: var(--nj-lien); }
+.astuce { color: var(--nj-encre-douce); font-size: .95rem; }
+.astuce i { color: var(--nj-attente); }
+.astuce a { color: var(--nj-lien); font-weight: 700; }
+/* Invitation aux alertes email */
 .alerte-offres { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
-  background: var(--gs-surface); border: 1px dashed var(--gs-bordure); border-radius: 12px; padding: .75rem 1rem; }
-.alerte-offres i { color: var(--gs-primaire-texte); }
+  background: var(--nj-surface); border: 1px dashed var(--nj-bordure); border-radius: 12px; padding: .75rem 1rem; }
+.alerte-offres i { color: var(--nj-lien); }
 @media (max-width: 420px) {
   .stat { gap: .6rem; padding: .8rem !important; }
   .stat .icone { width: 38px; height: 38px; font-size: 1.15rem; border-radius: 10px; }
   .stat .valeur { font-size: 1.35rem; }
-  .stat .libelle { font-size: .8rem; }
+  .stat .libelle { font-size: .82rem; }
 }
