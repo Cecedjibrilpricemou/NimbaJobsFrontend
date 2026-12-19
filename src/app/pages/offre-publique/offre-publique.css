@@ -42,3 +42,14 @@ h1, h2 { font-family: var(--nj-police-titre); }
 .carte-entreprise small { color: var(--nj-encre-douce); }
 
 @media (max-width: 991.98px) { .colonne-collante { position: static; } }
+
+/* Dans l'espace candidat : la page s'insère sous le menu de l'espace (pas de pleine largeur) */
+.page-publique.dans-espace { min-height: 0; background: transparent; }
+.dans-espace .container { max-width: none; padding-left: 0; padding-right: 0; }
+.dans-espace .bandeau { border: 1px solid var(--nj-bordure); border-radius: 16px; padding: 1.75rem 1.5rem; }
+.dans-espace .bandeau h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.dans-espace > .container.py-4 { padding-top: 1.5rem !important; padding-bottom: 0 !important; }
+.retour { display: inline-flex; align-items: center; gap: .15rem; margin-bottom: 1rem; color: var(--nj-lien); font-weight: 700;
+          text-decoration: none; }
+.retour i { font-size: 1.25rem; }
+.retour:hover { color: var(--nj-encre); text-decoration: underline; text-underline-offset: 3px; }

@@ -31,7 +31,7 @@ import { infoTypeOffre } from '../../shared/type-offre';
       <a routerLink="../listecandidature" class="btn btn-primary">{{ 'Voir les candidatures reçues' | t }}</a>
       } @else {
       <p class="mb-3">{{ 'Quand une entreprise accepte votre candidature, votre dossier (convention de stage, embauche ou mission) apparaît ici.' | t }}</p>
-      <a routerLink="/" fragment="stages" class="btn btn-primary">{{ 'Trouver une offre' | t }}</a>
+      <a routerLink="/dashboardetudiant/offres" class="btn btn-primary">{{ 'Trouver une offre' | t }}</a>
       }
     </div>
     } @else {

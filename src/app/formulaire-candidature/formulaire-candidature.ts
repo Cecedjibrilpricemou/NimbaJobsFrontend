@@ -53,6 +53,13 @@ export class FormulaireCandidature implements OnInit {
   private notifications = inject(NotificationService);
   private userService = inject(UserService);
 
+  /** Formulaire ouvert depuis l'espace candidat (/dashboardetudiant/offres/:id/postuler) */
+  readonly dansEspace = this.route.snapshot.data['espace'] === 'etudiant';
+  readonly lienListe = this.dansEspace ? ['/dashboardetudiant/offres'] : ['/'];
+  readonly fragmentListe = this.dansEspace ? undefined : 'stages';
+  /** Début de l'adresse d'une offre (page publique, ou détail dans l'espace) */
+  readonly baseOffre = this.dansEspace ? '/dashboardetudiant/offres' : '/offres';
+
   readonly infoTypeOffre = infoTypeOffre;
   readonly tailleLisible = tailleLisible;
   readonly LETTRE_MIN = LETTRE_MIN;
@@ -88,7 +95,7 @@ export class FormulaireCandidature implements OnInit {
       next: (offre) => {
         // Lot 2 : offre à postuler sur le site de l'organisme -> page de l'offre (bouton vers le lien)
         if (postuleAilleurs(offre)) {
-          this.router.navigate(['/offres', offre.id], { replaceUrl: true });
+          this.router.navigate([this.baseOffre, offre.id], { replaceUrl: true });
           return;
         }
         this.offre.set(offre);
