@@ -34,22 +34,24 @@ export function jobPosting(o: OffreModel, origine: string): object {
   const pays = codePays(o.pays);
   const teletravail = o.mode_travail === 'teletravail';
   const entreprise = o.entreprise;
+  const nom = entreprise?.nom_entreprise ?? o.entreprise_nom;
 
   return {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
     title: o.titre,
     description: descriptionHtml(o.description),
-    identifier: { '@type': 'PropertyValue', name: entreprise?.nom_entreprise, value: String(o.id) },
+    identifier: { '@type': 'PropertyValue', name: nom, value: String(o.id) },
     datePosted: (o.created_at ?? '').slice(0, 10) || undefined,
     validThrough: o.date_fin ? `${o.date_fin}T23:59:59` : undefined,
     employmentType: CONTRATS[o.type] ?? 'OTHER',
-    directApply: true,
+    // Lot 2 : une offre à lien externe se postule sur le site de l'organisme
+    directApply: !o.lien_candidature && !!entreprise,
     url: `${origine}/offres/${o.id}`,
     hiringOrganization: {
       '@type': 'Organization',
-      name: entreprise?.nom_entreprise,
-      sameAs: entreprise?.linkedin || `${origine}/entreprises/${entreprise?.id}`,
+      name: nom,
+      ...(entreprise ? { sameAs: entreprise.linkedin || `${origine}/entreprises/${entreprise.id}` } : {}),
     },
     ...(teletravail
       ? {

@@ -92,6 +92,39 @@ test.describe('Administration', () => {
     expect(appels).toEqual(['envoi', 'retour']);
   });
 
+  test('publier une offre pour un organisme (lien de candidature)', async ({ page }) => {
+    await connecter(page, 'admin');
+    let envoi: Record<string, unknown> | null = null;
+    await simuler(page, {
+      'POST /api/offre': (route) => {
+        envoi = route.request().postDataJSON();
+        return { statut: 201, corps: { message: 'Enregistrement effectué avec succès.', offre: { id: 120 }, entreprise_nom: 'Fondation Exemple', is_admin: true } };
+      },
+    });
+    await page.goto('/admin/publier-offre');
+    await expect(page.getByRole('heading', { name: 'Publier une offre' })).toBeVisible();
+    // Pour un organisme, le choix « sur la plateforme » n'existe pas : le lien est obligatoire
+    await expect(page.getByLabel('Sur la plateforme')).toHaveCount(0);
+    await page.getByLabel('Organisme qui recrute').fill('Fondation Exemple');
+    await page.getByLabel('Titre de l\'offre').fill('Assistant de programme');
+    await page.locator('#pays').selectOption('Sénégal');
+    await page.locator('#location').fill('Dakar');
+    await page.locator('#date_debut').fill('2027-01-10');
+    await page.locator('#date_fin').fill('2027-03-10');
+    await page.locator('#duree').fill('6 mois');
+    await page.locator('#description').fill('Appui au suivi des projets et à la rédaction des rapports.');
+    await page.locator('#lien_candidature').fill('http://exemple.org/postuler');
+    await page.getByRole('button', { name: /Publier l'offre/ }).click();
+    await expect(page.getByText('Indiquez une adresse complète qui commence par https://')).toBeVisible();
+    expect(envoi).toBeNull();
+    await page.locator('#lien_candidature').fill('https://exemple.org/postuler');
+    await page.getByRole('button', { name: /Publier l'offre/ }).click();
+    await expect.poll(() => envoi).not.toBeNull();
+    expect(envoi).toMatchObject({ organisme: 'Fondation Exemple', lien_candidature: 'https://exemple.org/postuler', titre: 'Assistant de programme' });
+    expect(envoi).not.toHaveProperty('mode_candidature');
+    await expect(page).toHaveURL(/\/admin\/offre$/);
+  });
+
   test('modération : publier un avis', async ({ page }) => {
     await connecter(page, 'admin');
     let decision: Record<string, unknown> | null = null;

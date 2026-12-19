@@ -21,7 +21,7 @@
           <span class="etiquette"><i [class]="infoTypeOffre(offre()!.type).icone + ' me-1'"></i>{{ infoTypeOffre(offre()!.type).libelle | t }}</span>
           <h1 class="h3 mb-2">{{ offre()!.titre }}</h1>
           <ul class="infos">
-            <li><i class="ri-building-line"></i> {{ offre()!.entreprise_nom || offre()!.entreprise.nom_entreprise }}</li>
+            <li><i class="ri-building-line"></i> {{ offre()!.entreprise_nom || offre()!.entreprise?.nom_entreprise }}</li>
             <li><i class="ri-map-pin-line"></i> {{ offre() | lieuOffre }}</li>
             <li><i class="ri-time-line"></i> {{ offre()!.duree }}</li>
             @if (offre()!.date_debut) {

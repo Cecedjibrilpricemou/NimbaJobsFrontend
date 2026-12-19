@@ -11,6 +11,19 @@ test.describe('Pages publiques', () => {
     await expect(page.getByRole('link', { name: /Postuler/ }).or(page.getByRole('button', { name: /Postuler/ })).first()).toBeVisible();
   });
 
+  test('offre d\'organisme : on postule sur son site (lien externe)', async ({ page }) => {
+    const offre = { ...OFFRES[1], id: 103, entreprise_id: null, entreprise: null, organisme: 'Fondation Exemple',
+      entreprise_nom: 'Fondation Exemple', lien_candidature: 'https://www.exemple.org/carrieres/postuler' };
+    await simuler(page, { 'GET /api/public/offres/103': offre });
+    await page.goto('/offres/103');
+    const bouton = page.getByRole('link', { name: 'Postuler sur le site de l\'organisme' });
+    await expect(bouton).toHaveAttribute('href', 'https://www.exemple.org/carrieres/postuler');
+    await expect(bouton).toHaveAttribute('target', '_blank');
+    await expect(page.getByText('exemple.org', { exact: true })).toBeVisible();
+    await expect(page.getByText('Fondation Exemple').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Postuler$/ })).toHaveCount(0);
+  });
+
   test('offre inexistante : message clair', async ({ page }) => {
     await simuler(page, { 'GET /api/public/offres/999': { statut: 404, corps: { message: 'Introuvable' } } });
     await page.goto('/offres/999');

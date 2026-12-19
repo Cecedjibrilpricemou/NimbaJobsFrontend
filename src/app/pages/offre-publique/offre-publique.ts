@@ -13,6 +13,7 @@ import { EntetePublique } from '../../shared/entete-publique/entete-publique';
 import { infoMode, lieuOffre, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
 import { Seo } from '../../shared/seo';
 import { jobPosting } from '../../shared/donnees-structurees';
+import { domaineLien, lienExterne, postuleAilleurs } from '../../shared/lien-candidature';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une offre : /offres/:id
@@ -48,12 +49,16 @@ export class OffrePublique implements OnInit {
   readonly ouverte = computed(() => !!this.offre() && this.offre()!.statut !== 'expire');
   /** Seuls les candidats (ou visiteurs) postulent ; une entreprise ou l'admin consulte. */
   readonly peutPostuler = computed(() => !['entreprise', 'admin'].includes(this.auth.session()?.role ?? ''));
+  /** Lot 2 : offre qui se postule sur le site de l'organisme (lien externe en https) */
+  readonly ailleurs = computed(() => postuleAilleurs(this.offre()));
+  readonly lienCandidature = computed(() => lienExterne(this.offre()?.lien_candidature));
+  readonly domaine = computed(() => domaineLien(this.offre()?.lien_candidature));
 
   /** Adresse de cette page, utilisée pour le partage */
   readonly lien = computed(() => `${this.seo.origine()}/offres/${this.offre()?.id ?? ''}`);
   private readonly texte = computed(() => {
     const o = this.offre();
-    return o ? `${this.type().libelle} : ${o.titre} chez ${o.entreprise?.nom_entreprise ?? ''} (${o.location})` : '';
+    return o ? `${this.type().libelle} : ${o.titre} chez ${o.entreprise_nom || o.entreprise?.nom_entreprise || ''} (${o.location})` : '';
   });
   readonly lienWhatsapp = computed(() => `https://wa.me/?text=${encodeURIComponent(`${this.texte()}\n${this.lien()}`)}`);
   readonly lienLinkedin = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(this.lien())}`);
@@ -80,7 +85,7 @@ export class OffrePublique implements OnInit {
 
   /** Point 2 : titre, aperçu de partage et fiche Google for Jobs (offre encore ouverte) */
   private referencer(offre: OffreModel): void {
-    const entreprise = offre.entreprise?.nom_entreprise ?? '';
+    const entreprise = offre.entreprise_nom || offre.entreprise?.nom_entreprise || '';
     const lieu = lieuOffre(offre);
     const ouverte = offre.statut !== 'expire';
     this.seo.definir(
