@@ -1,46 +1,53 @@
-/* Mise en page commune des espaces connectés — couleurs du thème (styles.css : --gs-*) */
-.espace { min-height: 100vh; background: var(--gs-fond); }
+/* Mise en page commune des espaces connectés — charte de l'accueil (styles.css : --nj-*)
+   Menu en Forêt (comme le bloc « Entreprises » et le pied de page de l'accueil),
+   contenu sur fond Brume. */
+.espace { min-height: 100vh; background: var(--nj-fond); }
 
 /* ----- Menu latéral ----- */
 .menu {
   position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 1040;
   display: flex; flex-direction: column; gap: 1.25rem; padding: 1.5rem 1rem;
-  background: var(--gs-primaire); color: var(--gs-sur-fonce);
-  transition: transform .25s ease;
+  background: #12352b; color: var(--nj-sur-marque);
+  overflow-y: auto; transition: transform .25s ease;
 }
-.logo { display: flex; text-decoration: none; align-items: center; gap: .4rem; font-size: 1.35rem; font-weight: 700; letter-spacing: 1px;
-        color: var(--gs-sur-fonce); padding: 0 .5rem; }
-.logo i { color: var(--gs-accent); }
+/* Focus clavier : contour or, visible sur le fond forêt */
+.menu a:focus-visible, .menu button:focus-visible, .barre-mobile a:focus-visible, .barre-mobile button:focus-visible {
+  outline: 3px solid var(--nj-or); outline-offset: 2px;
+}
+.logo { display: flex; text-decoration: none; align-items: center; font-size: 1.35rem;
+        color: var(--nj-sur-marque); padding: 0 .5rem; --gs-accent: var(--nj-or); }
+.logo:hover { color: var(--nj-sur-marque); }
 
+/* Compte connecté : icône de l'espace dans une petite arche (rappel des photos de l'accueil) */
 .utilisateur { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: 12px;
-               background: rgba(245, 253, 255, .07); }
-.avatar { flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-          background: rgba(129, 216, 111, .2); color: var(--gs-accent); font-size: 1.3rem; }
-.role { font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gs-accent); }
-.email { font-size: .9rem; color: var(--gs-sur-fonce); max-width: 160px; }
+               background: rgba(243, 246, 242, .07); }
+.avatar { flex-shrink: 0; width: 40px; height: 48px; border-radius: 999px 999px 8px 8px; display: grid; place-items: center;
+          background: var(--nj-or); color: var(--nj-sur-or); font-size: 1.25rem; }
+.role { font-family: var(--nj-police-titre); font-size: .98rem; font-weight: 700; color: var(--nj-sur-marque); }
+.email { font-size: .88rem; color: var(--nj-sur-marque-doux); max-width: 160px; }
 
-.liens { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
+.liens { display: flex; flex-direction: column; gap: .2rem; margin: 0; }
 .liens a { display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; border-radius: 10px;
-           color: rgba(245, 253, 255, .78); font-size: .98rem; transition: background .2s, color .2s; }
+           color: var(--nj-sur-marque-doux); font-size: 1rem; text-decoration: none; transition: background-color .15s, color .15s; }
 .liens a i { font-size: 1.2rem; }
-.liens a:hover { background: rgba(245, 253, 255, .08); color: var(--gs-sur-fonce); }
-/* Page active : fond clair + accent vert */
-.liens a.actif { background: var(--gs-fond); color: var(--gs-primaire-texte); font-weight: 600; }
-.liens a.actif i { color: var(--gs-icone); }
+.liens a:hover { background: rgba(243, 246, 242, .08); color: var(--nj-sur-marque); }
+/* Page active : pastille claire, texte forêt, icône Fleuve */
+.liens a.actif { background: var(--nj-fond); color: var(--nj-encre); font-weight: 700; }
+.liens a.actif i { color: var(--nj-lien); }
 
 .deconnexion { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: .5rem;
-               padding: .7rem; border-radius: 10px; border: 1px solid rgba(245, 253, 255, .25);
-               background: transparent; color: var(--gs-sur-fonce); transition: background .2s, border-color .2s; }
-.deconnexion:hover { background: var(--gs-danger); border-color: var(--gs-danger); }
+               padding: .7rem; border-radius: 10px; border: 1px solid rgba(243, 246, 242, .3); font-weight: 700;
+               background: transparent; color: var(--nj-sur-marque); transition: background-color .15s, border-color .15s; }
+.deconnexion:hover { background: rgba(243, 246, 242, .08); border-color: var(--nj-sur-marque); }
 
 /* ----- Contenu ----- */
 .contenu { margin-left: 260px; padding: 2rem; min-height: 100vh; }
 
 /* ----- Mobile ----- */
 .barre-mobile { position: sticky; top: 0; z-index: 1030; display: flex; align-items: center; justify-content: space-between;
-                padding: .75rem 1rem; background: var(--gs-primaire); }
-.btn-menu { border: 0; background: transparent; color: var(--gs-sur-fonce); font-size: 1.6rem; line-height: 1; }
-.voile { position: fixed; inset: 0; z-index: 1035; background: rgba(20, 24, 34, .45); }
+                padding: .75rem 1rem; background: #12352b; }
+.btn-menu { border: 0; background: transparent; color: var(--nj-sur-marque); font-size: 1.6rem; line-height: 1; }
+.voile { position: fixed; inset: 0; z-index: 1035; background: rgba(10, 21, 18, .5); }
 
 @media (max-width: 991.98px) {
   .menu { transform: translateX(-100%); }
@@ -48,5 +55,5 @@
   .contenu { margin-left: 0; padding: 1.25rem 1rem; }
 }
 
-/* Point 12 : langue et thème, au-dessus de la déconnexion */
+/* Langue et thème, au-dessus de la déconnexion */
 .preferences { padding: .5rem 1rem; }
