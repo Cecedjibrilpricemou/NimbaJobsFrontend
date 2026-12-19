@@ -28,7 +28,8 @@ export const OFFRES = [
 export const PARAMETRES = {
   nom_plateforme: 'EmploiStage', slogan: 'Stages et premiers emplois en Afrique',
   description_courte: 'La plateforme panafricaine qui rapproche étudiants, jeunes diplômés et entreprises autour des stages et des premiers emplois.',
-  titre_onglet: 'EmploiStage — tests', logo_url: null, telephone: null, email_contact: null, adresse: null,
+  titre_onglet: 'EmploiStage — tests', logo_url: null,
+  photo_accueil_1: null, photo_accueil_2: null, photo_accueil_3: null, photo_entreprises: null, telephone: null, email_contact: null, adresse: null,
   facebook: null, linkedin: null, instagram: null, whatsapp: null,
   accueil_titre_1: 'Trouvez votre stage.', accueil_titre_2: 'Recrutez vos futurs talents.',
   accueil_sous_titre: 'Sous-titre de test.', etudiants_titre: 'Étudiants & jeunes diplômés', etudiants_points: [],

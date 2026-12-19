@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connecter, simuler } from './outils';
+import { connecter, PARAMETRES, simuler } from './outils';
 
 /** Point 13 — espace admin : accès protégé, tableau de bord d'impact, modération des avis. */
 test.describe('Administration', () => {
@@ -64,6 +64,32 @@ test.describe('Administration', () => {
     await expect(page.getByText('9.5 d')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
     await expect(page.getByText('Internships').first()).toBeVisible();
+  });
+
+  test('paramètres : changer puis remettre une photo de l\'accueil', async ({ page }) => {
+    await connecter(page, 'admin');
+    const appels: string[] = [];
+    await simuler(page, {
+      'POST /api/parametres/photos/accueil_1': () => {
+        appels.push('envoi');
+        return { message: 'Photo enregistrée.', parametres: { ...PARAMETRES, photo_accueil_1: '/parametres/photos/accueil_1?v=2' } };
+      },
+      'DELETE /api/parametres/photos/accueil_1': () => {
+        appels.push('retour');
+        return { message: 'Photo d’origine rétablie.', parametres: PARAMETRES };
+      },
+    });
+    await page.goto('/admin/parametre');
+    await page.getByRole('tab', { name: /Page d'accueil|Home page/ }).click();
+
+    const premiere = page.locator('.photo-admin').first();
+    await expect(premiere.locator('img')).toHaveAttribute('src', '/assets/images/accueil/etudiante.webp');
+    await premiere.locator('input[type=file]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
+    await expect(premiere.locator('img')).toHaveAttribute('src', '/api/parametres/photos/accueil_1?v=2');
+
+    await premiere.getByRole('button', { name: /photo d'origine|original photo/i }).click();
+    await expect(premiere.locator('img')).toHaveAttribute('src', '/assets/images/accueil/etudiante.webp');
+    expect(appels).toEqual(['envoi', 'retour']);
   });
 
   test('modération : publier un avis', async ({ page }) => {

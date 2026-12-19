@@ -3,7 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
-import { ParametresService, ParametresSite } from '../../services/parametres/parametres-service';
+import { EmplacementPhoto, ParametresService, ParametresSite } from '../../services/parametres/parametres-service';
 import { MotDePasse } from '../../shared/mot-de-passe/mot-de-passe';
 import { Logo } from '../../shared/logo/logo';
 import { messageErreurApi } from '../../shared/statut-candidature';
@@ -50,6 +50,14 @@ export class Parametreadmin implements OnInit {
 
   readonly enregistrement = signal(false);
   readonly envoiLogo = signal(false);
+  /** Photo de l'accueil en cours d'envoi (une à la fois) */
+  readonly envoiPhoto = signal<EmplacementPhoto | null>(null);
+  readonly EMPLACEMENTS: { id: EmplacementPhoto; libelle: string }[] = [
+    { id: 'accueil_1', libelle: 'Haut de page : grande photo' },
+    { id: 'accueil_2', libelle: 'Haut de page : photo 2' },
+    { id: 'accueil_3', libelle: 'Haut de page : photo 3' },
+    { id: 'entreprises', libelle: 'Bloc « Entreprises »' },
+  ];
 
   readonly form = this.fb.nonNullable.group({
     // Identité
@@ -228,6 +236,54 @@ export class Parametreadmin implements OnInit {
       error: (err) => {
         this.envoiLogo.set(false);
         this.notifications.erreur(messageErreurApi(err, "L'envoi du logo a échoué."));
+      },
+    });
+  }
+
+  // ---------------- Photos de l'accueil ----------------
+  /** Vrai si l'admin a remplacé la photo d'origine de cet emplacement */
+  photoPersonnalisee(emplacement: EmplacementPhoto): boolean {
+    return !!this.parametres.p()[`photo_${emplacement}`];
+  }
+
+  choisirPhoto(emplacement: EmplacementPhoto, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0];
+    input.value = '';
+    if (!fichier) return;
+
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(fichier.type)) {
+      this.notifications.erreur('La photo doit être une image JPG, PNG ou WebP.');
+      return;
+    }
+    if (fichier.size > 2 * 1024 * 1024) {
+      this.notifications.erreur('La photo ne doit pas dépasser 2 Mo.');
+      return;
+    }
+
+    this.envoiPhoto.set(emplacement);
+    this.parametres.envoyerPhoto(emplacement, fichier).subscribe({
+      next: () => {
+        this.envoiPhoto.set(null);
+        this.notifications.succes("Photo mise à jour sur la page d'accueil.");
+      },
+      error: (err) => {
+        this.envoiPhoto.set(null);
+        this.notifications.erreur(messageErreurApi(err, "L'envoi de la photo a échoué."));
+      },
+    });
+  }
+
+  retablirPhoto(emplacement: EmplacementPhoto): void {
+    this.envoiPhoto.set(emplacement);
+    this.parametres.retablirPhoto(emplacement).subscribe({
+      next: () => {
+        this.envoiPhoto.set(null);
+        this.notifications.succes("Photo d'origine rétablie.");
+      },
+      error: (err) => {
+        this.envoiPhoto.set(null);
+        this.notifications.erreur(messageErreurApi(err, 'Le retour à la photo d’origine a échoué.'));
       },
     });
   }

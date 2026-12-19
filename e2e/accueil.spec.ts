@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { simuler } from './outils';
+import { PARAMETRES, simuler } from './outils';
 
 /** Sur mobile, les boutons langue et thème sont dans le menu : on l'ouvre d'abord. */
 async function bouton(page: Page, isMobile: boolean, nom: string) {
@@ -21,6 +21,19 @@ test.describe('Accueil', () => {
     await expect(page.getByText('Stage développeur Angular').first()).toBeVisible();
     await expect(page.getByText('Comptable junior').first()).toBeVisible();
     expect(inconnus, `Appels API non simulés : ${inconnus.join(', ')}`).toEqual([]);
+  });
+
+  test('photos de l\'accueil : celles envoyées par l\'admin, sinon celles d\'origine', async ({ page }) => {
+    await simuler(page, { 'GET /api/parametres': { ...PARAMETRES, photo_accueil_2: '/parametres/photos/accueil_2?v=1' } });
+    await page.goto('/');
+
+    const photos = page.locator('.arches img');
+    await expect(photos).toHaveCount(3);
+    await expect(photos.nth(0)).toHaveAttribute('src', '/assets/images/accueil/etudiante.webp');
+    await expect(photos.nth(1)).toHaveAttribute('src', '/api/parametres/photos/accueil_2?v=1');
+    await expect(photos.nth(2)).toHaveAttribute('src', '/assets/images/accueil/diplomee.webp');
+    // Les photos d'origine sont bien livrées avec le site
+    expect((await page.request.get('/assets/images/accueil/etudiante.webp')).status()).toBe(200);
   });
 
   test('filtre les offres par mot-clé', async ({ page }) => {
