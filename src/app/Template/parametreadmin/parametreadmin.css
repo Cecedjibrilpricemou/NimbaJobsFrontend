@@ -16,13 +16,20 @@
                background: var(--gs-primaire); color: var(--gs-sur-fonce); font-size: 1.3rem; }
 
 /* Aperçu du bandeau de l'accueil */
-.apercu-bandeau { padding: 1.5rem; border-radius: 14px; text-align: center; color: var(--gs-sur-fonce);
-                  background: linear-gradient(160deg, #073341, #032833); }
-.apercu-bandeau .etiquette { display: inline-block; padding: .2rem .8rem; border-radius: 50rem; font-size: .78rem; font-weight: 600;
-                             background: rgba(129, 216, 111, .15); color: var(--gs-accent); }
-.apercu-bandeau .titre { font-size: 1.45rem; font-weight: 800; line-height: 1.2; margin-top: .6rem; }
-.apercu-bandeau .titre.accent { color: var(--gs-accent); margin-top: 0; }
-.apercu-bandeau p { color: rgba(245, 253, 255, .75); font-size: .9rem; margin: .6rem auto 0; max-width: 520px; }
+/* Aperçu du bandeau aux couleurs du site public (variables --nj-*) */
+.apercu-bandeau { padding: 1.5rem; border-radius: 14px; color: var(--nj-encre); background: var(--nj-fond); border: 1px solid var(--nj-bordure); }
+.apercu-bandeau .etiquette { display: inline-block; font-size: .85rem; font-weight: 700; color: var(--nj-encre-douce); }
+.apercu-bandeau .titre { font-family: var(--nj-police-titre); font-size: 1.6rem; font-weight: 700; line-height: 1.1; margin-top: .5rem; }
+.apercu-bandeau .titre.accent { margin-top: 0; }
+.apercu-bandeau p { color: var(--nj-encre-douce); font-size: .92rem; margin: .6rem 0 0; max-width: 520px; }
+
+/* Photos de l'accueil */
+.grille-photos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.photo-admin { margin: 0; display: flex; flex-direction: column; gap: .6rem; }
+.photo-admin img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 50% 50% 10px 10px / 37.5% 37.5% 10px 10px;
+                   background: var(--gs-fond); }
+.photo-admin figcaption { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+.photo-admin strong { color: var(--gs-texte); font-size: .92rem; }
 
 .ligne-liste { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
 .ligne-liste .coche { color: #2f7a20; font-size: 1.1rem; }
