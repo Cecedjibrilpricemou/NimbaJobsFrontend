@@ -21,6 +21,7 @@ import { EXPERIENCES, infoExperience, infoTypeOffre, libellesCouverture, TypeOff
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ParametresService } from '../../services/parametres/parametres-service';
 import { Logo } from '../../shared/logo/logo';
+import { comportementMenuMobile } from '../../shared/menu-mobile';
 
 /** Espace de chaque rôle (bouton "Mon espace" quand on est connecté). */
 const ESPACE_PAR_ROLE: Record<string, string> = {
@@ -110,6 +111,11 @@ export class Acceuil implements OnInit, AfterViewInit {
   // ---------------- Navigation ----------------
   readonly menuOuvert = signal(false);
   readonly navCollante = signal(false);
+
+  constructor() {
+    // Mobile : page bloquée derrière le menu ouvert, Échap pour le fermer
+    comportementMenuMobile(this.menuOuvert, '.btn-burger');
+  }
 
   // ---------------- Offres ----------------
   readonly offres = signal<OffreModel[]>([]);

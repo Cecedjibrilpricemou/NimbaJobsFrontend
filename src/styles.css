@@ -110,6 +110,8 @@ body { margin: 0; }
   --bs-link-hover-color-rgb: 230, 239, 234;
 }
 body { background: var(--nj-fond); color: var(--nj-encre); }
+/* Menu mobile ouvert : la page ne défile plus derrière (shared/menu-mobile.ts) */
+@media (max-width: 991.98px) { body.nj-menu-ouvert { overflow: hidden; } }
 [data-theme="sombre"] .text-muted, [data-theme="sombre"] .text-secondary { color: var(--gs-texte-doux) !important; }
 [data-theme="sombre"] .bg-white { background-color: var(--gs-surface) !important; }
 [data-theme="sombre"] .btn-light:hover { background: #22392f; color: var(--gs-texte); }

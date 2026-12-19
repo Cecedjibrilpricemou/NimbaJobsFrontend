@@ -4,7 +4,7 @@
   <header class="barre-mobile d-lg-none">
     <a class="logo" routerLink="/"><app-logo [hauteur]="28" /></a>
     <button type="button" class="btn-menu" (click)="menuOuvert.set(!menuOuvert())"
-      [attr.aria-expanded]="menuOuvert()" aria-controls="menu-espace" [aria-label]="'Ouvrir le menu' | t">
+      [attr.aria-expanded]="menuOuvert()" aria-controls="menu-espace" [aria-label]="(menuOuvert() ? 'Fermer le menu' : 'Ouvrir le menu') | t">
       <i [class]="menuOuvert() ? 'ri-close-line' : 'ri-menu-line'"></i>
     </button>
   </header>
