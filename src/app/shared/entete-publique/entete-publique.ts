@@ -19,7 +19,7 @@ import { AuthService } from '../../services/Auth/auth-service';
     <header class="entete-publique">
       <a routerLink="/" class="logo" [aria-label]="'Accueil' | t"><app-logo /></a>
       <nav class="liens">
-        <app-preferences-affichage fond="fonce" />
+        <app-preferences-affichage />
         <a routerLink="/" fragment="stages" class="lien"><i class="ri-search-line"></i><span>{{ 'Toutes les offres' | t }}</span></a>
         @if (!auth.estConnecte()) {
           <a routerLink="/connexion" class="btn btn-success btn-sm fw-semibold">{{ 'Se connecter' | t }}</a>
@@ -30,13 +30,23 @@ import { AuthService } from '../../services/Auth/auth-service';
     </header>
   `,
   styles: `
+    /* Même barre que l'accueil : fond Brume, logo et liens en Forêt, bouton or */
     .entete-publique { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-                       padding: .9rem clamp(1rem, 3vw, 2rem); background: var(--gs-primaire); }
-    .logo { color: var(--gs-sur-fonce); font-size: 1.3rem; text-decoration: none; }
+                       padding: .8rem clamp(1rem, 3vw, 2rem); background: var(--nj-fond); border-bottom: 1px solid var(--nj-bordure); }
+    .logo { color: var(--nj-encre); font-size: 1.35rem; text-decoration: none; --gs-accent: var(--nj-lien); }
     .liens { display: flex; align-items: center; gap: 1rem; }
-    .lien { color: rgba(245, 253, 255, .85); font-size: .95rem; text-decoration: none; display: inline-flex; gap: .3rem; align-items: center; }
-    .lien:hover { color: var(--gs-accent); }
-    @media (max-width: 480px) { .lien span { display: none; } }
+    .lien { color: var(--nj-encre); font-size: .98rem; text-decoration: none; display: inline-flex; gap: .3rem; align-items: center; }
+    .lien:hover { color: var(--nj-lien); text-decoration: underline; text-underline-offset: 4px; }
+    .btn { padding: .5rem 1.1rem; font-size: .95rem; white-space: nowrap; }
+    /* Téléphone : tout tient sur une ligne, sans défilement horizontal */
+    @media (max-width: 480px) {
+      .entete-publique { gap: .5rem; padding: .6rem .75rem; }
+      .logo { font-size: 1.1rem; min-width: 0; }
+      .liens { gap: .4rem; }
+      .lien span { display: none; }
+      .btn { padding: .45rem .75rem; font-size: .9rem; }
+    }
+    @media (max-width: 380px) { .lien { display: none; } }
   `,
 })
 export class EntetePublique {
