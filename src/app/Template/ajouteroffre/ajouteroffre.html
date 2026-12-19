@@ -62,11 +62,18 @@
       </datalist>
       <small style="color: var(--gs-texte-doux)">{{ 'Aide les candidats à trouver votre offre.' | t }}</small>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-3">
       <label for="niveau_requis" class="form-label fw-semibold">{{ 'Niveau requis' | t }}</label>
       <select id="niveau_requis" class="form-select" formControlName="niveau_requis">
         <option value="">{{ 'Tous niveaux' | t }}</option>
         @for (n of NIVEAUX; track n) { <option [value]="n">{{ n }}</option> }
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="experience" class="form-label fw-semibold">{{ 'Expérience demandée' | t }}</label>
+      <select id="experience" class="form-select" formControlName="experience">
+        <option value="">{{ 'Non précisé' | t }}</option>
+        @for (e of EXPERIENCES; track e.valeur) { <option [value]="e.valeur">{{ e.libelle | t }}</option> }
       </select>
     </div>
 

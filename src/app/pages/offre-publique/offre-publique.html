@@ -44,10 +44,11 @@
       <!-- Détail -->
       <div class="col-lg-8">
         <article class="gs-carte p-3 p-md-4">
-          @if (o.domaine || o.niveau_requis) {
+          @if (o.domaine || o.niveau_requis || experience()) {
           <dl class="criteres">
             @if (o.domaine) { <div><dt>{{ 'Domaine' | t }}</dt><dd>{{ o.domaine }}</dd></div> }
             @if (o.niveau_requis) { <div><dt>{{ 'Niveau requis' | t }}</dt><dd>{{ o.niveau_requis }}</dd></div> }
+            @if (experience(); as e) { <div><dt>{{ 'Expérience demandée' | t }}</dt><dd>{{ e.libelle | t }}</dd></div> }
             <div><dt>{{ 'Publiée le' | t }}</dt><dd>{{ o.created_at | date: 'd MMMM yyyy' }}</dd></div>
           </dl>
           }

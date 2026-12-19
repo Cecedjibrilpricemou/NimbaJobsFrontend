@@ -26,6 +26,20 @@ export const DOMAINES = [
   'Agriculture', 'Éducation', 'Droit', 'Hôtellerie et restauration',
 ];
 
+/** Expérience demandée (mêmes valeurs que Offre::EXPERIENCES côté API ; vide = non précisé). */
+export type ExperienceOffre = 'debutant' | 'intermediaire' | 'confirme' | 'cadre';
+
+export const EXPERIENCES: { valeur: ExperienceOffre; libelle: string; court: string }[] = [
+  { valeur: 'debutant',      libelle: 'Débutant (0 à 2 ans)',  court: 'Débutant accepté' },
+  { valeur: 'intermediaire', libelle: '2 à 5 ans',             court: "2 à 5 ans d'expérience" },
+  { valeur: 'confirme',      libelle: 'Confirmé (5 à 10 ans)', court: 'Confirmé (5 à 10 ans)' },
+  { valeur: 'cadre',         libelle: 'Cadre (10 ans et +)',   court: 'Cadre (10 ans et +)' },
+];
+
+export function infoExperience(valeur?: string | null) {
+  return EXPERIENCES.find((e) => e.valeur === valeur) ?? null;
+}
+
 /** Niveaux requis proposés (le champ reste libre côté API). */
 export const NIVEAUX = ['Sans diplôme', 'Bac', 'Bac+2', 'Licence (Bac+3)', 'Master (Bac+5)', 'Doctorat'];
 

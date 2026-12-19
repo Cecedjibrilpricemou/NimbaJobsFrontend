@@ -195,6 +195,14 @@
             @for (m of MODES_TRAVAIL; track m.valeur) { <option [value]="m.valeur">{{ m.libelle | t }}</option> }
           </select>
         </div>
+        <div class="champ-filtre">
+          <i class="ri-medal-line" aria-hidden="true"></i>
+          <label for="filtre-experience" class="visually-hidden">{{ 'Expérience demandée' | t }}</label>
+          <select id="filtre-experience" [value]="experience()" (change)="experience.set($any($event.target).value); limite.set(8)">
+            <option value="">{{ 'Toute expérience' | t }}</option>
+            @for (e of EXPERIENCES; track e.valeur) { <option [value]="e.valeur">{{ e.libelle | t }}</option> }
+          </select>
+        </div>
         <label class="interrupteur">
           <input type="checkbox" [checked]="afficherExpirees()" (change)="afficherExpirees.set($any($event.target).checked)">
           <span>{{ 'Inclure les offres expirées' | t }}</span>
@@ -256,6 +264,7 @@
             <ul class="infos-offre">
               <li><i class="ri-map-pin-line"></i> {{ offre | lieuOffre }}</li>
               <li><i class="ri-time-line"></i> {{ offre.duree }}</li>
+              @if (infoExperience(offre.experience); as e) { <li><i class="ri-medal-line"></i> {{ e.court | t }}</li> }
               <li><i class="ri-calendar-line"></i> {{ 'Dès le' | t }} {{ offre.date_debut | date: 'd MMM yyyy' }}</li>
             </ul>
             <p class="description-offre">{{ offre.description }}</p>
