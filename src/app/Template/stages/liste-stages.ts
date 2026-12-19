@@ -15,7 +15,6 @@ import { infoTypeOffre } from '../../shared/type-offre';
   imports: [TPipe, RouterLink, DatePipe],
   template: `
     <h2 class="gs-titre-page">{{ entreprise ? 'Recrues' : 'Mes stages et emplois' }}</h2>
-    <div class="gs-trait"></div>
     <p class="gs-sous-titre">
       {{ entreprise
         ? 'Les personnes que vous avez retenues (stage, emploi, mission) : document à valider, suivi, clôture et attestation.'
@@ -54,7 +53,7 @@ import { infoTypeOffre } from '../../shared/type-offre';
           <span class="meta"><i class="ri-calendar-line"></i> {{ s.date_debut | date: 'd MMM y' }} → {{ s.date_fin ? (s.date_fin | date: 'd MMM y') : (s.type_contrat ?? 'sans date de fin') }}</span>
           }
           @if (s.a_faire) {
-          <span class="action"><i class="ri-arrow-right-circle-line"></i> {{ s.a_faire }}</span>
+          <span class="action"><i class="ri-time-line" aria-hidden="true"></i> {{ s.a_faire }}</span>
           }
         </a>
       </div>
@@ -64,13 +63,13 @@ import { infoTypeOffre } from '../../shared/type-offre';
   `,
   styles: `
     .carte-stage { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.1rem; text-decoration: none; color: inherit;
-                   border: 1px solid var(--gs-bordure); transition: border-color .15s, transform .15s; }
-    .carte-stage:hover { border-color: var(--gs-accent); transform: translateY(-2px); }
-    .carte-stage.attente { border-left: 4px solid var(--gs-avertissement); }
+                   border: 1px solid var(--gs-bordure); transition: border-color .15s; }
+    .carte-stage:hover { border-color: var(--gs-texte); }
+    .carte-stage.attente { border-left: 4px solid var(--nj-or); }
     .titre { color: var(--gs-primaire-texte); font-size: 1.02rem; }
     .meta { color: var(--gs-texte-doux); font-size: .88rem; display: inline-flex; gap: .3rem; align-items: center; }
-    .action { margin-top: .35rem; color: #8a6500; font-weight: 600; font-size: .9rem; display: inline-flex; gap: .3rem; align-items: center; }
-    .a-faire { color: #8a6500; background: #fff8e1; border: 1px solid #f3dd9b; border-radius: 10px; padding: .6rem .9rem; font-size: .92rem; }
+    .action { margin-top: .35rem; color: var(--nj-attente); font-weight: 600; font-size: .9rem; display: inline-flex; gap: .3rem; align-items: center; }
+    .a-faire { color: var(--nj-attente); background: var(--nj-attente-fond); border: 1px solid transparent; border-radius: 10px; padding: .6rem .9rem; font-size: .92rem; }
   `,
 })
 export class ListeStages implements OnInit {
