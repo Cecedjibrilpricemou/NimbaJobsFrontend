@@ -1,2 +1,3 @@
-.code-404 { font-size: clamp(5rem, 18vw, 9rem); font-weight: 800; line-height: 1; color: var(--gs-primaire-texte);
-            text-shadow: 6px 6px 0 rgba(129, 216, 111, .45); margin-bottom: .5rem; }
+/* 404 : grand code en Forêt, décalé d'un aplat or comme la grande photo de l'accueil */
+.code-404 { font-family: var(--nj-police-titre); font-size: clamp(5rem, 18vw, 9rem); font-weight: 700; line-height: 1; letter-spacing: -.03em;
+            color: var(--nj-encre); text-shadow: -.045em .045em 0 var(--nj-or); margin-bottom: .75rem; }

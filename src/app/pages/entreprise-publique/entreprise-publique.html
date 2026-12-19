@@ -15,13 +15,13 @@
 
   <section class="bandeau">
     <div class="container d-flex flex-column flex-md-row align-items-md-center gap-3">
-      <span class="avatar" aria-hidden="true">{{ e.nom_entreprise.charAt(0) }}</span>
+      <span class="nj-arche-initiale grande" aria-hidden="true">{{ e.nom_entreprise.charAt(0) }}</span>
       <div class="flex-grow-1">
         <h1>{{ e.nom_entreprise }}</h1>
         <ul class="infos">
           <li><i class="ri-briefcase-4-line"></i> {{ e.secteur_activite }}</li>
           @if (e.localisation || e.pays) { <li><i class="ri-map-pin-line"></i> {{ e.localisation }}@if (e.localisation && e.pays) {, }{{ e.pays }}</li> }
-          <li><i class="ri-verified-badge-fill gs-verifiee"></i> {{ 'Entreprise vérifiée · inscrite en' | t }} {{ e.created_at | date: 'MMMM yyyy' }}</li>
+          <li><i class="ri-shield-check-fill gs-verifiee"></i> {{ 'Entreprise vérifiée · inscrite en' | t }} {{ e.created_at | date: 'MMMM yyyy' }}</li>
         </ul>
       </div>
       @if (e.linkedin || e.facebook || e.instagram) {

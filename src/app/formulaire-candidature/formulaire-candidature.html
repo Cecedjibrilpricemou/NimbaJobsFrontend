@@ -28,7 +28,7 @@
             <li><i class="ri-calendar-line"></i> {{ 'Début le' | t }} {{ offre()!.date_debut | date: 'dd/MM/yyyy' }}</li>
             }
           </ul>
-          <a [routerLink]="['/offres', offre()!.id]" class="lien-detail">{{ 'Relire l\'offre complète' | t }} <i class="ri-arrow-right-line"></i></a>
+          <a [routerLink]="['/offres', offre()!.id]" class="lien-detail">{{ 'Relire l\'offre complète' | t }}</a>
         </section>
 
         @if (offre()!.statut === 'expire') {

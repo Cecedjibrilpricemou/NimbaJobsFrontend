@@ -1,44 +1,45 @@
-/* Page publique d'une entreprise — couleurs du thème (--gs-*) */
-.page-publique { min-height: 100vh; background: var(--gs-fond); }
+/* Page publique d'une entreprise — charte de l'accueil (styles.css : --nj-*) */
+h1, h2 { font-family: var(--nj-police-titre); }
 
-.bandeau { background: linear-gradient(to right, #073341, #032833); color: var(--gs-sur-fonce); padding: 2rem 0; }
-.bandeau h1 { color: var(--gs-sur-fonce); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700 !important; margin: 0 0 .3rem; }
-.avatar { width: 72px; height: 72px; border-radius: 18px; display: grid; place-items: center; flex-shrink: 0;
-          background: var(--gs-accent); color: var(--gs-primaire); font-weight: 800; font-size: 2rem; text-transform: uppercase; }
-.infos { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
-.infos li { color: rgba(245, 253, 255, .85); font-size: .95rem; }
-.infos i { color: var(--gs-accent); margin-right: .25rem; }
+/* Bandeau clair ; l'initiale de l'entreprise est posée dans une arche */
+.bandeau { background: var(--nj-surface); color: var(--nj-encre); border-bottom: 1px solid var(--nj-bordure); padding: 2.5rem 0 2.25rem; }
+.bandeau h1 { color: var(--nj-encre); font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700 !important; letter-spacing: -.02em;
+              line-height: 1.15; margin: 0 0 .5rem; }
+.bandeau .nj-arche-initiale { margin: 0 1rem .5rem .5rem; }
+.infos { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+.infos li { color: var(--nj-encre-douce); font-size: 1rem; }
+.infos i { color: var(--nj-lien); margin-right: .25rem; }
 .reseaux { display: flex; gap: .5rem; }
-.reseaux a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; font-size: 1.2rem;
-             color: var(--gs-sur-fonce); background: rgba(245, 253, 255, .08); border: 1px solid rgba(245, 253, 255, .15); }
-.reseaux a:hover { color: var(--gs-accent); border-color: var(--gs-accent); }
+.reseaux a { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; font-size: 1.2rem;
+             color: var(--nj-encre); background: var(--nj-surface); border: 1px solid var(--nj-bordure); transition: border-color .15s; }
+.reseaux a:hover { border-color: var(--nj-encre); }
 
-.description { white-space: pre-line; color: var(--gs-texte); line-height: 1.7; }
-.compte { font-size: .85rem; font-weight: 600; color: var(--gs-texte-doux); margin-left: .4rem; }
+.description { white-space: pre-line; color: var(--nj-encre); font-size: 1.05rem; line-height: 1.7; max-width: 70ch; }
+.compte { font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-size: .9rem; font-weight: 400; color: var(--nj-encre-douce); margin-left: .4rem; }
 
-.carte-offre { display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem; color: var(--gs-texte); text-decoration: none;
-               transition: border-color .15s, transform .15s; }
-.carte-offre:hover { border-color: var(--gs-accent); transform: translateY(-2px); }
+.carte-offre { display: flex; flex-direction: column; gap: .3rem; padding: 1.25rem; color: var(--nj-encre); text-decoration: none;
+               transition: border-color .15s; }
+.carte-offre:hover { border-color: var(--nj-encre); }
 .carte-offre.expiree { opacity: .7; }
-.carte-offre .titre { color: var(--gs-primaire-texte); font-size: 1.02rem; }
-.carte-offre small { color: var(--gs-texte-doux); }
-.carte-offre small i { color: #5bb848; }
+.carte-offre .titre { font-family: var(--nj-police-titre); color: var(--nj-encre); font-size: 1.1rem; }
+.carte-offre small { color: var(--nj-encre-douce); font-size: .9rem; }
+.carte-offre small i { color: var(--nj-lien); }
 
 /* Point 15 : avis */
 .avis-synthese { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; }
-.avis-moyenne { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .5rem 1.25rem; border-right: 1px solid var(--gs-bordure); }
-.avis-moyenne strong { font-size: 2.4rem; line-height: 1; color: var(--gs-primaire-texte); }
-.avis-moyenne span { color: var(--gs-texte-doux); font-size: .85rem; }
-.avis-moyenne small { color: var(--gs-texte-doux); }
+.avis-moyenne { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .5rem 1.25rem; border-right: 1px solid var(--nj-bordure); }
+.avis-moyenne strong { font-family: var(--nj-police-titre); font-size: 2.6rem; line-height: 1; color: var(--nj-encre); }
+.avis-moyenne span { color: var(--nj-encre-douce); font-size: .9rem; }
+.avis-moyenne small { color: var(--nj-encre-douce); }
 .avis-barres { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
-.avis-barres li { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 2.2rem; gap: .75rem; align-items: center; font-size: .92rem; }
-.barre { height: 8px; border-radius: 99px; background: var(--gs-surface-douce); overflow: hidden; }
-.barre span { display: block; height: 100%; border-radius: 99px; background: var(--gs-accent); }
-.avis { padding: 1rem 0; border-top: 1px solid var(--gs-bordure); }
-.avis-texte { white-space: pre-line; color: var(--gs-texte); }
-.avis-reponse { padding: .6rem .9rem; border-left: 3px solid var(--gs-accent); background: var(--gs-surface-douce); border-radius: 0 10px 10px 0; font-size: .93rem; }
-.aide { color: var(--gs-texte-doux); }
+.avis-barres li { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 2.2rem; gap: .75rem; align-items: center; font-size: .95rem; }
+.barre { height: 8px; border-radius: 99px; background: var(--nj-surface-douce); overflow: hidden; }
+.barre span { display: block; height: 100%; border-radius: 99px; background: var(--nj-lien); }
+.avis { padding: 1rem 0; border-top: 1px solid var(--nj-bordure); }
+.avis-texte { white-space: pre-line; color: var(--nj-encre); }
+.avis-reponse { padding: .6rem .9rem; border-left: 3px solid var(--nj-lien); background: var(--nj-surface-douce); border-radius: 0 10px 10px 0; font-size: .95rem; }
+.aide { color: var(--nj-encre-douce); }
 @media (max-width: 575.98px) {
   .avis-synthese { grid-template-columns: 1fr; }
-  .avis-moyenne { border-right: 0; border-bottom: 1px solid var(--gs-bordure); }
+  .avis-moyenne { border-right: 0; border-bottom: 1px solid var(--nj-bordure); }
 }

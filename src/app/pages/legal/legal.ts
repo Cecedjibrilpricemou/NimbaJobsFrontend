@@ -17,7 +17,6 @@ import { CONDITIONS, CONFIDENTIALITE, MISE_A_JOUR } from './textes';
       <app-entete-publique />
       <main class="container py-4 py-md-5" style="max-width: 820px">
         <h1 class="gs-titre-page">{{ page().titre }}</h1>
-        <div class="gs-trait"></div>
         <p class="gs-sous-titre">Dernière mise à jour : {{ miseAJour }}</p>
         <nav class="d-flex gap-3 mb-4 small" [aria-label]="'Documents' | t">
           <a routerLink="/conditions" [class.fw-bold]="type() === 'conditions'">{{ 'Conditions d\\'utilisation' | t }}</a>
@@ -26,7 +25,7 @@ import { CONDITIONS, CONFIDENTIALITE, MISE_A_JOUR } from './textes';
         <div class="gs-carte p-3 p-md-4">
           @for (s of page().sections; track s.titre; let i = $index) {
           <section class="mb-4">
-            <h2 class="h5 text-primary fw-semibold">{{ i + 1 }}. {{ s.titre }}</h2>
+            <h2 class="h5 text-primary fw-bold">{{ i + 1 }}. {{ s.titre }}</h2>
             @for (p of s.paragraphes; track $index) { <p class="mb-2">{{ remplacer(p) }}</p> }
           </section>
           }

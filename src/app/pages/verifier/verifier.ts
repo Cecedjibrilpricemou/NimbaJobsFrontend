@@ -20,7 +20,6 @@ import { Seo } from '../../shared/seo';
       <app-entete-publique />
       <main class="container py-4 py-md-5" style="max-width: 640px">
         <h1 class="gs-titre-page">{{ 'Vérifier une attestation' | t }}</h1>
-        <div class="gs-trait"></div>
         <p class="gs-sous-titre">{{ 'Attestation de stage, certificat de travail ou attestation de mission : saisissez le code imprimé en bas du document (12 caractères, par exemple ABCD-2345-EFGH).' | t }}</p>
 
         <form class="gs-carte p-3 p-md-4 mb-3 d-flex flex-wrap gap-2" (ngSubmit)="verifier()">
@@ -57,15 +56,17 @@ import { Seo } from '../../shared/seo';
     </div>
   `,
   styles: `
-    .code { font-family: monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .code { font-family: var(--nj-police-titre); font-variant-numeric: tabular-nums; letter-spacing: .08em; text-transform: uppercase; }
     .etat { font-weight: 700; font-size: 1.1rem; display: flex; gap: .4rem; align-items: center; }
-    .valide { border: 1px solid rgba(129, 216, 111, .7); }
-    .valide .etat { color: #2f7a20; }
-    .invalide { border: 1px solid #f3c6cb; color: #9b1c2a; }
+    .valide { border: 1.5px solid var(--nj-succes); }
+    .valide .etat { color: var(--nj-succes); }
+    .invalide { border: 1.5px solid var(--nj-danger); color: var(--nj-danger); }
+    .invalide p:not(.etat) { color: var(--nj-encre); }
+    form .code { width: auto; min-width: 0; flex: 1 1 14rem; }
     .fiche { display: grid; grid-template-columns: 120px 1fr; gap: .45rem 1rem; margin: 0; }
-    .fiche dt { color: var(--gs-texte-doux); font-weight: 500; }
+    .fiche dt { color: var(--gs-texte-doux); font-weight: 400; }
     .fiche dd { margin: 0; }
-    .fiche a { color: var(--gs-primaire-texte); font-weight: 600; }
+    .fiche a { color: var(--nj-lien); font-weight: 700; }
     .aide { color: var(--gs-texte-doux); font-size: .88rem; }
   `,
 })
