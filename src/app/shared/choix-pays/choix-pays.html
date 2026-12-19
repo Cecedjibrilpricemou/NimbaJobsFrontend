@@ -1,0 +1,29 @@
+<div class="choix-pays">
+  <div class="champ">
+    <i class="ri-search-line loupe" aria-hidden="true"></i>
+    <input [id]="idChamp()" type="text" class="form-control" [class.is-invalid]="invalide()" autocomplete="off" spellcheck="false"
+      role="combobox" aria-autocomplete="list" [attr.aria-expanded]="ouvert()" [attr.aria-controls]="idChamp() + '-liste'"
+      [attr.aria-activedescendant]="ouvert() && actif() >= 0 ? idChamp() + '-option-' + actif() : null"
+      [value]="texte()" [placeholder]="placeholder() | t" [disabled]="desactive()"
+      (focus)="$any($event.target).select(); ouvrir()" (click)="ouvrir()" (input)="taper($any($event.target).value)"
+      (keydown)="clavier($event)" (blur)="quitter()">
+    <i class="ri-arrow-down-s-line chevron" aria-hidden="true"></i>
+  </div>
+
+  @if (ouvert()) {
+  <ul [id]="idChamp() + '-liste'" class="liste" role="listbox" [attr.aria-label]="'Pays' | t">
+    @for (g of resultats(); track g.continent) {
+    @if (plusieursContinents()) { <li class="continent" role="presentation">{{ g.continent | t }}</li> }
+    @for (o of g.options; track o.pays) {
+    <li [id]="idChamp() + '-option-' + o.index" role="option" class="option" [class.actif]="o.index === actif()"
+      [attr.aria-selected]="o.pays === valeur()" (mousedown)="$event.preventDefault(); choisir(o.pays)">
+      {{ o.pays }}
+      @if (o.pays === valeur()) { <i class="ri-check-line" aria-hidden="true"></i> }
+    </li>
+    }
+    } @empty {
+    <li class="vide" role="presentation">{{ 'Aucun pays ne correspond' | t }}</li>
+    }
+  </ul>
+  }
+</div>
