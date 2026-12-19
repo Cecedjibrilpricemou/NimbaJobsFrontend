@@ -1326,4 +1326,14 @@ export const EN: Record<string, string> = {
   "1. Votre email": "1. Your email",
   "2. Le code": "2. The code",
   "3. Nouveau mot de passe": "3. New password",
+
+  // Expérience demandée sur les offres
+  "Expérience demandée": "Experience required",
+  "Toute expérience": "Any experience",
+  "Débutant (0 à 2 ans)": "Entry level (0 to 2 years)",
+  "2 à 5 ans": "2 to 5 years",
+  "Confirmé (5 à 10 ans)": "Experienced (5 to 10 years)",
+  "Cadre (10 ans et +)": "Senior (10+ years)",
+  "Débutant accepté": "Entry level",
+  "2 à 5 ans d'expérience": "2 to 5 years of experience",
 };

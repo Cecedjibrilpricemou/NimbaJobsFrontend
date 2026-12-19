@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { OffreService } from '../../services/offre/offre-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
-import { DOMAINES, NIVEAUX, TYPES_OFFRE } from '../../shared/type-offre';
+import { DOMAINES, EXPERIENCES, NIVEAUX, TYPES_OFFRE } from '../../shared/type-offre';
 
 /** La date de fin ne peut pas précéder la date de début (même règle que l'API). */
 function datesCoherentes(groupe: AbstractControl): ValidationErrors | null {
@@ -45,6 +45,7 @@ export class Ajouteroffre implements OnInit {
   readonly TYPES_OFFRE = TYPES_OFFRE;
   readonly DOMAINES = DOMAINES;
   readonly NIVEAUX = NIVEAUX;
+  readonly EXPERIENCES = EXPERIENCES;
   // Offres panafricaines : pays, mode de travail, devise
   readonly PAYS = PAYS;
   readonly MODES_TRAVAIL = MODES_TRAVAIL;
@@ -61,6 +62,7 @@ export class Ajouteroffre implements OnInit {
       titre: ['', [Validators.required, Validators.maxLength(255)]],
       domaine: ['', Validators.maxLength(100)],
       niveau_requis: ['', Validators.maxLength(60)],
+      experience: [''],
       pays: ['', Validators.required],
       mode_travail: ['sur_site', Validators.required],
       location: ['', Validators.required], // facultatif en télétravail
@@ -117,6 +119,7 @@ export class Ajouteroffre implements OnInit {
           type: offre.type ?? 'stage',
           domaine: offre.domaine ?? '',
           niveau_requis: offre.niveau_requis ?? '',
+          experience: offre.experience ?? '',
           location: offre.location ?? '',
           pays: offre.pays ?? '',
           mode_travail: offre.mode_travail ?? 'sur_site',
@@ -149,6 +152,7 @@ export class Ajouteroffre implements OnInit {
     // Champs facultatifs vides -> null (effacés côté API en modification)
     valeurs.domaine = valeurs.domaine?.trim() || null;
     valeurs.niveau_requis = valeurs.niveau_requis || null;
+    valeurs.experience = valeurs.experience || null;
 
     this.enregistrement.set(true);
     const requete = this.modeEdition

@@ -47,6 +47,17 @@ test.describe('Accueil', () => {
     await expect(page.locator('#stages').getByText('Stage développeur Angular')).toHaveCount(0);
   });
 
+  test('filtre les offres par expérience demandée', async ({ page }) => {
+    await simuler(page);
+    await page.goto('/');
+    await page.locator('#stages').scrollIntoViewIfNeeded();
+
+    await page.locator('#filtre-experience').selectOption('intermediaire');
+    await expect(page.locator('#stages').getByText('Comptable junior')).toBeVisible();
+    await expect(page.locator('#stages').getByText("2 à 5 ans d'expérience")).toBeVisible();
+    await expect(page.locator('#stages').getByText('Stage développeur Angular')).toHaveCount(0);
+  });
+
   test('passe en anglais puis revient en français', async ({ page, isMobile }) => {
     await simuler(page);
     await page.goto('/');
