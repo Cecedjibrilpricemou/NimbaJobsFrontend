@@ -258,13 +258,16 @@
     }
 
     @if (etape() === 2) {
-    <label class="auth-case" [class.invalide]="invalide('acces', 'cgu')">
-      <input type="checkbox" formControlName="cgu">
-      <span>{{ 'J\'accepte les' | t }} <a routerLink="/conditions" target="_blank">{{ 'conditions d\'utilisation' | t }}</a>
-        {{ 'et la' | t }} <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a>.
-        <small>{{ 'Vous pourrez télécharger vos données ou supprimer votre compte à tout moment.' | t }}</small></span>
-    </label>
-    @if (invalide('acces', 'cgu')) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> {{ 'Cochez la case pour créer votre compte.' | t }}</div> }
+    <!-- La case fait partie du groupe « acces » : sans formGroupName, elle ne serait reliée à rien -->
+    <div formGroupName="acces">
+      <label class="auth-case" [class.invalide]="invalide('acces', 'cgu')">
+        <input type="checkbox" formControlName="cgu">
+        <span>{{ 'J\'accepte les' | t }} <a routerLink="/conditions" target="_blank">{{ 'conditions d\'utilisation' | t }}</a>
+          {{ 'et la' | t }} <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a>.
+          <small>{{ 'Vous pourrez télécharger vos données ou supprimer votre compte à tout moment.' | t }}</small></span>
+      </label>
+      @if (invalide('acces', 'cgu')) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> {{ 'Cochez la case pour créer votre compte.' | t }}</div> }
+    </div>
     }
 
     <div class="auth-navigation">
