@@ -74,6 +74,14 @@
         @if (c.message_entreprise) { <div class="meta mt-1">{{ c.message_entreprise }}</div> }
       </div>
     </div>
+    } @else if (c.status === 'annulee') {
+    <!-- Lot A2 : l'entreprise est revenue sur son acceptation, avec le motif -->
+    <div class="encart refus">
+      <i class="ri-arrow-go-back-line"></i>
+      <div><strong>{{ 'L\'entreprise a annulé son acceptation le' | t }} {{ c.annulee_le | date: "d MMMM yyyy" }}</strong>
+        @if (c.motif_annulation) { <div>{{ 'Motif :' | t }} {{ c.motif_annulation }}</div> }
+        <div class="meta mt-1">{{ 'Vous pouvez continuer à postuler à d\'autres offres.' | t }}</div></div>
+    </div>
     } @else if (c.message_entreprise) {
     <div class="encart" [class.refus]="c.status === 'refusee'">
       <i class="ri-chat-quote-line"></i>

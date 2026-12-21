@@ -11,7 +11,7 @@ import { ETAPES_DOSSIER, etapeDuStatut, ouvrirFichier } from '../../shared/kyc/k
 import { infoStatutEntreprise } from '../../shared/statut-entreprise';
 import { Confirmation } from '../../shared/confirmation/confirmation';
 
-type Decision = 'valider' | 'completer' | 'refuser';
+type Decision = 'valider' | 'completer' | 'refuser' | 'bloquer' | 'debloquer';
 
 /**
  * KYC — examen du dossier d'une entreprise (back-office).
@@ -49,7 +49,12 @@ export class KycEntreprise implements OnInit {
 
   readonly decision = signal<Decision | null>(null);
   readonly decisionEnCours = signal(false);
+  readonly erreurMotif = signal('');
   message = '';
+
+  readonly LIBELLES_DECISION: Record<Decision, string> = {
+    valider: 'Valider', completer: 'Envoyer la demande', refuser: 'Refuser', bloquer: 'Bloquer', debloquer: 'Débloquer',
+  };
 
   readonly statut = computed(() => this.dossier()?.entreprise.statut ?? 'brouillon');
   readonly etape = computed(() => etapeDuStatut(this.statut()));
@@ -109,20 +114,37 @@ export class KycEntreprise implements OnInit {
   // ---------- Décision ----------
   ouvrirDecision(d: Decision): void {
     this.message = '';
+    this.erreurMotif.set('');
     this.decision.set(d);
   }
 
   readonly titreDecision = computed(() => ({
     valider: 'Valider cette entreprise ?', completer: 'Demander des compléments ?', refuser: 'Refuser cette entreprise ?',
+    bloquer: 'Bloquer cette entreprise ?', debloquer: 'Débloquer cette entreprise ?',
   })[this.decision() ?? 'valider']);
+
+  readonly messageDecision = computed(() => {
+    const nom = this.dossier()?.entreprise.nom_entreprise ?? '';
+    return ({
+      valider: `${nom} pourra publier des offres et recevra le lien de son espace par email.`,
+      bloquer: `${nom} ne pourra plus se connecter et ses offres seront masquées. Elle recevra le motif par email. Vous pourrez la débloquer à tout moment.`,
+      debloquer: `${nom} pourra de nouveau se connecter et ses offres encore valables redeviendront visibles. Elle sera prévenue par email.`,
+    } as Partial<Record<Decision, string>>)[this.decision() ?? 'valider'] ?? '';
+  });
 
   confirmerDecision(): void {
     const d = this.decision();
     if (!d || this.decisionEnCours()) return;
-    this.decisionEnCours.set(true);
     const texte = this.message.trim() || null;
+    if (d === 'bloquer' && (texte ?? '').length < 10) {
+      this.erreurMotif.set(texte ? 'Le motif doit faire au moins 10 caractères.' : 'Indiquez le motif du blocage : il sera envoyé à l\'entreprise.');
+      return;
+    }
+    this.decisionEnCours.set(true);
     const appel = d === 'valider' ? this.entreprises.ValidateEntreprise(this.id)
       : d === 'refuser' ? this.entreprises.CancelEntreprise(this.id, texte)
+      : d === 'bloquer' ? this.entreprises.bloquer(this.id, texte!)
+      : d === 'debloquer' ? this.entreprises.debloquer(this.id)
       : this.kyc.demanderComplements(this.id, texte);
     appel.subscribe({
       next: (rep: { message: string; email_envoye?: boolean }) => {

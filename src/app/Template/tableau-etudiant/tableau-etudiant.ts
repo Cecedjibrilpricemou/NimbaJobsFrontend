@@ -57,7 +57,7 @@ export class TableauEtudiant implements OnInit {
       // Priorité 2 : "en cours" = envoyée, consultée ou en entretien
       en_attente: liste.filter((c) => estEnCours(c.status)).length,
       acceptee: liste.filter((c) => c.status === 'acceptee').length,
-      refusee: liste.filter((c) => c.status === 'refusee').length,
+      refusee: liste.filter((c) => c.status === 'refusee' || c.status === 'annulee').length,
     };
   });
 

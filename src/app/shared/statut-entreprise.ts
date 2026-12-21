@@ -5,6 +5,7 @@ export const STATUTS_ENTREPRISE: Record<string, { libelle: string; badge: string
   a_completer: { libelle: 'À compléter', badge: 'badge-statut badge-entretien', icone: 'ri-question-answer-line' },
   valider:  { libelle: 'Validée',   badge: 'badge-statut badge-acceptee', icone: 'ri-checkbox-circle-line' },
   annuler:  { libelle: 'Refusée',   badge: 'badge-statut badge-refusee',  icone: 'ri-close-circle-line' },
+  bloque:   { libelle: 'Bloquée',   badge: 'badge-statut badge-refusee',  icone: 'ri-lock-line' },
 };
 
 export function infoStatutEntreprise(statut: string | undefined) {
