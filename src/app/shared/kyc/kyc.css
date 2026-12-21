@@ -29,6 +29,11 @@
 .kyc-piece-corps { flex: 1; min-width: 0; }
 .kyc-piece-titre { font-weight: 600; color: var(--gs-texte); }
 .kyc-piece-fichier { font-size: .85rem; color: var(--gs-texte-doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Envoi d'une pièce : progression et bouton Annuler */
+.kyc-envoi { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; margin-top: .4rem; font-size: .85rem; color: var(--gs-texte-doux); }
+.kyc-envoi-barre { flex-basis: 100%; height: 6px; border-radius: 3px; background: var(--gs-bordure); overflow: hidden; }
+.kyc-envoi-barre span { display: block; height: 100%; background: var(--gs-primaire); transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .kyc-envoi-barre span { transition: none; } }
 .kyc-piece-commentaire { font-size: .85rem; color: var(--nj-danger); margin-top: .25rem; }
 .kyc-piece-actions { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
 .kyc-tag { font-size: .85rem; font-weight: 400; color: var(--gs-texte-doux); margin-left: .4rem; }

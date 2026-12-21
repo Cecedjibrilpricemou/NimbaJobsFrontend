@@ -1,33 +1,36 @@
 import { TPipe } from '../../shared/preferences/traduction';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { HttpEventType } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { KycService } from '../../services/kyc/kyc-service';
 import { DOMAINES } from '../../shared/type-offre';
 import { ArgumentAuth, AuthLayout, forceMotDePasse } from '../../shared/auth-layout/auth-layout';
-import { FORMES_JURIDIQUES, identifiantsRequis } from '../../models/kyc/kyc-model';
+import { FORMES_JURIDIQUES, identifiantsRequis, PIECES_KYC, piecesObligatoires, tailleLisible } from '../../models/kyc/kyc-model';
 import { memoriserConnexion } from '../../shared/connexion';
-import { PAGE_DOSSIER } from '../../guards/entreprise-validee.guard';
+import { erreurPiece, pourcentageEnvoi, reduirePhoto } from '../../shared/envoi-fichier';
 import { PAYS } from '../../shared/profil-candidat';
 
 const TELEPHONE = /^\+?[0-9 ]{8,20}$/;
 const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
 
 /**
- * Inscription d'une entreprise — KYC, en trois étapes :
- *  1. l'entreprise : forme juridique, identifiants légaux (RCCM + NIF, ou
- *     agrément pour une ONG), siège ;
- *  2. le responsable du compte (nom, fonction, email, téléphone) et s'il est
- *     le représentant légal (sinon un mandat sera demandé) ;
- *  3. l'accès : email de connexion et mot de passe.
- * Ensuite : code à 6 chiffres envoyé par email (vérification de l'adresse),
- * puis "Mon dossier" pour déposer les pièces et soumettre la demande.
+ * Inscription d'une entreprise — KYC, en quatre étapes :
+ *  1. l'entreprise : forme juridique, identifiants légaux (RCCM + NIF, agrément
+ *     pour une ONG, rien pour une activité informelle), siège ;
+ *  2. le responsable du compte et s'il est le représentant légal (sinon un mandat est demandé) ;
+ *  3. les pièces justificatives, obligatoires : les photos sont allégées avant l'envoi ;
+ *  4. l'accès : email de connexion et mot de passe.
+ * Ensuite : code à 6 chiffres envoyé par email (vérification de l'adresse), puis
+ * le dossier part à l'équipe. L'entreprise se connecte seulement après la validation.
  */
 @Component({
   selector: 'app-entreprise',
   imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout],
   templateUrl: './entreprise.html',
+  styleUrl: './entreprise.css',
 })
 export class Entreprise {
   private kyc = inject(KycService);
@@ -36,7 +39,9 @@ export class Entreprise {
 
   readonly SECTEURS = DOMAINES;
   readonly FORMES = FORMES_JURIDIQUES;
-  readonly ETAPES = ['Entreprise', 'Responsable', 'Accès'];
+  readonly ETAPES = ['Entreprise', 'Responsable', 'Pièces', 'Accès'];
+  readonly PIECES = PIECES_KYC;
+  readonly taille = tailleLisible;
   readonly arguments: ArgumentAuth[] = [
     { icone: 'ri-team-line', titre: 'Des candidats qualifiés', texte: 'Étudiants, jeunes diplômés et professionnels, avec profil et CV.' },
     { icone: 'ri-share-line', titre: 'Des offres qui circulent', texte: 'Chaque offre a sa page, à partager sur WhatsApp et LinkedIn.' },
@@ -48,6 +53,16 @@ export class Entreprise {
   readonly envoiEnCours = signal(false);
   readonly erreur = signal<string | null>(null);
   showPassword = false;
+
+  /* ---------- Pièces justificatives ---------- */
+  /** Fichier prêt à envoyer par type de pièce, avec sa taille d'origine (avant allègement) */
+  readonly pieces = signal<Record<string, { fichier: File; origine: number }>>({});
+  /** Type de pièce en cours de préparation (allègement de la photo) */
+  readonly preparation = signal<string | null>(null);
+  /** Pourcentage envoyé pendant la création du compte */
+  readonly progression = signal<number | null>(null);
+  private envoi?: Subscription;
+  private destroyRef = inject(DestroyRef);
 
   readonly formulaire = this.fb.nonNullable.group({
     entreprise: this.fb.nonNullable.group({
@@ -78,15 +93,22 @@ export class Entreprise {
     }),
   });
 
-  private readonly groupes = [this.formulaire.controls.entreprise, this.formulaire.controls.responsable, this.formulaire.controls.acces];
+  /** Groupes du formulaire par étape (l'étape des pièces n'en a pas) */
+  private readonly groupes = [this.formulaire.controls.entreprise, this.formulaire.controls.responsable, null, this.formulaire.controls.acces];
+  readonly DERNIERE = 3;
 
   readonly forme = toSignal(this.formulaire.controls.entreprise.controls.forme_juridique.valueChanges, { initialValue: '' });
   readonly requis = computed(() => identifiantsRequis(this.forme()));
   readonly representant = toSignal(this.formulaire.controls.responsable.controls.resp_representant_legal.valueChanges, { initialValue: true });
   private readonly mdp = toSignal(this.formulaire.controls.acces.controls.password.valueChanges, { initialValue: '' });
   readonly force = computed(() => forceMotDePasse(this.mdp()));
+  /** Pièces demandées selon la forme juridique et le rôle du responsable (même règle que l'API) */
+  readonly attendues = computed(() => piecesObligatoires(this.forme(), this.representant()));
+  readonly facultatives = computed(() => (['ong', 'public', 'informel'].includes(this.forme()) ? [] : ['statuts']));
+  readonly piecesManquantes = computed(() => this.attendues().filter((t) => !this.pieces()[t]));
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.envoi?.unsubscribe());
     // Identifiants obligatoires selon la forme juridique (RCCM + NIF, ou agrément)
     this.formulaire.controls.entreprise.controls.forme_juridique.valueChanges.subscribe((forme) => {
       const r = identifiantsRequis(forme);
@@ -107,11 +129,42 @@ export class Entreprise {
 
   suivant(): void {
     const groupe = this.groupes[this.etape()];
-    groupe.markAllAsTouched();
     this.erreur.set(null);
-    if (groupe.invalid) return;
+    if (groupe) {
+      groupe.markAllAsTouched();
+      if (groupe.invalid) return;
+    } else if (this.piecesManquantes().length || this.preparation()) {
+      this.erreur.set('Joignez toutes les pièces demandées pour continuer.');
+      return;
+    }
     this.etape.update((e) => e + 1);
     window.scrollTo({ top: 0 });
+  }
+
+  /** Choix d'un fichier : contrôle, puis allègement de la photo dans le téléphone */
+  async choisirPiece(type: string, evenement: Event): Promise<void> {
+    const champ = evenement.target as HTMLInputElement;
+    const fichier = champ.files?.[0];
+    champ.value = ''; // permet de choisir à nouveau le même fichier
+    if (!fichier) return;
+    const probleme = erreurPiece(fichier);
+    if (probleme) { this.erreur.set(probleme); return; }
+    this.erreur.set(null);
+    this.preparation.set(type);
+    const pret = await reduirePhoto(fichier);
+    this.pieces.update((p) => ({ ...p, [type]: { fichier: pret, origine: fichier.size } }));
+    this.preparation.set(null);
+  }
+
+  retirerPiece(type: string): void {
+    this.pieces.update((p) => { const copie = { ...p }; delete copie[type]; return copie; });
+  }
+
+  /** Arrête l'envoi en cours (connexion trop lente, mauvais fichier…) */
+  annulerEnvoi(): void {
+    this.envoi?.unsubscribe();
+    this.envoiEnCours.set(false);
+    this.progression.set(null);
   }
 
   precedent(): void {
@@ -120,23 +173,35 @@ export class Entreprise {
   }
 
   onsubmit(): void {
-    if (this.etape() < 2) { this.suivant(); return; }
+    if (this.etape() < this.DERNIERE) { this.suivant(); return; }
     this.formulaire.markAllAsTouched();
     this.erreur.set(null);
     if (this.formulaire.invalid || this.envoiEnCours()) return;
+    if (this.piecesManquantes().length) { this.etape.set(2); this.erreur.set('Joignez toutes les pièces demandées.'); return; }
 
     this.envoiEnCours.set(true);
+    this.progression.set(0);
     const { entreprise, responsable, acces } = this.formulaire.getRawValue();
     const vide = (v: string) => (v.trim() === '' ? null : v.trim());
-    this.kyc.inscrire({
+    // Seules les pièces demandées pour cette forme juridique partent
+    const aEnvoyer: Record<string, File> = {};
+    for (const type of [...this.attendues(), ...this.facultatives()]) {
+      const piece = this.pieces()[type];
+      if (piece) aEnvoyer[type] = piece.fichier;
+    }
+    this.envoi = this.kyc.inscrire({
       ...entreprise, ...responsable, ...acces,
       site_web: vide(entreprise.site_web), rccm: vide(entreprise.rccm),
       nif: vide(entreprise.nif), numero_agrement: vide(entreprise.numero_agrement),
-    }).subscribe({
-      next: (demande) => {
-        // Même écran que la connexion : saisie du code, puis "Mon dossier"
+    }, aEnvoyer).subscribe({
+      next: (evenement) => {
+        const pourcent = pourcentageEnvoi(evenement);
+        if (pourcent !== null) this.progression.set(pourcent);
+        if (evenement.type !== HttpEventType.Response) return;
+        const demande = evenement.body!;
+        // Saisie du code reçu par email (vérification de l'adresse), puis dossier envoyé à l'équipe
         if (demande.challenge) {
-          memoriserConnexion(demande, PAGE_DOSSIER, 'pro');
+          memoriserConnexion(demande, null, 'pro');
           this.router.navigate(['/verification']);
         } else {
           this.router.navigate(['/pro/connexion'], { queryParams: { email: acces.email } });
@@ -144,12 +209,13 @@ export class Entreprise {
       },
       error: (err) => {
         this.envoiEnCours.set(false);
+        this.progression.set(null);
         const erreurs = err?.error?.errors as Record<string, string[]> | undefined;
         const champ = erreurs ? Object.keys(erreurs)[0] : null;
         this.erreur.set(champ ? erreurs![champ][0] : err?.error?.message ?? "L'inscription a échoué. Réessayez.");
-        // Revient à l'étape du champ refusé (ex. RCCM déjà utilisé)
+        // Revient à l'étape du champ refusé (ex. RCCM déjà utilisé, pièce refusée)
         if (champ) {
-          const index = this.groupes.findIndex((g) => champ in g.controls);
+          const index = champ.startsWith('documents') ? 2 : this.groupes.findIndex((g) => !!g && champ in g.controls);
           if (index >= 0) this.etape.set(index);
         }
       },

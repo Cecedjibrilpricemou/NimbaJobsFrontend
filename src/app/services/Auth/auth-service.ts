@@ -61,7 +61,8 @@ export class AuthService {
   /** Connexion, étape 2 : le code reçu par email ouvre la session. */
   verifierOtp(challenge: string, code: string): Observable<TokenUser> {
     return this.httpClient.post<TokenUser>(`${this.apiUrl}/login/otp/verifier`, { challenge, code }).pipe(
-      tap((reponse) => this.ouvrirSession(reponse))
+      // Entreprise pas encore validée : email vérifié, mais aucune session
+      tap((reponse) => { if (reponse.access_token) this.ouvrirSession(reponse); })
     );
   }
 

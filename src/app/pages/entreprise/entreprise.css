@@ -1,0 +1,38 @@
+/* Étape « Pièces » de l'inscription entreprise et barre d'envoi */
+.pieces-intro { color: var(--nj-encre-douce); font-size: .95rem; margin: 0 0 .75rem; }
+.pieces-conseil { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .9rem; border-radius: 12px;
+                  background: var(--nj-surface-douce); border: 1px dashed var(--nj-bordure);
+                  font-size: .9rem; margin-bottom: 1rem; }
+.pieces-conseil i { color: var(--nj-or); font-size: 1.15rem; line-height: 1.2; }
+.pieces-liste { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: .6rem; }
+.piece { display: flex; gap: .8rem; align-items: center; padding: .8rem .9rem; border: 1.5px solid var(--nj-bordure);
+         border-radius: 12px; background: var(--nj-surface); }
+.piece.prete { border-color: var(--nj-succes); }
+.piece-icone { font-size: 1.4rem; color: var(--nj-encre-douce); flex-shrink: 0; }
+.piece.prete .piece-icone { color: var(--nj-succes); }
+.piece-texte { flex: 1; min-width: 0; display: grid; gap: .15rem; }
+.piece-texte strong { font-size: .95rem; }
+.piece-texte small { color: var(--nj-encre-douce); font-size: .85rem; }
+.piece-fichier { overflow-wrap: anywhere; }
+.piece-actions { display: flex; gap: .4rem; align-items: center; flex-shrink: 0; }
+.piece-bouton { display: inline-flex; gap: .35rem; align-items: center; min-height: 40px; padding: 0 .9rem; border-radius: 10px;
+                border: 1.5px solid var(--nj-encre); color: var(--nj-encre); font-weight: 700; font-size: .9rem; cursor: pointer; margin: 0; }
+.piece.prete .piece-bouton { border-color: var(--nj-bordure); }
+.piece-actions:focus-within .piece-bouton { outline: 2px solid var(--nj-lien); outline-offset: 2px; }
+.piece-retirer { width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--nj-encre-douce); font-size: 1.2rem; }
+@media (hover: hover) {
+  .piece-bouton:hover { background: var(--nj-encre); color: var(--nj-fond); }
+  .piece-retirer:hover { color: var(--gs-danger); }
+}
+@media (max-width: 480px) {
+  .piece { flex-wrap: wrap; }
+  .piece-actions { width: 100%; justify-content: flex-end; }
+}
+
+.envoi { margin-bottom: 1rem; }
+.envoi-barre { height: 8px; border-radius: 4px; background: var(--nj-bordure); overflow: hidden; }
+.envoi-barre span { display: block; height: 100%; background: var(--nj-encre); transition: width .2s; }
+.envoi-ligne { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .4rem; }
+.envoi-ligne small { color: var(--nj-encre-douce); }
+.envoi-annuler { border: 0; background: transparent; color: var(--nj-lien); font-weight: 700; font-size: .9rem; padding: .3rem 0; }
+@media (prefers-reduced-motion: reduce) { .envoi-barre span { transition: none; } }

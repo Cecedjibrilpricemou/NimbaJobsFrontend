@@ -21,6 +21,7 @@ import { PAGE_DOSSIER } from '../../guards/entreprise-validee.guard';
   selector: 'app-verification-otp',
   imports: [TPipe, RouterLink, AuthLayout, SaisieCode],
   templateUrl: './verification-otp.html',
+  styleUrl: './verification-otp.css',
 })
 export class VerificationOtp implements OnInit {
   private auth = inject(AuthService);
@@ -42,6 +43,8 @@ export class VerificationOtp implements OnInit {
   readonly enCours = signal(false);
   readonly renvoiEnCours = signal(false);
   readonly erreur = signal<string | null>(null);
+  /** Nouvelle entreprise : email confirmé, dossier transmis à l'équipe (pas encore de connexion) */
+  readonly verificationEntreprise = signal<{ statut: string; message: string } | null>(null);
   readonly maintenant = signal(Date.now());
 
   readonly secondesAvantRenvoi = computed(() => Math.max(0, Math.ceil(((this.connexion()?.renvoiA ?? 0) - this.maintenant()) / 1000)));
@@ -77,6 +80,12 @@ export class VerificationOtp implements OnInit {
     this.auth.verifierOtp(connexion.challenge, this.code()).subscribe({
       next: (reponse) => {
         oublierConnexion();
+        // Inscription entreprise : le compte attend la validation de l'équipe
+        if (reponse.verification_entreprise) {
+          this.verificationEntreprise.set({ statut: reponse.statut_entreprise ?? 'en_cours', message: reponse.message ?? '' });
+          this.enCours.set(false);
+          return;
+        }
         const espace = ESPACE_PAR_ROLE[reponse.role];
         if (!espace) {
           this.router.navigate(['/unauthorized']);
