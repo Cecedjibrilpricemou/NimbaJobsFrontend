@@ -55,6 +55,11 @@ export class CandidatureService {
     return this.httpclient.get(`${this.urlbase}/candidature/${candidatureId}/cv`, { responseType: 'blob' });
   }
 
+  /** Lettre de motivation jointe en PDF */
+  telechargerLettre(candidatureId: string | number): Observable<Blob> {
+    return this.httpclient.get(`${this.urlbase}/candidature/${candidatureId}/lettre`, { responseType: 'blob' });
+  }
+
   /** Accepter une candidature (entreprise / admin). Le statut est fixé par l'API. */
   accepterCandidature(candidatureId: string): Observable<CandidatureResponseModel> {
     return this.httpclient.put<CandidatureResponseModel>(`${this.urlbase}/validercandidatures/${candidatureId}`, {});

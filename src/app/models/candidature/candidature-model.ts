@@ -14,6 +14,8 @@ export interface CandidatureModel {
     lettre_motivation: string
     cv: string
     cv_est_fichier?: boolean
+    /** Lettre de motivation jointe en PDF (téléchargeable par l'entreprise et l'admin) */
+    a_lettre_fichier?: boolean
     status: 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | string
     /** Priorité 2 : message de l'entreprise au candidat, entretien, date de lecture */
     message_entreprise?: string | null

@@ -160,6 +160,26 @@ export class TableauCandidatures {
     });
   }
 
+  /** Pas d'acceptation sans entretien : un entretien doit avoir eu lieu (règle aussi appliquée par l'API) */
+  entretienPasse(c: CandidatureModel): boolean {
+    return !!c.date_entretien && new Date(c.date_entretien).getTime() <= Date.now();
+  }
+
+  telechargerLettre(c: CandidatureModel): void {
+    this.actionEnCours.set(`lettre-${c.id}`);
+    this.candidatureService.telechargerLettre(c.id).subscribe({
+      next: (blob) => {
+        enregistrerFichier(blob, `Lettre-${this.nomCandidat(c).replace(/\s+/g, '-')}.pdf`);
+        this.actionEnCours.set(null);
+        if (c.status === 'en_attente') this.remplacer(c.id, { status: 'vue' });
+      },
+      error: () => {
+        this.notifications.erreur('Impossible de télécharger la lettre.');
+        this.actionEnCours.set(null);
+      },
+    });
+  }
+
   telechargerCv(c: CandidatureModel): void {
     this.actionEnCours.set(`cv-${c.id}`);
     this.candidatureService.telechargerCv(c.id).subscribe({
