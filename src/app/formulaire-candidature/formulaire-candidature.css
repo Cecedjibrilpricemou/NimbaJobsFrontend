@@ -52,3 +52,10 @@ h1, h2 { font-family: var(--nj-police-titre); }
 .regle-or { display: flex; gap: .5rem; align-items: flex-start; margin: 0 0 1rem; padding: .75rem .85rem; border-radius: 10px;
             background: var(--nj-attente-fond); color: var(--nj-encre); font-size: .9rem; font-weight: 600; line-height: 1.45; }
 .regle-or i { color: var(--nj-attente); font-size: 1.1rem; line-height: 1.3; }
+
+/* Envoi de la candidature : progression et bouton Annuler */
+.envoi-candidature { margin-bottom: .75rem; }
+.envoi-barre { height: 8px; border-radius: 4px; background: var(--nj-bordure); overflow: hidden; }
+.envoi-barre span { display: block; height: 100%; background: var(--nj-encre); transition: width .2s; }
+.envoi-ligne { display: flex; justify-content: space-between; align-items: center; margin-top: .35rem; color: var(--nj-encre-douce); }
+@media (prefers-reduced-motion: reduce) { .envoi-barre span { transition: none; } }
