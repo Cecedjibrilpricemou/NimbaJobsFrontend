@@ -49,12 +49,23 @@
           <td class="text-end text-nowrap actions">
             <a class="gs-btn-action succes" [title]="'Examiner le dossier' | t" [aria-label]="'Examiner le dossier' | t"
               [routerLink]="['/admin/entreprises', c.id]"><i class="ri-file-search-line"></i></a>
-            @if (c.entreprise?.statut !== 'annuler') {
-            <button type="button" class="gs-btn-action" [title]="'Refuser / suspendre' | t" [aria-label]="'Refuser l\'entreprise' | t"
-              [disabled]="enCours() === c.id" (click)="action.set({ type: 'refuser', compte: c })"><i class="ri-forbid-line"></i></button>
+            @switch (c.entreprise?.statut) {
+            @case ('valider') {
+            <button type="button" class="gs-btn-action" [title]="'Bloquer l\'entreprise' | t" [aria-label]="'Bloquer l\'entreprise' | t"
+              [disabled]="enCours() === c.id" (click)="ouvrir('bloquer', c)"><i class="ri-lock-line"></i></button>
+            }
+            @case ('bloque') {
+            <button type="button" class="gs-btn-action succes" [title]="'Débloquer l\'entreprise' | t" [aria-label]="'Débloquer l\'entreprise' | t"
+              [disabled]="enCours() === c.id" (click)="ouvrir('debloquer', c)"><i class="ri-lock-unlock-line"></i></button>
+            }
+            @case ('annuler') {}
+            @default {
+            <button type="button" class="gs-btn-action" [title]="'Refuser la demande' | t" [aria-label]="'Refuser l\'entreprise' | t"
+              [disabled]="enCours() === c.id" (click)="ouvrir('refuser', c)"><i class="ri-forbid-line"></i></button>
+            }
             }
             <button type="button" class="gs-btn-action danger" [title]="'Supprimer le compte' | t" [aria-label]="'Supprimer le compte' | t"
-              [disabled]="enCours() === c.id" (click)="action.set({ type: 'supprimer', compte: c })"><i class="ri-delete-bin-6-line"></i></button>
+              [disabled]="enCours() === c.id" (click)="ouvrir('supprimer', c)"><i class="ri-delete-bin-6-line"></i></button>
           </td>
         </tr>
         }
@@ -64,10 +75,17 @@
   }
 </div>
 
-<app-confirmation [ouvert]="!!action()"
-  [titre]="action()?.type === 'refuser' ? 'Refuser cette entreprise ?' : 'Supprimer ce compte ?'"
-  [message]="messageConfirmation()" [libelleConfirmer]="action()?.type === 'refuser' ? 'Refuser' : 'Supprimer'"
-  [danger]="true" [enCours]="enCours() !== null" (confirmer)="confirmerAction()" (annuler)="action.set(null); motifRefus = ''">
+<app-confirmation [ouvert]="!!action()" [titre]="TEXTES[action()?.type ?? 'refuser'].titre"
+  [message]="messageConfirmation()" [libelleConfirmer]="TEXTES[action()?.type ?? 'refuser'].bouton"
+  [danger]="action()?.type !== 'debloquer'" [enCours]="enCours() !== null" (confirmer)="confirmerAction()" (annuler)="fermer()">
+  @if (action()?.type === 'bloquer') {
+  <label for="motif-blocage" class="form-label small fw-semibold">{{ 'Motif du blocage' | t }} <span class="fw-normal" style="color: var(--gs-texte-doux)">{{ '(obligatoire, envoyé à l\'entreprise)' | t }}</span></label>
+  <textarea id="motif-blocage" class="form-control" rows="3" maxlength="1000" [(ngModel)]="motifRefus" [class.is-invalid]="!!erreurMotif()"
+    [attr.aria-describedby]="erreurMotif() ? 'erreur-motif-blocage' : null"
+    [placeholder]="'Ex : plusieurs candidats signalent des frais demandés pour postuler.' | t"></textarea>
+  <div id="erreur-motif-blocage" class="invalid-feedback">{{ erreurMotif() | t }}</div>
+  <p class="small mt-2 mb-4" style="color: var(--gs-texte-doux)">{{ 'Vous pourrez la débloquer à tout moment.' | t }}</p>
+  }
   @if (action()?.type === 'refuser') {
   <label for="motif-refus" class="form-label small fw-semibold">{{ 'Motif' | t }} <span class="fw-normal" style="color: var(--gs-texte-doux)">{{ '(facultatif, envoyé à l\'entreprise)' | t }}</span></label>
   <textarea id="motif-refus" class="form-control mb-4" rows="3" maxlength="1000" [(ngModel)]="motifRefus"

@@ -10,7 +10,8 @@ import { estEnCours, infoStatut, messageErreurApi } from '../statut-candidature'
 import { libelleTypeProfil } from '../type-offre';
 import { resumeProfil } from '../profil-candidat';
 
-type Decision = 'entretien' | 'acceptee' | 'refusee';
+/** annuler : revenir sur une acceptation (lot A2, motif obligatoire) */
+type Decision = 'entretien' | 'acceptee' | 'refusee' | 'annuler';
 
 /**
  * Tableau des candidatures REÇUES (entreprise / admin), partagé par :
@@ -60,6 +61,7 @@ export class TableauCandidatures {
   private correspond(c: CandidatureModel, f: string): boolean {
     if (!f) return true;
     if (f === 'a_traiter') return c.status === 'en_attente' || c.status === 'vue';
+    if (f === 'refusee') return c.status === 'refusee' || c.status === 'annulee';
     return c.status === f;
   }
 
@@ -120,7 +122,13 @@ export class TableauCandidatures {
     this.lieuEntretien = c?.lieu_entretien ?? '';
   }
 
+  /** Une acceptation ne se refuse plus : on l'annule (motif obligatoire) ; une annulation est définitive */
+  peutRefuser(c: CandidatureModel): boolean {
+    return !['refusee', 'acceptee', 'annulee'].includes(c.status);
+  }
+
   get decisionValide(): boolean {
+    if (this.decision() === 'annuler') return this.message.trim().length >= 10;
     return this.decision() !== 'entretien' || (!!this.dateEntretien && this.dateEntretien > this.maintenant && !!this.lieuEntretien.trim());
   }
 
@@ -130,6 +138,25 @@ export class TableauCandidatures {
     if (!c || !decision || !this.decisionValide || this.actionEnCours()) return;
 
     this.actionEnCours.set(`statut-${c.id}`);
+    if (decision === 'annuler') {
+      this.candidatureService.annulerAcceptation(c.id, this.message.trim()).subscribe({
+        next: (reponse) => {
+          const maj = reponse.candidature;
+          this.remplacer(c.id, {
+            status: maj.status, annulee_le: maj.annulee_le, motif_annulation: maj.motif_annulation,
+            ...(c.stage ? { stage: { ...c.stage, statut: 'annule' } } : {}),
+          });
+          this.notifications.succes(reponse.message);
+          this.actionEnCours.set(null);
+          this.decision.set(null);
+        },
+        error: (err) => {
+          this.notifications.erreur(messageErreurApi(err, "L'action a échoué."));
+          this.actionEnCours.set(null);
+        },
+      });
+      return;
+    }
     this.candidatureService.changerStatut(c.id, {
       status: decision,
       message: this.message.trim() || null,
@@ -142,7 +169,7 @@ export class TableauCandidatures {
           date_entretien: maj.date_entretien, lieu_entretien: maj.lieu_entretien, vue_le: maj.vue_le,
           ...(reponse.stage_id ? { stage: { id: reponse.stage_id, statut: 'convention' } } : {}),
         });
-        const textes: Record<Decision, string> = {
+        const textes: Record<Exclude<Decision, 'annuler'>, string> = {
           entretien: `Entretien programmé avec ${this.nomCandidat(c)}.`,
           acceptee: reponse.stage_id
             ? `${reponse.message} (${this.nomCandidat(c)})`

@@ -43,6 +43,18 @@ export class EntrepriseService {
       { headers: this.authservice.getAuthHeaders() }
     );
   }
+
+  /** Lot A2 : bloquer une entreprise validée (motif obligatoire, envoyé par email) */
+  bloquer(id: string, motif: string): Observable<{ message: string; email_envoye: boolean }> {
+    return this.httpclient.put<{ message: string; email_envoye: boolean }>(`${this.urlbase}/admin/entreprises/${id}/bloquer`, { motif },
+      { headers: this.authservice.getAuthHeaders() });
+  }
+
+  /** Lot A2 : débloquer une entreprise (compte et offres de retour) */
+  debloquer(id: string): Observable<{ message: string; email_envoye: boolean }> {
+    return this.httpclient.put<{ message: string; email_envoye: boolean }>(`${this.urlbase}/admin/entreprises/${id}/debloquer`, {},
+      { headers: this.authservice.getAuthHeaders() });
+  }
   // nombre d'entreprise
   EntrepriseNumber(): Observable<{ nombre_entreprises: number }> {
     return this.httpclient.get<{ nombre_entreprises: number }>(`${this.urlbase}/nombre-entreprises`);

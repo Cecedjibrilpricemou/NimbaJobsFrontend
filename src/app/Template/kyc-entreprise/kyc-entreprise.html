@@ -121,8 +121,11 @@
         <button type="button" class="btn btn-outline-danger" (click)="ouvrirDecision('refuser')"><i class="ri-forbid-line"></i> {{ 'Refuser' | t }}</button>
       </div>
       } @else if (statut() === 'valider') {
-      <p class="mb-3">{{ 'Entreprise validée. Vous pouvez suspendre son compte si nécessaire.' | t }}</p>
-      <button type="button" class="btn btn-outline-danger w-100" (click)="ouvrirDecision('refuser')"><i class="ri-forbid-line"></i> {{ 'Suspendre / refuser' | t }}</button>
+      <p class="mb-3">{{ 'Entreprise validée. Vous pouvez bloquer son compte si nécessaire, puis le débloquer.' | t }}</p>
+      <button type="button" class="btn btn-outline-danger w-100" (click)="ouvrirDecision('bloquer')"><i class="ri-lock-line"></i> {{ 'Bloquer l\'entreprise' | t }}</button>
+      } @else if (statut() === 'bloque') {
+      <p class="mb-3">{{ 'Entreprise bloquée : elle ne peut plus se connecter et ses offres sont masquées.' | t }}</p>
+      <button type="button" class="btn btn-primary w-100" (click)="ouvrirDecision('debloquer')"><i class="ri-lock-unlock-line"></i> {{ 'Débloquer l\'entreprise' | t }}</button>
       } @else {
       <p class="mb-0" style="color: var(--gs-texte-doux)">
         {{ statut() === 'annuler' ? 'Demande refusée : l\'entreprise peut corriger et renvoyer son dossier.' : 'Le dossier n\'a pas encore été envoyé par l\'entreprise.' }}</p>
@@ -144,9 +147,15 @@
 </div>
 
 <app-confirmation [ouvert]="!!decision()" [titre]="titreDecision()"
-  [message]="decision() === 'valider' ? d.entreprise.nom_entreprise + ' pourra publier des offres et recevra le lien de son espace par email.' : ''"
-  [libelleConfirmer]="decision() === 'valider' ? 'Valider' : decision() === 'refuser' ? 'Refuser' : 'Envoyer la demande'"
-  [danger]="decision() === 'refuser'" [enCours]="decisionEnCours()" (confirmer)="confirmerDecision()" (annuler)="decision.set(null)">
+  [message]="messageDecision()" [libelleConfirmer]="LIBELLES_DECISION[decision() ?? 'valider']"
+  [danger]="decision() === 'refuser' || decision() === 'bloquer'" [enCours]="decisionEnCours()" (confirmer)="confirmerDecision()" (annuler)="decision.set(null)">
+  @if (decision() === 'bloquer') {
+  <label for="motif-blocage" class="form-label small fw-semibold">{{ 'Motif du blocage' | t }} <span class="fw-normal" style="color: var(--gs-texte-doux)">{{ '(obligatoire, envoyé à l\'entreprise)' | t }}</span></label>
+  <textarea id="motif-blocage" class="form-control mb-1" rows="3" maxlength="1000" [(ngModel)]="message" [class.is-invalid]="!!erreurMotif()"
+    [attr.aria-describedby]="erreurMotif() ? 'erreur-motif-blocage' : null"
+    [placeholder]="'Ex : plusieurs candidats signalent des frais demandés pour postuler.' | t"></textarea>
+  <div id="erreur-motif-blocage" class="invalid-feedback mb-3">{{ erreurMotif() | t }}</div>
+  }
   @if (decision() === 'completer' || decision() === 'refuser') {
   <label for="message-decision" class="form-label small fw-semibold">
     {{ decision() === 'refuser' ? 'Motif' : 'Message' }} <span class="fw-normal" style="color: var(--gs-texte-doux)">(envoyé à l'entreprise{{ decision() === 'completer' && nonConformes() ? ', avec les pièces à remplacer' : '' }})</span></label>

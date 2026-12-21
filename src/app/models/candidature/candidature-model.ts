@@ -16,7 +16,10 @@ export interface CandidatureModel {
     cv_est_fichier?: boolean
     /** Lettre de motivation jointe en PDF (téléchargeable par l'entreprise et l'admin) */
     a_lettre_fichier?: boolean
-    status: 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | string
+    status: 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee' | string
+    /** Lot A2 : acceptation annulée par l'entreprise (date et motif, visibles par le candidat) */
+    annulee_le?: string | null
+    motif_annulation?: string | null
     /** Priorité 2 : message de l'entreprise au candidat, entretien, date de lecture */
     message_entreprise?: string | null
     date_entretien?: string | null

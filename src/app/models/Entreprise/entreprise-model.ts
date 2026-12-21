@@ -13,7 +13,7 @@ export interface EntrepriseModel {
     instagram?: string;
     logo?: string;
     favicon?: string;
-    statut?: 'valider' | 'en_cours' | 'annuler';
+    statut?: 'valider' | 'en_cours' | 'annuler' | 'bloque' | 'brouillon' | 'a_completer';
 
 }
 /* export type mesentreprise = {
@@ -23,7 +23,7 @@ export interface EntrepriseModel {
     email: string;
     location: string;
     secteur_activite: string;
-    statut: 'valider' | 'en_cours' | 'annuler';
+    statut: 'valider' | 'en_cours' | 'annuler' | 'bloque' | 'brouillon' | 'a_completer';
 } */
 /** Compte entreprise tel que renvoyé par /entrepriseliste (vue admin, lot 4). */
 export type mesentreprise = {
@@ -39,7 +39,7 @@ export type mesentreprise = {
         secteur_activite: string;
         localisation?: string | null;
         /** en_cours = en attente de validation, valider = validée, annuler = refusée */
-        statut: 'valider' | 'en_cours' | 'annuler';
+        statut: 'valider' | 'en_cours' | 'annuler' | 'bloque' | 'brouillon' | 'a_completer';
     } | null;
 };
 

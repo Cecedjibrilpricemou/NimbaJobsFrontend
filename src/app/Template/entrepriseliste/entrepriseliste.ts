@@ -11,7 +11,8 @@ import { FormsModule } from '@angular/forms';
 import { infoStatutEntreprise } from '../../shared/statut-entreprise';
 import { messageErreurApi } from '../../shared/statut-candidature';
 
-type Action = { type: 'refuser' | 'supprimer'; compte: mesentreprise };
+type TypeAction = 'refuser' | 'supprimer' | 'bloquer' | 'debloquer';
+type Action = { type: TypeAction; compte: mesentreprise };
 
 /**
  * Gestion des entreprises (admin) — lot 4.
@@ -38,6 +39,15 @@ export class Entrepriseliste implements OnInit {
   readonly action = signal<Action | null>(null);
   readonly enCours = signal<string | null>(null);
   readonly infoStatut = infoStatutEntreprise;
+  readonly erreurMotif = signal('');
+
+  /** Titre et bouton de la fenêtre de confirmation, selon l'action */
+  readonly TEXTES: Record<TypeAction, { titre: string; bouton: string }> = {
+    refuser: { titre: 'Refuser cette entreprise ?', bouton: 'Refuser' },
+    supprimer: { titre: 'Supprimer ce compte ?', bouton: 'Supprimer' },
+    bloquer: { titre: 'Bloquer cette entreprise ?', bouton: 'Bloquer' },
+    debloquer: { titre: 'Débloquer cette entreprise ?', bouton: 'Débloquer' },
+  };
 
   readonly filtres = [
     { valeur: '', libelle: 'Toutes' },
@@ -46,6 +56,7 @@ export class Entrepriseliste implements OnInit {
     { valeur: 'brouillon', libelle: 'Incomplets' },
     { valeur: 'valider', libelle: 'Validées' },
     { valeur: 'annuler', libelle: 'Refusées' },
+    { valeur: 'bloque', libelle: 'Bloquées' },
   ];
 
   readonly affichees = computed(() => {
@@ -83,12 +94,39 @@ export class Entrepriseliste implements OnInit {
   /** Motif du refus (facultatif), envoyé à l'entreprise par email */
   motifRefus = '';
 
+  ouvrir(type: TypeAction, compte: mesentreprise): void {
+    this.motifRefus = '';
+    this.erreurMotif.set('');
+    this.action.set({ type, compte });
+  }
+
+  fermer(): void {
+    this.action.set(null);
+    this.motifRefus = '';
+    this.erreurMotif.set('');
+  }
+
   confirmerAction(): void {
     const a = this.action();
     if (!a) return;
+    if (a.type === 'bloquer' && this.motifRefus.trim().length < 10) {
+      this.erreurMotif.set(this.motifRefus.trim() ? 'Le motif doit faire au moins 10 caractères.' : 'Indiquez le motif du blocage : il sera envoyé à l\'entreprise.');
+      return;
+    }
     this.enCours.set(a.compte.id);
 
-    if (a.type === 'refuser') {
+    if (a.type === 'bloquer' || a.type === 'debloquer') {
+      const appel = a.type === 'bloquer' ? this.entrepriseService.bloquer(a.compte.id, this.motifRefus.trim())
+        : this.entrepriseService.debloquer(a.compte.id);
+      appel.subscribe({
+        next: (reponse) => {
+          this.majStatut(a.compte, a.type === 'bloquer' ? 'bloque' : 'valider');
+          reponse.email_envoye ? this.notifications.succes(reponse.message) : this.notifications.avertissement(reponse.message);
+          this.fermer();
+        },
+        error: (err) => this.echec(err),
+      });
+    } else if (a.type === 'refuser') {
       this.entrepriseService.CancelEntreprise(a.compte.id, this.motifRefus.trim() || null).subscribe({
         next: (reponse) => {
           this.majStatut(a.compte, 'annuler');
@@ -115,12 +153,15 @@ export class Entrepriseliste implements OnInit {
     const a = this.action();
     if (!a) return '';
     const nom = a.compte.entreprise?.nom_entreprise ?? a.compte.email;
-    return a.type === 'refuser'
-      ? `${nom} ne pourra pas se connecter et en sera informée par email. Vous pourrez la valider plus tard.`
-      : `Le compte de ${nom}, ses offres et les candidatures reçues (CV compris) seront définitivement supprimés.`;
+    return {
+      refuser: `${nom} ne pourra pas se connecter et en sera informée par email. Vous pourrez la valider plus tard.`,
+      supprimer: `Le compte de ${nom}, ses offres et les candidatures reçues (CV compris) seront définitivement supprimés.`,
+      bloquer: `${nom} ne pourra plus se connecter et ses offres seront masquées. Elle recevra le motif par email.`,
+      debloquer: `${nom} pourra de nouveau se connecter et ses offres encore valables redeviendront visibles. Elle sera prévenue par email.`,
+    }[a.type];
   }
 
-  private majStatut(compte: mesentreprise, statut: 'valider' | 'annuler'): void {
+  private majStatut(compte: mesentreprise, statut: 'valider' | 'annuler' | 'bloque'): void {
     this.comptes.update((l) =>
       l.map((c) => (c.id === compte.id && c.entreprise ? { ...c, entreprise: { ...c.entreprise, statut } } : c))
     );

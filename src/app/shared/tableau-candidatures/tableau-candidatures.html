@@ -58,7 +58,10 @@
             <button type="button" class="gs-btn-action" [title]="'Programmer un entretien' | t" [aria-label]="'Programmer un entretien' | t"
               (click)="ouvrirDossier(c, 'entretien')"><i class="ri-calendar-event-line"></i></button>
             }
-            @if (c.status !== 'acceptee') {
+            @if (c.status === 'acceptee') {
+            <button type="button" class="gs-btn-action danger" [title]="'Annuler l\'acceptation' | t" [aria-label]="'Annuler l\'acceptation' | t"
+              (click)="ouvrirDossier(c, 'annuler')"><i class="ri-arrow-go-back-line"></i></button>
+            } @else if (c.status !== 'annulee') {
             @if (entretienPasse(c)) {
             <button type="button" class="gs-btn-action succes" [title]="'Accepter' | t" [aria-label]="'Accepter la candidature' | t"
               (click)="ouvrirDossier(c, 'acceptee')"><i class="ri-check-line"></i></button>
@@ -68,7 +71,7 @@
               [aria-label]="'Accepter : possible après l\'entretien' | t" (click)="ouvrirDossier(c)"><i class="ri-lock-line"></i></button>
             }
             }
-            @if (c.status !== 'refusee') {
+            @if (peutRefuser(c)) {
             <button type="button" class="gs-btn-action danger" [title]="'Refuser' | t" [aria-label]="'Refuser la candidature' | t"
               (click)="ouvrirDossier(c, 'refusee')"><i class="ri-close-line"></i></button>
             }
@@ -127,6 +130,12 @@
       <div><strong>{{ 'Entretien le' | t }} {{ c.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }}</strong><br>{{ c.lieu_entretien }}
         @if (c.message_entreprise) { <br><span class="meta">{{ c.message_entreprise }}</span> }</div>
     </div>
+    } @else if (c.status === 'annulee') {
+    <div class="encart annulee">
+      <i class="ri-arrow-go-back-line"></i>
+      <div><strong>{{ 'Acceptation annulée le' | t }} {{ c.annulee_le | date: "d MMMM y 'à' HH:mm" }}</strong>
+        @if (c.motif_annulation) { <br>{{ 'Motif envoyé au candidat :' | t }} {{ c.motif_annulation }} }</div>
+    </div>
     } @else if (c.message_entreprise && !estEnCours(c.status)) {
     <div class="encart"><i class="ri-chat-quote-line"></i><div><strong>{{ 'Message envoyé au candidat' | t }}</strong><br>{{ c.message_entreprise }}</div></div>
     }
@@ -139,8 +148,12 @@
           @case ('entretien') { <i class="ri-calendar-event-line me-1"></i> {{ 'Programmer un entretien' | t }} }
           @case ('acceptee') { <i class="ri-checkbox-circle-line me-1 text-success"></i> {{ 'Accepter la candidature' | t }} }
           @case ('refusee') { <i class="ri-close-circle-line me-1 text-danger"></i> {{ 'Refuser la candidature' | t }} }
+          @case ('annuler') { <i class="ri-arrow-go-back-line me-1 text-danger"></i> {{ 'Annuler l\'acceptation' | t }} }
         }
       </h6>
+      @if (d === 'annuler') {
+      <p class="small mb-2 meta">{{ 'Le candidat recevra le motif par email. Le dossier ouvert à l\'acceptation (stage, embauche ou mission) sera clos, même s\'il a commencé. Cette décision est définitive.' | t }}</p>
+      }
       @if (d === 'entretien') {
       <div class="row g-2 mb-2">
         <div class="col-sm-5">
@@ -154,17 +167,24 @@
         </div>
       </div>
       }
+      @if (d === 'annuler') {
+      <label for="message-candidat" class="form-label small fw-semibold">
+        {{ 'Motif de l\'annulation' | t }} <span class="text-danger">*</span> <span class="meta fw-normal ms-1">{{ '(10 caractères minimum, envoyé au candidat)' | t }}</span>
+      </label>
+      } @else {
       <label for="message-candidat" class="form-label small fw-semibold">
         {{ 'Message au candidat' | t }} <span class="meta fw-normal">{{ '(facultatif, visible dans son espace)' | t }}</span>
       </label>
-      <textarea id="message-candidat" class="form-control" rows="3" name="message" [(ngModel)]="message" maxlength="2000"
-        [placeholder]="d === 'refusee' ? 'Ex : Merci pour votre intérêt, le poste a été pourvu…' : d === 'entretien' ? 'Ex : Munissez-vous d’une pièce d’identité.' : 'Ex : Bienvenue ! Nous vous contactons pour la suite.'"></textarea>
+      }
+      <textarea id="message-candidat" class="form-control" rows="3" name="message" [(ngModel)]="message" [maxlength]="d === 'annuler' ? 1000 : 2000"
+        [required]="d === 'annuler'"
+        [placeholder]="(d === 'annuler' ? 'Ex : le poste a été supprimé suite à une réorganisation.' : d === 'refusee' ? 'Ex : Merci pour votre intérêt, le poste a été pourvu…' : d === 'entretien' ? 'Ex : Munissez-vous d’une pièce d’identité.' : 'Ex : Bienvenue ! Nous vous contactons pour la suite.') | t"></textarea>
       <div class="d-flex justify-content-end gap-2 mt-3">
-        <button type="button" class="btn btn-light border" (click)="decision.set(null)">{{ 'Annuler' | t }}</button>
-        <button type="submit" class="btn" [class.btn-primary]="d === 'entretien'" [class.btn-success]="d === 'acceptee'" [class.btn-danger]="d === 'refusee'"
+        <button type="button" class="btn btn-light border" (click)="decision.set(null)">{{ (d === 'annuler' ? 'Retour' : 'Annuler') | t }}</button>
+        <button type="submit" class="btn" [class.btn-primary]="d === 'entretien'" [class.btn-success]="d === 'acceptee'" [class.btn-danger]="d === 'refusee' || d === 'annuler'"
           [disabled]="!decisionValide || actionEnCours() !== null">
           @if (actionEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
-          {{ d === 'entretien' ? (c.status === 'entretien' ? 'Modifier l’entretien' : 'Programmer') : d === 'acceptee' ? 'Accepter' : 'Refuser' }}
+          {{ (d === 'entretien' ? (c.status === 'entretien' ? 'Modifier l’entretien' : 'Programmer') : d === 'acceptee' ? 'Accepter' : d === 'annuler' ? 'Annuler l\'acceptation' : 'Refuser') | t }}
         </button>
       </div>
     </form>
@@ -181,10 +201,12 @@
       <i class="ri-calendar-event-line me-1"></i>{{ c.status === 'entretien' ? 'Modifier l’entretien' : 'Entretien' }}
     </button>
     }
-    @if (c.status !== 'refusee') {
+    @if (peutRefuser(c)) {
     <button type="button" class="btn btn-outline-danger" (click)="choisirDecision('refusee')">{{ 'Refuser' | t }}</button>
     }
-    @if (c.status !== 'acceptee') {
+    @if (c.status === 'acceptee') {
+    <button type="button" class="btn btn-outline-danger" (click)="choisirDecision('annuler')"><i class="ri-arrow-go-back-line me-1"></i>{{ 'Annuler l\'acceptation' | t }}</button>
+    } @else if (c.status !== 'annulee') {
     @if (entretienPasse(c)) {
     <button type="button" class="btn btn-success" (click)="choisirDecision('acceptee')"><i class="ri-check-line me-1"></i>{{ 'Accepter' | t }}</button>
     } @else {

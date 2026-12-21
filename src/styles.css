@@ -336,6 +336,9 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .encart { display: flex; gap: .65rem; align-items: flex-start; margin-top: 1rem; padding: .8rem 1rem; border-radius: 10px;
           background: var(--nj-info-fond); border-left: 3px solid var(--nj-lien); color: var(--gs-texte); font-size: .95rem; }
 .encart > i { font-size: 1.25rem; color: var(--nj-lien); }
+/* Lot A2 : acceptation annulée (motif rappelé dans le dossier) */
+.encart.annulee { background: var(--nj-danger-fond); border-left-color: var(--nj-danger); }
+.encart.annulee > i { color: var(--nj-danger); }
 .decision { margin-top: 1rem; padding: 1rem; border-radius: 12px; border: 1px solid var(--gs-bordure); background: var(--gs-surface); }
 
 /* ---------- Petits écrans (audit responsive) ---------- */
