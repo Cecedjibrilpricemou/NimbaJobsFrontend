@@ -1,5 +1,5 @@
 import { TPipe } from '../../shared/preferences/traduction';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { OffreService } from '../../services/offre/offre-service';
@@ -55,6 +55,7 @@ export class Ajouteroffre implements OnInit {
   private router = inject(Router);
   private offreservice = inject(OffreService);
   private notifications = inject(NotificationService);
+  private hote = inject(ElementRef<HTMLElement>);
 
   readonly DESCRIPTION_MIN = 30;
   // Priorité 2 : type d'offre, domaine et niveau requis
@@ -137,7 +138,8 @@ export class Ajouteroffre implements OnInit {
     if (type.value === 'bourse') remuneration.removeValidators(Validators.required);
     else remuneration.addValidators(Validators.required);
     if (type.value !== 'stage' && remuneration.value === 'non_remunere') remuneration.setValue('', { emitEvent: false });
-    if (remuneration.value === 'montant') salaire.addValidators(Validators.required);
+    // Le montant n'est demandé que s'il est affiché (pas pour une bourse)
+    if (type.value !== 'bourse' && remuneration.value === 'montant') salaire.addValidators(Validators.required);
     else salaire.removeValidators(Validators.required);
     remuneration.updateValueAndValidity({ emitEvent: false });
     salaire.updateValueAndValidity({ emitEvent: false });
@@ -171,7 +173,8 @@ export class Ajouteroffre implements OnInit {
 
   /** Les candidats postulent via un lien externe */
   get parLien(): boolean {
-    return this.pourOrganisme() || this.formajoutoffre.value.mode_candidature === 'lien';
+    // Valeur du champ lui-m�me : celle du formulaire n'est pas encore � jour pendant valueChanges
+    return this.pourOrganisme() || this.formajoutoffre.controls.mode_candidature.value === 'lien';
   }
 
   /** Organisme et lien obligatoires selon le cas (même règle que l'API) */
@@ -179,8 +182,10 @@ export class Ajouteroffre implements OnInit {
     const { organisme, lien_candidature } = this.formajoutoffre.controls;
     if (this.pourOrganisme()) organisme.addValidators(Validators.required);
     else organisme.removeValidators(Validators.required);
-    if (this.parLien) lien_candidature.addValidators(Validators.required);
-    else lien_candidature.removeValidators(Validators.required);
+    // Le lien n'est contrôlé que s'il est demandé : un lien commencé puis abandonné ne bloque pas la publication
+    lien_candidature.setValidators(this.parLien
+      ? [Validators.required, Validators.maxLength(500), Validators.pattern(MOTIF_LIEN_HTTPS)]
+      : []);
     organisme.updateValueAndValidity({ emitEvent: false });
     lien_candidature.updateValueAndValidity({ emitEvent: false });
   }
@@ -249,6 +254,18 @@ export class Ajouteroffre implements OnInit {
     });
   }
 
+  /** Formulaire incomplet : message, puis la page remonte jusqu'au premier champ à corriger */
+  private montrerPremiereErreur(): void {
+    this.notifications.erreur('Certains champs sont à corriger : ils sont signalés en rouge.');
+    setTimeout(() => {
+      const champ = this.hote.nativeElement.querySelector('.is-invalid, .invalid-feedback.d-block') as HTMLElement | null;
+      if (!champ) return;
+      champ.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const saisie = (champ.matches('input, select, textarea') ? champ : champ.parentElement?.querySelector('input, select, textarea')) as HTMLElement | null;
+      saisie?.focus({ preventScroll: true });
+    });
+  }
+
   invalide(nom: string): boolean {
     const champ = this.formajoutoffre.get(nom);
     return !!champ && champ.touched && champ.invalid;
@@ -256,7 +273,9 @@ export class Ajouteroffre implements OnInit {
 
   onsubmit(): void {
     this.formajoutoffre.markAllAsTouched();
-    if (this.formajoutoffre.invalid || this.enregistrement()) {
+    if (this.enregistrement()) return;
+    if (this.formajoutoffre.invalid) {
+      this.montrerPremiereErreur();
       return;
     }
 

@@ -1477,4 +1477,5 @@ export const EN: Record<string, string> = {
   "La liste des signaux n’a pas pu être chargée.": "The list of signals could not be loaded.",
   "Les signalements n’ont pas pu être chargés.": "The reports could not be loaded.",
   "La liste n’a pas pu être enregistrée.": "The list could not be saved.",
+  "Certains champs sont à corriger : ils sont signalés en rouge.": "Some fields need to be corrected: they are shown in red.",
 };
