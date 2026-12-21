@@ -11,6 +11,8 @@
   <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
     <div>
       <span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle }}</span>
+      <!-- Lot Confiance : offre en attente de vérification ou retirée par l'équipe -->
+      @if (infoModeration(o.moderation); as m) { <span [class]="m.badge + ' ms-1'"><i [class]="m.icone" aria-hidden="true"></i> {{ m.libelle | t }}</span> }
       <h2 class="gs-titre-page mt-2">{{ o.titre }}</h2>
       <ul class="list-inline mb-0" style="color: var(--gs-texte-doux)">
         <li class="list-inline-item me-3"><i class="ri-map-pin-line"></i> {{ o | lieuOffre }}</li>
@@ -18,7 +20,7 @@
         <li class="list-inline-item me-3"><i class="ri-calendar-line"></i> {{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</li>
         @if (o.type !== 'bourse') {
         <li class="list-inline-item"><i class="ri-money-dollar-circle-line"></i>
-          {{ o.salaire ? 'Gratification : ' + (o.salaire | montant: o.devise) : 'Gratification non précisée' }}</li>
+          @if (o.type === 'stage') { {{ 'Gratification :' | t }} } {{ o | remuneration }}</li>
         }
         @if (o.lien_candidature) {
         <li class="list-inline-item mt-1 d-block"><i class="ri-external-link-line"></i> {{ 'Candidatures sur' | t }}

@@ -1,0 +1,11 @@
+.petit { color: var(--gs-texte-doux); font-size: .9rem; }
+.motif-blocage { display: flex; gap: .5rem; align-items: flex-start; margin: 0 0 .75rem; padding: .6rem .8rem; border-radius: 10px;
+                 background: var(--nj-attente-fond); color: var(--nj-encre); font-weight: 600; font-size: .92rem; }
+.motif-blocage i { color: var(--nj-attente); }
+details summary { cursor: pointer; color: var(--nj-lien); font-weight: 700; font-size: .92rem; }
+.description { white-space: pre-line; }
+.signalements { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.signalements li { padding: .55rem .8rem; border-left: 3px solid var(--nj-danger); background: var(--gs-surface-douce); border-radius: 0 10px 10px 0; }
+.signalements p { white-space: pre-line; }
+.suspension { padding: .8rem; border: 1px solid var(--nj-danger); border-radius: 10px; }
+.signaux { font-family: inherit; line-height: 1.6; }

@@ -48,3 +48,7 @@ h1, h2 { font-family: var(--nj-police-titre); }
 .retour { display: inline-flex; align-items: center; gap: .15rem; color: var(--nj-lien); font-weight: 700; text-decoration: none; }
 .retour i { font-size: 1.25rem; }
 .retour:hover { color: var(--nj-encre); text-decoration: underline; text-underline-offset: 3px; }
+/* Lot Confiance : règle d'or (on ne paie jamais pour postuler) */
+.regle-or { display: flex; gap: .5rem; align-items: flex-start; margin: 0 0 1rem; padding: .75rem .85rem; border-radius: 10px;
+            background: var(--nj-attente-fond); color: var(--nj-encre); font-size: .9rem; font-weight: 600; line-height: 1.45; }
+.regle-or i { color: var(--nj-attente); font-size: 1.1rem; line-height: 1.3; }

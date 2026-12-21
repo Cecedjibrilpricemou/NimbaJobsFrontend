@@ -9,7 +9,8 @@ import { OffreModel } from '../models/offre/offre-model';
 import { CandidatureModel } from '../models/candidature/candidature-model';
 import { TableauCandidatures } from '../shared/tableau-candidatures/tableau-candidatures';
 import { infoStatutOffre } from '../shared/statut-offre';
-import { LieuOffrePipe, MontantPipe } from '../shared/lieu-offre';
+import { LieuOffrePipe, RemunerationPipe } from '../shared/lieu-offre';
+import { infoModeration } from '../shared/signalement';
 
 /**
  * Détail d'une offre + ses candidatures (espace entreprise) — lot 4.
@@ -18,7 +19,7 @@ import { LieuOffrePipe, MontantPipe } from '../shared/lieu-offre';
 @Component({
   selector: 'app-afficher-offre-component',
   standalone: true,
-  imports: [TPipe, RouterLink, DatePipe, TableauCandidatures, LieuOffrePipe, MontantPipe],
+  imports: [TPipe, RouterLink, DatePipe, TableauCandidatures, LieuOffrePipe, RemunerationPipe],
   templateUrl: './afficher-offre-component.html',
 })
 export class AfficherOffreComponent implements OnInit {
@@ -30,6 +31,7 @@ export class AfficherOffreComponent implements OnInit {
   readonly offre = signal<OffreModel | null>(null);
   readonly candidatures = signal<CandidatureModel[]>([]);
   readonly infoStatutOffre = infoStatutOffre;
+  readonly infoModeration = infoModeration;
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));

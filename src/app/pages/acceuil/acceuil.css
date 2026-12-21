@@ -195,6 +195,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .pied a:hover, .pied button:hover { color: var(--nj-or); text-decoration: underline; }
 .pied i { color: var(--nj-or); margin-right: .3rem; }
 .pied :focus-visible, .cta-final :focus-visible { outline-color: var(--nj-or); }
+/* Lot Confiance : règle d'or (on ne paie jamais pour postuler) */
+.pied .regle-or { max-width: none; margin: 2.5rem 0 0; text-align: center; color: var(--nj-sur-marque); font-weight: 600; }
+.pied .regle-or + .copyright { margin-top: 1rem; }
 .copyright { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid color-mix(in srgb, var(--nj-sur-marque) 12%, transparent);
              text-align: center; font-size: .9rem; }
 .copyright a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
