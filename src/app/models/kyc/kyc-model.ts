@@ -99,13 +99,35 @@ export const FORMES_JURIDIQUES: { code: string; libelle: string }[] = [
   { code: 'ei', libelle: 'Entreprise individuelle' },
   { code: 'ong', libelle: 'ONG / association' },
   { code: 'public', libelle: 'Établissement public' },
+  { code: 'informel', libelle: 'Activité informelle (atelier, boutique, artisan)' },
 ];
 
 /** Identifiants légaux exigés selon la forme juridique. */
 export function identifiantsRequis(forme: string | null | undefined): { rccm: boolean; nif: boolean; agrement: boolean } {
   if (forme === 'ong') return { rccm: false, nif: false, agrement: true };
-  if (forme === 'public') return { rccm: false, nif: false, agrement: false };
+  if (forme === 'public' || forme === 'informel') return { rccm: false, nif: false, agrement: false };
   return { rccm: true, nif: true, agrement: false };
+}
+
+/** Pièces justificatives (mêmes clés que l'API) avec une aide pour les trouver. */
+export const PIECES_KYC: Record<string, { libelle: string; aide: string; icone: string }> = {
+  rccm: { libelle: 'Registre du commerce (RCCM ou équivalent)', aide: 'Extrait ou attestation d\'immatriculation.', icone: 'ri-file-list-3-line' },
+  nif: { libelle: 'Attestation du numéro fiscal (NIF, IFU, NINEA…)', aide: 'Document des impôts qui porte votre numéro.', icone: 'ri-hashtag' },
+  agrement: { libelle: 'Récépissé ou agrément (ONG / association)', aide: 'Document officiel d\'enregistrement.', icone: 'ri-award-line' },
+  identite: { libelle: 'Pièce d\'identité du responsable', aide: 'Carte d\'identité ou passeport, recto verso.', icone: 'ri-id-card-line' },
+  mandat: { libelle: 'Mandat ou attestation d\'emploi', aide: 'Signé par le représentant légal.', icone: 'ri-quill-pen-line' },
+  atelier: { libelle: 'Photo de l\'atelier ou de la boutique', aide: 'Une photo où l\'on voit votre lieu d\'activité.', icone: 'ri-store-3-line' },
+  statuts: { libelle: 'Statuts de l\'entreprise', aide: 'Les règles de fonctionnement signées à la création.', icone: 'ri-book-2-line' },
+};
+
+/** Pièces obligatoires à l'inscription (même règle que l'API : Kyc::piecesObligatoires). */
+export function piecesObligatoires(forme: string | null | undefined, representantLegal: boolean): string[] {
+  const pieces = forme === 'ong' ? ['agrement', 'identite']
+    : forme === 'public' ? ['identite', 'mandat']
+    : forme === 'informel' ? ['identite', 'atelier']
+    : ['rccm', 'nif', 'identite'];
+  if (!representantLegal && !pieces.includes('mandat')) pieces.push('mandat');
+  return pieces;
 }
 
 /** Libellés lisibles des champs (messages "champs manquants"). */

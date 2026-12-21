@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CandidatureModel, CandidatureResponseModel } from '../../models/candidature/candidature-model';
@@ -37,8 +37,9 @@ export class CandidatureService {
    * (Ne pas fixer Content-Type : le navigateur ajoute lui-même le
    * "multipart/form-data; boundary=..." nécessaire à l'envoi du fichier.)
    */
-  postuler(donnees: FormData): Observable<CandidatureResponseModel> {
-    return this.httpclient.post<CandidatureResponseModel>(`${this.urlbase}/postuler`, donnees);
+  /** Envoi avec suivi de la progression (CV joint sur une connexion lente) */
+  postuler(donnees: FormData): Observable<HttpEvent<CandidatureResponseModel>> {
+    return this.httpclient.post<CandidatureResponseModel>(`${this.urlbase}/postuler`, donnees, { reportProgress: true, observe: 'events' });
   }
 
   /** Le candidat retire sa candidature (possible tant qu'elle est envoyée ou consultée). */
@@ -52,6 +53,11 @@ export class CandidatureService {
    */
   telechargerCv(candidatureId: string | number): Observable<Blob> {
     return this.httpclient.get(`${this.urlbase}/candidature/${candidatureId}/cv`, { responseType: 'blob' });
+  }
+
+  /** Lettre de motivation jointe en PDF */
+  telechargerLettre(candidatureId: string | number): Observable<Blob> {
+    return this.httpclient.get(`${this.urlbase}/candidature/${candidatureId}/lettre`, { responseType: 'blob' });
   }
 
   /** Accepter une candidature (entreprise / admin). Le statut est fixé par l'API. */

@@ -59,8 +59,14 @@
               (click)="ouvrirDossier(c, 'entretien')"><i class="ri-calendar-event-line"></i></button>
             }
             @if (c.status !== 'acceptee') {
+            @if (entretienPasse(c)) {
             <button type="button" class="gs-btn-action succes" [title]="'Accepter' | t" [aria-label]="'Accepter la candidature' | t"
               (click)="ouvrirDossier(c, 'acceptee')"><i class="ri-check-line"></i></button>
+            } @else {
+            <!-- Pas d'acceptation sans entretien : le dossier explique pourquoi -->
+            <button type="button" class="gs-btn-action verrou" [title]="'Accepter : possible après l\'entretien' | t"
+              [aria-label]="'Accepter : possible après l\'entretien' | t" (click)="ouvrirDossier(c)"><i class="ri-lock-line"></i></button>
+            }
             }
             @if (c.status !== 'refusee') {
             <button type="button" class="gs-btn-action danger" [title]="'Refuser' | t" [aria-label]="'Refuser la candidature' | t"
@@ -108,7 +114,11 @@
     }
 
     <h6 class="fw-semibold mt-3 mb-2">{{ 'Lettre de motivation' | t }}</h6>
-    <p class="lettre">{{ c.lettre_motivation }}</p>
+    @if (c.a_lettre_fichier) {
+    <button type="button" class="btn btn-outline-primary btn-sm mb-2" (click)="telechargerLettre(c)" [disabled]="actionEnCours() === 'lettre-' + c.id">
+      <i class="ri-file-text-line me-1"></i>{{ 'Ouvrir la lettre (PDF)' | t }}</button>
+    }
+    @if (c.lettre_motivation) { <p class="lettre">{{ c.lettre_motivation }}</p> }
 
     <!-- Suivi déjà communiqué au candidat -->
     @if (c.status === 'entretien' && c.date_entretien) {
@@ -175,7 +185,17 @@
     <button type="button" class="btn btn-outline-danger" (click)="choisirDecision('refusee')">{{ 'Refuser' | t }}</button>
     }
     @if (c.status !== 'acceptee') {
+    @if (entretienPasse(c)) {
     <button type="button" class="btn btn-success" (click)="choisirDecision('acceptee')"><i class="ri-check-line me-1"></i>{{ 'Accepter' | t }}</button>
+    } @else {
+    <span class="accepter-plus-tard">
+      <button type="button" class="btn btn-success" disabled aria-describedby="raison-accepter"><i class="ri-lock-line me-1"></i>{{ 'Accepter' | t }}</button>
+      <small id="raison-accepter">
+        @if (c.date_entretien) { {{ 'Possible après l\'entretien du' | t }} {{ c.date_entretien | date: "d MMMM 'à' HH:mm" }} }
+        @else { {{ 'Programmez d\'abord un entretien' | t }} }
+      </small>
+    </span>
+    }
     }
     @if (c.stage && c.stage.statut !== 'annule' && !afficherEntreprise()) {
     <!-- Point 5 : candidature acceptée à un stage -> dossier de stage -->

@@ -1,6 +1,8 @@
 import { TPipe } from '../shared/preferences/traduction';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpEventType } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CandidatureService } from '../services/candidature/candidature-service';
@@ -11,8 +13,9 @@ import { messageErreurApi } from '../shared/statut-candidature';
 import { UserService } from '../services/user/user-service';
 import { EntetePublique } from '../shared/entete-publique/entete-publique';
 import { infoTypeOffre } from '../shared/type-offre';
-import { erreurFichierCv, tailleLisible } from '../shared/fichier-cv';
+import { erreurFichierCv, erreurFichierLettre, tailleLisible } from '../shared/fichier-cv';
 import { postuleAilleurs } from '../shared/lien-candidature';
+import { pourcentageEnvoi } from '../shared/envoi-fichier';
 
 /** Contraintes alignées sur la validation de l'API (CandidatureController). */
 const LETTRE_MIN = 20;
@@ -74,6 +77,10 @@ export class FormulaireCandidature implements OnInit {
   readonly offre = signal<OffreModel | null>(null);
   readonly chargementOffre = signal(true);
   readonly envoiEnCours = signal(false);
+  /** Pourcentage envoyé (barre de progression avec bouton Annuler) */
+  readonly progression = signal<number | null>(null);
+  private envoi?: Subscription;
+  private readonly arretEnvoi = inject(DestroyRef).onDestroy(() => this.envoi?.unsubscribe());
   /** Erreur globale (ex. déjà postulé) affichée au-dessus du bouton */
   readonly erreurEnvoi = signal<string | null>(null);
   readonly dejaPostule = signal(false);
@@ -122,6 +129,32 @@ export class FormulaireCandidature implements OnInit {
     return this.formulaire.controls.lettre_motivation;
   }
 
+  // ---------- Lettre : écrite OU jointe en PDF ----------
+  readonly modeLettre = signal<'ecrire' | 'joindre'>('ecrire');
+  readonly fichierLettre = signal<File | null>(null);
+  readonly erreurLettre = signal<string | null>(null);
+
+  changerModeLettre(mode: 'ecrire' | 'joindre'): void {
+    this.modeLettre.set(mode);
+    this.erreurLettre.set(null);
+    // Lettre jointe : le texte n'est plus demandé
+    this.lettre.setValidators(mode === 'ecrire'
+      ? [Validators.required, Validators.minLength(LETTRE_MIN), Validators.maxLength(LETTRE_MAX)]
+      : [Validators.maxLength(LETTRE_MAX)]);
+    this.lettre.updateValueAndValidity();
+  }
+
+  choisirLettre(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0] ?? null;
+    input.value = '';
+    this.erreurLettre.set(null);
+    if (!fichier) return;
+    const erreur = erreurFichierLettre(fichier);
+    if (erreur) { this.erreurLettre.set(erreur); return; }
+    this.fichierLettre.set(fichier);
+  }
+
   // ---------- Sélection du CV (clic ou glisser-déposer) ----------
   onFichierChoisi(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -164,21 +197,31 @@ export class FormulaireCandidature implements OnInit {
     if (!cvPret) {
       this.erreurCv.set('Ajoutez votre CV au format PDF.');
     }
-    if (this.formulaire.invalid || !cvPret || this.envoiEnCours()) {
+    const lettreJointe = this.modeLettre() === 'joindre' ? this.fichierLettre() : null;
+    const lettrePrete = this.modeLettre() === 'ecrire' || !!lettreJointe;
+    if (!lettrePrete) {
+      this.erreurLettre.set('Joignez votre lettre de motivation au format PDF.');
+    }
+    if (this.formulaire.invalid || !cvPret || !lettrePrete || this.envoiEnCours()) {
       return;
     }
 
     // multipart/form-data : obligatoire pour envoyer un fichier
     const donnees = new FormData();
     donnees.append('offre_id', String(this.offreId));
-    donnees.append('lettre_motivation', this.lettre.value.trim());
+    if (lettreJointe) donnees.append('lettre', lettreJointe);
+    else donnees.append('lettre_motivation', this.lettre.value.trim());
     // Sans fichier, l'API reprend le CV enregistré dans le profil
     const fichier = this.utiliserCvProfil() ? null : this.fichierCv();
     if (fichier) donnees.append('cv', fichier);
 
     this.envoiEnCours.set(true);
-    this.candidatureService.postuler(donnees).subscribe({
-      next: () => {
+    this.progression.set(0);
+    this.envoi = this.candidatureService.postuler(donnees).subscribe({
+      next: (evenement) => {
+        const pourcent = pourcentageEnvoi(evenement);
+        if (pourcent !== null) this.progression.set(pourcent);
+        if (evenement.type !== HttpEventType.Response) return;
         // Facultatif : garder ce CV dans le profil pour les prochaines candidatures
         if (fichier && this.garderDansProfil()) {
           this.userService.envoyerCvProfil(fichier).subscribe({ error: () => {} });
@@ -188,11 +231,19 @@ export class FormulaireCandidature implements OnInit {
       },
       error: (err) => {
         this.envoiEnCours.set(false);
+        this.progression.set(null);
         if (err.status === 409) {
           this.dejaPostule.set(true);
         }
         this.erreurEnvoi.set(messageErreurApi(err, "L'envoi de la candidature a échoué. Réessayez."));
       },
     });
+  }
+
+  /** Arrête l'envoi en cours (connexion trop lente, mauvais fichier…) */
+  annulerEnvoi(): void {
+    this.envoi?.unsubscribe();
+    this.envoiEnCours.set(false);
+    this.progression.set(null);
   }
 }

@@ -51,7 +51,36 @@
 
           <!-- Lettre de motivation -->
           <div class="mb-4">
-            <label for="lettre" class="form-label fw-semibold">{{ 'Lettre de motivation' | t }} <span class="text-danger">*</span></label>
+            <span class="form-label fw-semibold d-block" id="libelle-lettre">{{ 'Lettre de motivation' | t }} <span class="text-danger">*</span></span>
+            <div class="gs-choix mb-2" role="radiogroup" aria-labelledby="libelle-lettre">
+              <input type="radio" id="lettre-ecrire" name="mode-lettre" [checked]="modeLettre() === 'ecrire'" (change)="changerModeLettre('ecrire')">
+              <label for="lettre-ecrire"><i class="ri-edit-line"></i>{{ 'L\'écrire ici' | t }}</label>
+              <input type="radio" id="lettre-joindre" name="mode-lettre" [checked]="modeLettre() === 'joindre'" (change)="changerModeLettre('joindre')">
+              <label for="lettre-joindre"><i class="ri-attachment-2"></i>{{ 'Joindre un PDF' | t }}</label>
+            </div>
+            @if (modeLettre() === 'joindre') {
+            @if (fichierLettre(); as f) {
+            <div class="fichier">
+              <i class="ri-file-text-line"></i>
+              <div class="flex-grow-1 overflow-hidden">
+                <div class="nom text-truncate">{{ f.name }}</div>
+                <small>{{ tailleLisible(f.size) }}</small>
+              </div>
+              <button type="button" class="btn-retirer" (click)="fichierLettre.set(null)" [aria-label]="'Retirer la lettre' | t">
+                <i class="ri-close-line"></i>
+              </button>
+            </div>
+            } @else {
+            <label class="depot" [class.erreur]="erreurLettre()">
+              <input type="file" id="fichier-lettre" accept="application/pdf,.pdf" class="visually-hidden" (change)="choisirLettre($event)">
+              <i class="ri-upload-cloud-2-line"></i>
+              <span><strong>{{ 'Cliquez pour choisir' | t }}</strong> {{ 'votre lettre' | t }}</span>
+              <small>{{ 'PDF, 2 Mo maximum' | t }}</small>
+            </label>
+            }
+            @if (erreurLettre()) { <small class="text-danger d-block mt-1">{{ erreurLettre()! | t }}</small> }
+            } @else {
+            <label for="lettre" class="visually-hidden">{{ 'Lettre de motivation' | t }}</label>
             <textarea id="lettre" class="form-control" rows="8" formControlName="lettre_motivation"
               [class.is-invalid]="lettre.touched && lettre.invalid"
               [placeholder]="'Présentez-vous et expliquez pourquoi cette offre vous intéresse…' | t"
@@ -65,6 +94,7 @@
                 {{ lettre.value.length }} / {{ LETTRE_MAX }}
               </small>
             </div>
+            }
           </div>
 
           <!-- CV : zone de dépôt PDF -->
@@ -136,6 +166,18 @@
 
           <p class="regle-or"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ REGLE_OR | t: { plateforme: parametres.p().nom_plateforme } }}</p>
 
+          @if (progression() !== null) {
+          <div class="envoi-candidature" aria-live="polite">
+            <div class="envoi-barre" role="progressbar" [attr.aria-valuenow]="progression()" aria-valuemin="0" aria-valuemax="100"
+              [attr.aria-label]="'Envoi de la candidature' | t"><span [style.width.%]="progression()"></span></div>
+            <div class="envoi-ligne">
+              <small>{{ progression()! < 100 ? ('Envoi : {p} %' | t: { p: progression() }) : ('Enregistrement…' | t) }}</small>
+              @if (progression()! < 100) {
+              <button type="button" class="btn btn-link btn-sm p-0" (click)="annulerEnvoi()">{{ 'Annuler l\'envoi' | t }}</button>
+              }
+            </div>
+          </div>
+          }
           <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold" [disabled]="envoiEnCours()">
             @if (envoiEnCours()) {
             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Envoi en cours…' | t }}
