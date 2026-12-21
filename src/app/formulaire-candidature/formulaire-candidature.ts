@@ -11,7 +11,7 @@ import { messageErreurApi } from '../shared/statut-candidature';
 import { UserService } from '../services/user/user-service';
 import { EntetePublique } from '../shared/entete-publique/entete-publique';
 import { infoTypeOffre } from '../shared/type-offre';
-import { erreurFichierCv, tailleLisible } from '../shared/fichier-cv';
+import { erreurFichierCv, erreurFichierLettre, tailleLisible } from '../shared/fichier-cv';
 import { postuleAilleurs } from '../shared/lien-candidature';
 
 /** Contraintes alignées sur la validation de l'API (CandidatureController). */
@@ -122,6 +122,32 @@ export class FormulaireCandidature implements OnInit {
     return this.formulaire.controls.lettre_motivation;
   }
 
+  // ---------- Lettre : écrite OU jointe en PDF ----------
+  readonly modeLettre = signal<'ecrire' | 'joindre'>('ecrire');
+  readonly fichierLettre = signal<File | null>(null);
+  readonly erreurLettre = signal<string | null>(null);
+
+  changerModeLettre(mode: 'ecrire' | 'joindre'): void {
+    this.modeLettre.set(mode);
+    this.erreurLettre.set(null);
+    // Lettre jointe : le texte n'est plus demandé
+    this.lettre.setValidators(mode === 'ecrire'
+      ? [Validators.required, Validators.minLength(LETTRE_MIN), Validators.maxLength(LETTRE_MAX)]
+      : [Validators.maxLength(LETTRE_MAX)]);
+    this.lettre.updateValueAndValidity();
+  }
+
+  choisirLettre(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0] ?? null;
+    input.value = '';
+    this.erreurLettre.set(null);
+    if (!fichier) return;
+    const erreur = erreurFichierLettre(fichier);
+    if (erreur) { this.erreurLettre.set(erreur); return; }
+    this.fichierLettre.set(fichier);
+  }
+
   // ---------- Sélection du CV (clic ou glisser-déposer) ----------
   onFichierChoisi(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -164,14 +190,20 @@ export class FormulaireCandidature implements OnInit {
     if (!cvPret) {
       this.erreurCv.set('Ajoutez votre CV au format PDF.');
     }
-    if (this.formulaire.invalid || !cvPret || this.envoiEnCours()) {
+    const lettreJointe = this.modeLettre() === 'joindre' ? this.fichierLettre() : null;
+    const lettrePrete = this.modeLettre() === 'ecrire' || !!lettreJointe;
+    if (!lettrePrete) {
+      this.erreurLettre.set('Joignez votre lettre de motivation au format PDF.');
+    }
+    if (this.formulaire.invalid || !cvPret || !lettrePrete || this.envoiEnCours()) {
       return;
     }
 
     // multipart/form-data : obligatoire pour envoyer un fichier
     const donnees = new FormData();
     donnees.append('offre_id', String(this.offreId));
-    donnees.append('lettre_motivation', this.lettre.value.trim());
+    if (lettreJointe) donnees.append('lettre', lettreJointe);
+    else donnees.append('lettre_motivation', this.lettre.value.trim());
     // Sans fichier, l'API reprend le CV enregistré dans le profil
     const fichier = this.utiliserCvProfil() ? null : this.fichierCv();
     if (fichier) donnees.append('cv', fichier);
