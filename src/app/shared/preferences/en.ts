@@ -1069,6 +1069,7 @@ export const EN: Record<string, string> = {
   "Le CV n’a pas pu être enregistré dans votre profil.": "The CV could not be saved to your profile.",
   "Offre supprimée.": "Job deleted.",
   "Certains champs sont invalides (onglets marqués en rouge).": "Some fields are invalid (tabs marked in red).",
+  "Certains champs sont à corriger : ils sont signalés en rouge.": "Some fields need to be corrected: they are shown in red.",
   "Aucune modification à enregistrer.": "No changes to save.",
   "Paramètres enregistrés : le site est à jour.": "Settings saved: the site is up to date.",
   "Le logo doit être une image PNG, JPG ou WebP.": "The logo must be a PNG, JPG or WebP image.",
