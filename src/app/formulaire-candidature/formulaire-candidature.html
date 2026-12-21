@@ -134,6 +134,8 @@
           </div>
           }
 
+          <p class="regle-or"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ REGLE_OR | t: { plateforme: parametres.p().nom_plateforme } }}</p>
+
           <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold" [disabled]="envoiEnCours()">
             @if (envoiEnCours()) {
             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Envoi en cours…' | t }}

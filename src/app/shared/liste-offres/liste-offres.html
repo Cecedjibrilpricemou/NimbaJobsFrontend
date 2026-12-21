@@ -100,9 +100,16 @@
       </div>
       <!-- Le titre mène à la page publique de l'offre (partageable) -->
       <h3 class="titre-offre"><a [routerLink]="[lienOffre(), offre.id]" class="lien-etendu">{{ offre.titre | t }}</a></h3>
-      <p class="entreprise-offre">{{ offre.entreprise_nom }}</p>
+      <p class="entreprise-offre">
+        {{ offre.entreprise_nom }}
+        <!-- Lot Confiance : une offre visible vient d'une entreprise vérifiée (KYC) ou de l'équipe de la plateforme -->
+        @if (offre.entreprise_id) {
+        <i class="ri-shield-check-fill gs-verifiee" aria-hidden="true" [title]="'Entreprise vérifiée' | t"></i><span class="visually-hidden">{{ 'Entreprise vérifiée' | t }}</span>
+        }
+      </p>
       <ul class="infos-offre">
         <li><i class="ri-map-pin-line"></i> {{ offre | lieuOffre }}</li>
+        @if (offre.type !== 'bourse') { <li><i class="ri-money-dollar-circle-line"></i> {{ offre | remuneration }}</li> }
         <li><i class="ri-time-line"></i> {{ offre.duree }}</li>
         @if (infoExperience(offre.experience); as e) { <li><i class="ri-medal-line"></i> {{ e.court | t }}</li> }
         @if (offre.type === 'bourse' && libellesCouverture(offre.couverture).length) {

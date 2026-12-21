@@ -19,6 +19,8 @@ const LETTRE_MIN = 20;
 const LETTRE_MAX = 5000;
 
 import { LieuOffrePipe } from '../shared/lieu-offre';
+import { REGLE_OR } from '../shared/signalement';
+import { ParametresService } from '../services/parametres/parametres-service';
 
 /**
  * Formulaire "Postuler à une offre" (route protégée : étudiant connecté).
@@ -61,6 +63,9 @@ export class FormulaireCandidature implements OnInit {
   readonly baseOffre = this.dansEspace ? '/dashboardetudiant/offres' : '/offres';
 
   readonly infoTypeOffre = infoTypeOffre;
+  /** Lot Confiance : règle d'or rappelée juste avant l'envoi */
+  readonly REGLE_OR = REGLE_OR;
+  readonly parametres = inject(ParametresService);
   readonly tailleLisible = tailleLisible;
   readonly LETTRE_MIN = LETTRE_MIN;
   readonly LETTRE_MAX = LETTRE_MAX;

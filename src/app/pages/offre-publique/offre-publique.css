@@ -53,3 +53,22 @@ h1, h2 { font-family: var(--nj-police-titre); }
           text-decoration: none; }
 .retour i { font-size: 1.25rem; }
 .retour:hover { color: var(--nj-encre); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Lot Confiance : règle d'or et signalement ---------- */
+.regle-or { display: flex; gap: .5rem; align-items: flex-start; margin: 1rem 0 0; padding: .75rem .85rem; border-radius: 10px;
+            background: var(--nj-attente-fond); color: var(--nj-encre); font-size: .9rem; font-weight: 600; line-height: 1.45; }
+.regle-or i { color: var(--nj-attente); font-size: 1.1rem; line-height: 1.3; }
+.signaler { margin-top: 1rem; text-align: center; }
+.lien-signaler { display: inline-flex; align-items: center; gap: .35rem; border: 0; background: none; padding: .25rem; color: var(--nj-danger);
+                 font-weight: 700; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; }
+.lien-signaler:focus-visible { outline: 3px solid var(--nj-lien); outline-offset: 2px; border-radius: 6px; }
+@media (hover: hover) { .lien-signaler:hover { color: var(--nj-encre); } }
+.fenetre-signalement fieldset { border: 0; margin: 0; padding: 0; }
+.motifs { display: grid; gap: .5rem; }
+.motif { display: flex; gap: .65rem; align-items: flex-start; padding: .65rem .8rem; border: 1px solid var(--nj-bordure); border-radius: 10px; cursor: pointer; }
+.motif input { margin-top: .3rem; accent-color: var(--nj-encre); }
+.motif span { display: grid; gap: .1rem; }
+.motif small { color: var(--nj-encre-douce); font-size: .85rem; }
+.motif.choisi { border-color: var(--nj-encre); background: var(--gs-teinte); }
+.motif:has(input:focus-visible) { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
+@media (hover: hover) { .motif:hover { border-color: var(--nj-encre); } }

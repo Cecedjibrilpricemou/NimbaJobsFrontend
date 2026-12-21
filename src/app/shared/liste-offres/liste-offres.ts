@@ -5,7 +5,7 @@ import { TPipe } from '../preferences/traduction';
 import { OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../statut-offre';
 import { EXPERIENCES, infoExperience, infoTypeOffre, libellesCouverture, TypeOffre, TYPES_OFFRE } from '../type-offre';
-import { infoMode, LieuOffrePipe, MODES_TRAVAIL } from '../lieu-offre';
+import { infoMode, LieuOffrePipe, MODES_TRAVAIL, RemunerationPipe } from '../lieu-offre';
 import { FiltresOffres } from './filtres-offres';
 
 /**
@@ -16,7 +16,7 @@ import { FiltresOffres } from './filtres-offres';
  */
 @Component({
   selector: 'app-liste-offres',
-  imports: [TPipe, RouterLink, DatePipe, LieuOffrePipe],
+  imports: [TPipe, RouterLink, DatePipe, LieuOffrePipe, RemunerationPipe],
   templateUrl: './liste-offres.html',
   styleUrl: './liste-offres.css',
 })

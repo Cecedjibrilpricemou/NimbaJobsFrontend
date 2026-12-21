@@ -7,6 +7,7 @@ import { OffreService } from '../../services/offre/offre-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { Confirmation } from '../../shared/confirmation/confirmation';
 import { infoStatutOffre } from '../../shared/statut-offre';
+import { infoModeration } from '../../shared/signalement';
 import { infoTypeOffre } from '../../shared/type-offre';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { LieuOffrePipe } from '../../shared/lieu-offre';
@@ -37,6 +38,8 @@ export class Offre implements OnInit {
   readonly aSupprimer = signal<OffreModel | null>(null);
   readonly suppression = signal(false);
   readonly infoStatutOffre = infoStatutOffre;
+  /** Lot Confiance : offre en vérification ou retirée par l'équipe */
+  readonly infoModeration = infoModeration;
   readonly infoTypeOffre = infoTypeOffre;
 
   readonly filtres = [

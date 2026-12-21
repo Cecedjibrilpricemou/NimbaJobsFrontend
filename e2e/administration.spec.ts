@@ -116,6 +116,8 @@ test.describe('Administration', () => {
     await page.locator('#date_fin').fill('2027-03-10');
     await page.locator('#duree').fill('6 mois');
     await page.locator('#description').fill('Appui au suivi des projets et à la rédaction des rapports.');
+    // Lot Confiance : la rémunération est obligatoire (ici « À négocier »)
+    await page.locator('label[for=remuneration-a_negocier]').click();
     await page.locator('#lien_candidature').fill('http://exemple.org/postuler');
     await page.getByRole('button', { name: /Publier l'offre/ }).click();
     await expect(page.getByText('Indiquez une adresse complète qui commence par https://')).toBeVisible();
@@ -123,7 +125,8 @@ test.describe('Administration', () => {
     await page.locator('#lien_candidature').fill('https://exemple.org/postuler');
     await page.getByRole('button', { name: /Publier l'offre/ }).click();
     await expect.poll(() => envoi).not.toBeNull();
-    expect(envoi).toMatchObject({ organisme: 'Fondation Exemple', lien_candidature: 'https://exemple.org/postuler', titre: 'Assistant de programme' });
+    expect(envoi).toMatchObject({ organisme: 'Fondation Exemple', lien_candidature: 'https://exemple.org/postuler', titre: 'Assistant de programme',
+      remuneration: 'a_negocier', salaire: null, devise: null });
     expect(envoi).not.toHaveProperty('mode_candidature');
     await expect(page).toHaveURL(/\/admin\/offre$/);
   });

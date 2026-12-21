@@ -1,0 +1,114 @@
+<h2 class="gs-titre-page">{{ 'Signalements' | t }}</h2>
+<p class="gs-sous-titre">{{ 'Offres signalées par les candidats ou bloquées par la détection automatique. Rien n\'est remis en ligne sans votre décision.' | t }}</p>
+
+<div class="gs-filtres mb-3" role="tablist" [aria-label]="'Signalements' | t">
+  <button type="button" role="tab" [class.actif]="onglet() === 'a_traiter'" [attr.aria-selected]="onglet() === 'a_traiter'" (click)="ouvrir('a_traiter')">
+    {{ 'À traiter' | t }} @if (aTraiter() !== null) { <span class="compteur">{{ aTraiter() }}</span> }
+  </button>
+  <button type="button" role="tab" [class.actif]="onglet() === 'traitees'" [attr.aria-selected]="onglet() === 'traitees'" (click)="ouvrir('traitees')">{{ 'Traitées' | t }}</button>
+  <button type="button" role="tab" [class.actif]="onglet() === 'signaux'" [attr.aria-selected]="onglet() === 'signaux'" (click)="ouvrir('signaux')">{{ 'Signaux d\'arnaque' | t }}</button>
+</div>
+
+@if (chargement()) {
+<div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+} @else if (onglet() === 'signaux') {
+
+<!-- Liste des signaux : jamais affichée au public ni aux entreprises -->
+<section class="gs-carte p-3 p-md-4">
+  <h3 class="h6 fw-bold mb-1">{{ 'Mots et expressions qui bloquent une offre' | t }}</h3>
+  <p class="petit mb-3">{{ 'Une offre qui contient l\'un de ces signaux n\'est pas publiée : elle attend votre vérification. Les accents et les majuscules sont ignorés. Un numéro de téléphone écrit près d\'un mot comme « payer » ou « frais » est aussi détecté.' | t }}</p>
+  <label for="signaux" class="form-label fw-semibold">{{ 'Un signal par ligne' | t }} <small class="fw-normal petit">({{ nombreSignaux() }})</small></label>
+  <textarea id="signaux" class="form-control signaux" rows="14" [value]="texteSignaux()" (input)="texteSignaux.set($any($event.target).value)"></textarea>
+  <p class="petit mt-2 mb-0"><i class="ri-lock-line me-1" aria-hidden="true"></i>{{ 'Cette liste reste confidentielle : les escrocs ne doivent pas savoir quels mots éviter.' | t }}</p>
+  <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+    <button type="button" class="btn btn-light border" (click)="remettreDefauts()">{{ 'Remettre la liste de départ' | t }}</button>
+    <button type="button" class="btn btn-primary" [disabled]="enregistrementSignaux()" (click)="enregistrerSignaux()">
+      @if (enregistrementSignaux()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+      {{ 'Enregistrer la liste' | t }}
+    </button>
+  </div>
+</section>
+
+} @else if (!offres().length) {
+<div class="gs-carte gs-vide">
+  <i class="ri-shield-check-line"></i>
+  <p class="mb-0">{{ (onglet() === 'a_traiter' ? 'Aucune offre à vérifier pour le moment.' : 'Aucune décision prise pour le moment.') | t }}</p>
+</div>
+} @else {
+@for (o of offres(); track o.id) {
+<article class="gs-carte p-3 p-md-4 mb-3">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <span [class]="infoTypeOffre(o.type).badge"><i [class]="infoTypeOffre(o.type).icone"></i>{{ infoTypeOffre(o.type).libelle | t }}</span>
+    @if (infoModeration(o.moderation); as m) { <span [class]="m.badge"><i [class]="m.icone" aria-hidden="true"></i> {{ m.libelle | t }}</span> }
+    @else { <span class="badge-statut badge-acceptee"><i class="ri-checkbox-circle-line" aria-hidden="true"></i> {{ 'En ligne' | t }}</span> }
+    <small class="petit ms-auto">{{ 'Publiée le' | t }} {{ o.created_at | date: 'd MMM yyyy' }}</small>
+  </div>
+  <h3 class="h5 fw-bold mb-1">{{ o.titre }}</h3>
+  <p class="mb-2">
+    @if (o.entreprise) {
+    <a [routerLink]="['/admin/entreprises', o.entreprise.user_id]">{{ o.recruteur }}</a>
+    <span class="petit"> · {{ o.entreprise.offres_retirees }} {{ 'offre(s) déjà retirée(s)' | t }} · {{ o.entreprise.signalements_recus }} {{ 'signalement(s) reçu(s)' | t }}</span>
+    } @else {
+    {{ o.recruteur }} <span class="petit">· {{ 'offre publiée par l\'équipe pour un organisme' | t }}</span>
+    }
+  </p>
+
+  @if (o.moderation_motif) {
+  <p class="motif-blocage"><i class="ri-alarm-warning-line" aria-hidden="true"></i> {{ o.moderation_motif }}</p>
+  }
+
+  <details class="mb-2">
+    <summary>{{ 'Lire la description' | t }}</summary>
+    <p class="description mt-2 mb-0">{{ o.description }}</p>
+  </details>
+
+  @if (o.signalements.length) {
+  <h4 class="h6 fw-bold mt-3 mb-2">{{ 'Signalements' | t }} ({{ o.signalements.length }})</h4>
+  <ul class="signalements">
+    @for (s of o.signalements; track s.id) {
+    <li>
+      <strong>{{ s.libelle | t }}</strong>
+      @if (s.statut === 'traite') { <span class="petit"> · {{ 'traité' | t }}</span> }
+      @if (s.precision) { <p class="mb-1">« {{ s.precision }} »</p> }
+      <small class="petit">{{ s.auteur ?? ('compte supprimé' | t) }} · {{ s.created_at | date: 'd MMM yyyy, HH:mm' }}</small>
+    </li>
+    }
+  </ul>
+  }
+
+  @if (onglet() === 'traitees') {
+  <p class="petit mb-0 mt-2"><i class="ri-history-line me-1" aria-hidden="true"></i>{{ 'Décision' | t }} : <strong>{{ libelleDecision(o.moderation_decision) | t }}</strong>
+    @if (o.moderation_decide_le) { · {{ o.moderation_decide_le | date: 'd MMM yyyy, HH:mm' }} }</p>
+  } @else {
+  @if (suspensionOuverte() === o.id) {
+  <div class="suspension mt-3">
+    <label class="form-label fw-semibold" [for]="'motif-' + o.id">{{ 'Motif de la suspension (envoyé à l\'entreprise)' | t }} <span class="text-danger">*</span></label>
+    <textarea [id]="'motif-' + o.id" class="form-control mb-2" rows="2" maxlength="1000" [value]="motifSuspension()" (input)="motifSuspension.set($any($event.target).value)"></textarea>
+    <p class="petit mb-2">{{ 'Toutes les offres de l\'entreprise disparaissent du site. Elle pourra renvoyer ses documents pour être vérifiée à nouveau.' | t }}</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-danger btn-sm" [disabled]="!motifSuspension().trim() || enCours() === o.id" (click)="decider(o, 'suspendre')">
+        @if (enCours() === o.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+        {{ 'Confirmer la suspension' | t }}
+      </button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="suspensionOuverte.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  </div>
+  } @else {
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    @for (d of DECISIONS; track d.valeur) {
+    @if (d.valeur !== 'suspendre' || o.entreprise) {
+    <button type="button" [class]="'btn btn-sm ' + d.classe" [disabled]="enCours() === o.id" (click)="decider(o, d.valeur)">
+      @if (enCours() === o.id && d.valeur !== 'suspendre') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i [class]="d.icone + ' me-1'" aria-hidden="true"></i> }
+      {{ d.libelle | t }}@if (d.valeur === 'suspendre') {…}
+    </button>
+    }
+    }
+  </div>
+  @if (o.moderation === 'en_verification' && !o.signalements.length) {
+  <p class="petit mt-2 mb-0">{{ 'Si l\'offre est honnête, « Rétablir » la met en ligne et ces mots ne la bloqueront plus lors des prochaines modifications.' | t }}</p>
+  }
+  }
+  }
+</article>
+}
+}

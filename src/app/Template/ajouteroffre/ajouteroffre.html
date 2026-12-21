@@ -91,12 +91,12 @@
     </div>
     }
 
-    <div class="col-12" [class.col-md-3]="!bourse" [class.col-md-4]="bourse">
+    <div class="col-12 col-md-4">
       <label for="date_debut" class="form-label fw-semibold">{{ (bourse ? 'Ouverture des candidatures' : 'Début') | t }} <span class="text-danger">*</span></label>
       <input id="date_debut" type="date" class="form-control" formControlName="date_debut" [class.is-invalid]="invalide('date_debut')">
       <div class="invalid-feedback">{{ 'Date obligatoire.' | t }}</div>
     </div>
-    <div class="col-12" [class.col-md-3]="!bourse" [class.col-md-4]="bourse">
+    <div class="col-12 col-md-4">
       <label for="date_fin" class="form-label fw-semibold">{{ (bourse ? 'Date limite de candidature' : 'Fin') | t }} <span class="text-danger">*</span></label>
       <input id="date_fin" type="date" class="form-control" formControlName="date_fin"
         [class.is-invalid]="invalide('date_fin') || (formajoutoffre.hasError('datesIncoherentes') && formajoutoffre.get('date_fin')?.touched)">
@@ -104,24 +104,49 @@
         {{ formajoutoffre.hasError('datesIncoherentes') ? 'La fin doit être après le début.' : 'Date obligatoire.' }}
       </div>
     </div>
-    <div class="col-12" [class.col-md-3]="!bourse" [class.col-md-4]="bourse">
+    <div class="col-12 col-md-4">
       <label for="duree" class="form-label fw-semibold">{{ (bourse ? 'Durée de la bourse' : 'Durée') | t }} <span class="text-danger">*</span></label>
       <input id="duree" type="text" class="form-control" formControlName="duree" [class.is-invalid]="invalide('duree')"
         [placeholder]="(bourse ? 'Ex : 2 ans' : 'Ex : 3 mois, CDI') | t" maxlength="10">
       <div class="invalid-feedback">{{ 'Durée obligatoire (10 caractères max).' | t }}</div>
     </div>
     @if (!bourse) {
-    <div class="col-md-3">
-      <label for="salaire" class="form-label fw-semibold">{{ libelleRemuneration }}</label>
-      <div class="input-group">
-        <input id="salaire" type="number" min="0" step="1000" class="form-control" formControlName="salaire"
-          [class.is-invalid]="invalide('salaire')" [placeholder]="'Facultatif' | t">
-        <select class="form-select flex-grow-0 w-auto" formControlName="devise" [aria-label]="'Devise' | t">
-          @for (d of DEVISES; track d) { <option [value]="d">{{ libelleDevise(d) === d ? d : libelleDevise(d) + ' (' + d + ')' }}</option> }
-        </select>
+    <!-- Lot Confiance : la rémunération est toujours affichée clairement aux candidats -->
+    <div class="col-12">
+      <span class="form-label fw-semibold d-block" id="libelle-remuneration">{{ libelleRemuneration | t }} <span class="text-danger">*</span></span>
+      <div class="gs-choix" role="radiogroup" aria-labelledby="libelle-remuneration">
+        @for (c of choixRemuneration; track c.valeur) {
+        <input type="radio" [id]="'remuneration-' + c.valeur" formControlName="remuneration" [value]="c.valeur">
+        <label [for]="'remuneration-' + c.valeur"><i [class]="c.icone" aria-hidden="true"></i>{{ c.libelle | t }}</label>
+        }
       </div>
-      <div class="invalid-feedback d-block" [class.d-none]="!invalide('salaire')">{{ 'Montant invalide.' | t }}</div>
+      @if (invalide('remuneration')) { <div class="invalid-feedback d-block">{{ 'Indiquez la rémunération : un montant, une fourchette ou « À négocier ».' | t }}</div> }
     </div>
+    @if (parMontant) {
+    <div class="col-6 col-md-3">
+      <label for="salaire" class="form-label fw-semibold">{{ 'Montant' | t }} <span class="text-danger">*</span></label>
+      <input id="salaire" type="number" min="0" step="1000" class="form-control" formControlName="salaire" [class.is-invalid]="invalide('salaire')">
+      <div class="invalid-feedback">{{ 'Montant obligatoire.' | t }}</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="salaire_max" class="form-label fw-semibold">{{ 'Jusqu\'à' | t }} <small class="fw-normal" style="color: var(--gs-gris)">{{ 'facultatif' | t }}</small></label>
+      <input id="salaire_max" type="number" min="0" step="1000" class="form-control" formControlName="salaire_max"
+        [class.is-invalid]="invalide('salaire_max') || (formajoutoffre.hasError('fourchetteInversee') && formajoutoffre.get('salaire_max')?.touched)">
+      <div class="invalid-feedback">{{ 'Le haut de la fourchette doit être supérieur au montant.' | t }}</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="devise" class="form-label fw-semibold">{{ 'Devise' | t }}</label>
+      <select id="devise" class="form-select" formControlName="devise">
+        @for (d of DEVISES; track d) { <option [value]="d">{{ libelleDevise(d) === d ? d : libelleDevise(d) + ' (' + d + ')' }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="salaire_periode" class="form-label fw-semibold">{{ 'Période' | t }}</label>
+      <select id="salaire_periode" class="form-select" formControlName="salaire_periode">
+        @for (p of PERIODES_SALAIRE; track p.valeur) { <option [value]="p.valeur">{{ p.libelle | t }}</option> }
+      </select>
+    </div>
+    }
     } @else {
     <!-- Lot 3 : ce que couvre la bourse -->
     <div class="col-12">
