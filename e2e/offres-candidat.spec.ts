@@ -71,6 +71,24 @@ test.describe('Offres dans l\'espace candidat', () => {
     await expect(page.getByRole('link', { name: 'Retour à l\'offre' })).toHaveAttribute('href', '/dashboardetudiant/offres/102');
   });
 
+  test('postuler avec un nouveau CV : envoi suivi puis retour aux candidatures', async ({ page }) => {
+    let corps: string | null = null;
+    await simuler(page, {
+      ...API,
+      'GET /api/profile': { a_un_cv: false },
+      'POST /api/postuler': (route) => {
+        corps = route.request().postData();
+        return { statut: 201, corps: { message: 'Candidature envoyée.' } };
+      },
+    });
+    await page.goto('/dashboardetudiant/offres/102/postuler');
+    await page.locator('#lettre').fill('Je suis motivée par ce poste et disponible tout de suite.');
+    await page.locator('input[type="file"]').setInputFiles({ name: 'mon-cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 cv') });
+    await page.getByRole('button', { name: /Envoyer ma candidature/ }).click();
+    await expect.poll(() => corps).toContain('name="cv"');
+    await expect(page).toHaveURL(/\/dashboardetudiant\/candidature/);
+  });
+
   test('« Découvrir les offres » ne renvoie plus vers l\'accueil', async ({ page }) => {
     await simuler(page, { ...API, 'GET /api/candidature': [] });
     await page.goto('/dashboardetudiant/candidature');

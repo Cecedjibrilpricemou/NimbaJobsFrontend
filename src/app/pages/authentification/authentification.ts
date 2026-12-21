@@ -95,6 +95,7 @@ export class Authentification implements OnInit {
   onsubmit(): void {
     this.authentification.markAllAsTouched();
     this.erreur.set(null);
+    this.info.set(null);
     this.espaceAttendu.set(null);
     if (this.authentification.invalid || this.enCours()) return;
 
@@ -111,6 +112,11 @@ export class Authentification implements OnInit {
         // 429 et erreurs réseau sont déjà notifiés par l'intercepteur
         // Compte d'un autre portail (candidat <-> entreprise) : lien vers le bon
         if (err?.error?.espace_attendu) this.espaceAttendu.set(err.error.espace_attendu);
+        // Entreprise pas encore validée : ce n'est pas une erreur de saisie, on informe
+        if (['en_cours', 'a_completer', 'brouillon'].includes(err?.error?.statut_entreprise)) {
+          this.info.set(err.error.error ?? err.error.message);
+          return;
+        }
         if (err.status !== 429 && err.status !== 0) {
           this.erreur.set(err?.error?.error ?? err?.error?.message ?? 'Connexion impossible, veuillez réessayer.');
         }

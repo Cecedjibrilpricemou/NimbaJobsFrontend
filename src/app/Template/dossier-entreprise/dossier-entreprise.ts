@@ -1,8 +1,10 @@
 import { TPipe } from '../../shared/preferences/traduction';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpEventType } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { KycService } from '../../services/kyc/kyc-service';
 import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
@@ -11,10 +13,10 @@ import {
 } from '../../models/kyc/kyc-model';
 import { ETAPES_DOSSIER, etapeDuStatut, ouvrirFichier } from '../../shared/kyc/kyc-commun';
 import { PAYS } from '../../shared/profil-candidat';
+import { erreurPiece, pourcentageEnvoi, reduirePhoto } from '../../shared/envoi-fichier';
 
 const TELEPHONE = /^\+?[0-9 ]{8,20}$/;
 const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
-const TYPES_ACCEPTES = ['application/pdf', 'image/jpeg', 'image/png'];
 
 import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
 
@@ -24,10 +26,14 @@ import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
  * complète ses informations légales, dépose ses pièces (PDF, JPG ou PNG,
  * 5 Mo max) et soumet son dossier. Elle y suit ensuite l'examen : pièces
  * conformes / à remplacer, compléments demandés, décision et historique.
+ *
+ * Mode « lien » (/pro/completer/:jeton) : l'entreprise n'a pas encore accès à
+ * son espace ; elle complète son dossier avec le lien personnel reçu par email
+ * (valable 7 jours), sans se connecter.
  */
 @Component({
   selector: 'app-dossier-entreprise',
-  imports: [TPipe, DatePipe, ReactiveFormsModule, MesDonnees],
+  imports: [TPipe, DatePipe, ReactiveFormsModule, MesDonnees, RouterLink],
   templateUrl: './dossier-entreprise.html',
   styleUrl: '../../shared/kyc/kyc.css',
 })
@@ -37,6 +43,9 @@ export class DossierEntreprise implements OnInit {
   private router = inject(Router);
   private notifications = inject(NotificationService);
   private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
+  /** Jeton du lien personnel reçu par email ; absent dans l'espace connecté */
+  readonly lien = inject(ActivatedRoute).snapshot.paramMap.get('jeton') ?? undefined;
 
   readonly ETAPES = ETAPES_DOSSIER;
   readonly FORMES = FORMES_JURIDIQUES;
@@ -50,6 +59,11 @@ export class DossierEntreprise implements OnInit {
   readonly erreurChargement = signal(false);
   /** Type de pièce en cours d'envoi */
   readonly envoi = signal<string | null>(null);
+  /** Pourcentage envoyé de la pièce en cours (null : préparation de la photo) */
+  readonly progression = signal<number | null>(null);
+  /** Le lien personnel a expiré ou le dossier a déjà été envoyé */
+  readonly lienExpire = signal<string | null>(null);
+  private envoiEnCours?: Subscription;
   readonly soumission = signal(false);
   readonly edition = signal(false);
   readonly enregistrement = signal(false);
@@ -89,6 +103,7 @@ export class DossierEntreprise implements OnInit {
   readonly requis = computed(() => identifiantsRequis(this.formeEditee()));
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.envoiEnCours?.unsubscribe());
     this.charger();
     this.form.controls.forme_juridique.valueChanges.subscribe((f) => this.formeEditee.set(f));
   }
@@ -96,9 +111,12 @@ export class DossierEntreprise implements OnInit {
   charger(): void {
     this.chargement.set(true);
     this.erreurChargement.set(false);
-    this.kyc.monDossier().subscribe({
+    this.kyc.monDossier(this.lien).subscribe({
       next: (d) => this.recevoir(d),
-      error: () => { this.chargement.set(false); this.erreurChargement.set(true); },
+      error: (err) => {
+        this.chargement.set(false);
+        if (!this.verifierLien(err)) this.erreurChargement.set(true);
+      },
     });
   }
 
@@ -106,7 +124,14 @@ export class DossierEntreprise implements OnInit {
     this.dossier.set(d);
     this.chargement.set(false);
     // Le statut affiché dans le menu suit celui du dossier (ex. validé entre-temps)
-    this.auth.majStatutEntreprise(d.entreprise.statut);
+    if (!this.lien) this.auth.majStatutEntreprise(d.entreprise.statut);
+  }
+
+  /** Lien expiré (410) : affiche l'explication à la place du dossier */
+  private verifierLien(err: any): boolean {
+    if (!this.lien || err?.status !== 410) return false;
+    this.lienExpire.set(err?.error?.message ?? "Ce lien n'est plus valable.");
+    return true;
   }
 
   allerAuTableauDeBord(): void {
@@ -114,43 +139,67 @@ export class DossierEntreprise implements OnInit {
   }
 
   // ---------- Pièces ----------
-  deposer(piece: PieceKyc, evenement: Event): void {
+  async deposer(piece: PieceKyc, evenement: Event): Promise<void> {
     const champ = evenement.target as HTMLInputElement;
-    const fichier = champ.files?.[0];
+    const original = champ.files?.[0];
     champ.value = ''; // permet de redéposer le même fichier
-    if (!fichier) return;
-    if (!TYPES_ACCEPTES.includes(fichier.type)) {
-      this.notifications.erreur('Format non accepté : PDF, JPG ou PNG uniquement.');
-      return;
-    }
-    if (fichier.size > 5 * 1024 * 1024) {
-      this.notifications.erreur('Le fichier ne doit pas dépasser 5 Mo.');
-      return;
-    }
+    if (!original) return;
+    const probleme = erreurPiece(original);
+    if (probleme) { this.notifications.erreur(probleme); return; }
     this.envoi.set(piece.type);
-    this.kyc.deposer(piece.type, fichier).subscribe({
-      next: () => { this.envoi.set(null); this.notifications.succes(`${piece.libelle} : pièce enregistrée.`); this.recharger(); },
-      error: (err) => { this.envoi.set(null); this.notifications.erreur(this.messageErreur(err, "L'envoi a échoué.")); },
+    this.progression.set(null);
+    // Photo allégée dans le téléphone avant l'envoi (les PDF partent tels quels)
+    const fichier = await reduirePhoto(original);
+    if (this.envoi() !== piece.type) return; // annulé pendant la préparation
+    this.progression.set(0);
+    this.envoiEnCours = this.kyc.deposer(piece.type, fichier, this.lien).subscribe({
+      next: (ev) => {
+        const pourcent = pourcentageEnvoi(ev);
+        if (pourcent !== null) this.progression.set(pourcent);
+        if (ev.type !== HttpEventType.Response) return;
+        this.finEnvoi();
+        this.notifications.succes(`${piece.libelle} : pièce enregistrée.`);
+        this.recharger();
+      },
+      error: (err) => {
+        this.finEnvoi();
+        if (!this.verifierLien(err)) this.notifications.erreur(this.messageErreur(err, "L'envoi a échoué. Vérifiez votre connexion et réessayez."));
+      },
     });
+  }
+
+  /** Arrête l'envoi en cours (connexion trop lente, mauvais fichier…) */
+  annulerEnvoi(): void {
+    this.envoiEnCours?.unsubscribe();
+    this.finEnvoi();
+  }
+
+  private finEnvoi(): void {
+    this.envoi.set(null);
+    this.progression.set(null);
+    this.envoiEnCours = undefined;
   }
 
   retirer(piece: PieceKyc): void {
     this.envoi.set(piece.type);
-    this.kyc.retirer(piece.type).subscribe({
+    this.kyc.retirer(piece.type, this.lien).subscribe({
       next: () => { this.envoi.set(null); this.recharger(); },
-      error: (err) => { this.envoi.set(null); this.notifications.erreur(this.messageErreur(err, 'Impossible de retirer la pièce.')); },
+      error: (err) => {
+        this.envoi.set(null);
+        if (!this.verifierLien(err)) this.notifications.erreur(this.messageErreur(err, 'Impossible de retirer la pièce.'));
+      },
     });
   }
 
   voir(piece: PieceKyc): void {
-    this.kyc.maPiece(piece.type).subscribe({
+    this.kyc.maPiece(piece.type, this.lien).subscribe({
       next: (f) => ouvrirFichier(f),
       error: () => this.notifications.erreur("Impossible d'ouvrir la pièce."),
     });
   }
 
   private recharger(): void {
-    this.kyc.monDossier().subscribe((d) => this.recevoir(d));
+    this.kyc.monDossier(this.lien).subscribe({ next: (d) => this.recevoir(d), error: (err) => this.verifierLien(err) });
   }
 
   // ---------- Informations ----------
@@ -187,9 +236,12 @@ export class DossierEntreprise implements OnInit {
     this.kyc.modifier({
       ...v, site_web: vide(v.site_web), rccm: vide(v.rccm),
       nif: vide(v.nif), numero_agrement: r.agrement ? vide(v.numero_agrement) : null,
-    }).subscribe({
+    }, this.lien).subscribe({
       next: (rep) => { this.enregistrement.set(false); this.edition.set(false); this.recevoir(rep.dossier); this.notifications.succes(rep.message); },
-      error: (err) => { this.enregistrement.set(false); this.erreurInfos.set(this.messageErreur(err, "L'enregistrement a échoué.")); },
+      error: (err) => {
+        this.enregistrement.set(false);
+        if (!this.verifierLien(err)) this.erreurInfos.set(this.messageErreur(err, "L'enregistrement a échoué."));
+      },
     });
   }
 
@@ -197,9 +249,12 @@ export class DossierEntreprise implements OnInit {
   soumettre(): void {
     if (!this.pret() || this.soumission()) return;
     this.soumission.set(true);
-    this.kyc.soumettre().subscribe({
+    this.kyc.soumettre(this.lien).subscribe({
       next: (rep) => { this.soumission.set(false); this.recevoir(rep.dossier); this.notifications.succes(rep.message); window.scrollTo({ top: 0, behavior: 'smooth' }); },
-      error: (err) => { this.soumission.set(false); this.notifications.erreur(this.messageErreur(err, "L'envoi du dossier a échoué.")); },
+      error: (err) => {
+        this.soumission.set(false);
+        if (!this.verifierLien(err)) this.notifications.erreur(this.messageErreur(err, "L'envoi du dossier a échoué."));
+      },
     });
   }
 

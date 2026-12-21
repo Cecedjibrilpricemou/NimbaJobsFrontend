@@ -107,6 +107,7 @@ export interface DemandeOtp {
 }
 
 export type TokenUser = {
+    /** Absent pour une entreprise pas encore validée (voir verification_entreprise) */
     access_token: string
     expires_in: string | number
     role: string;
@@ -115,4 +116,7 @@ export type TokenUser = {
     statut_entreprise?: string | null;
     /** Conditions d'utilisation à accepter (nouvelle version ou compte ancien) */
     cgu_a_accepter?: boolean;
+    /** Entreprise non validée : le code a seulement vérifié l'email, pas de connexion */
+    verification_entreprise?: boolean;
+    message?: string;
 }

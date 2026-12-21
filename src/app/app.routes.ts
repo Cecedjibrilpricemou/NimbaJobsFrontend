@@ -24,6 +24,8 @@ export const routes: Routes = [
     { path: 'inscriptionEntreprise', redirectTo: 'pro/inscription' },
     // KYC : lien "Compléter mon dossier" des emails envoyés aux entreprises
     { path: 'pro/dossier', redirectTo: 'entreprisedashboard/dossier' },
+    // Lien personnel envoy� par email pour compl�ter le dossier, sans connexion (7 jours)
+    { path: 'pro/completer/:jeton', loadComponent: () => import('./pages/completer-dossier/completer-dossier').then(m => m.CompleterDossier) },
     // Double authentification : saisie du code reçu par email après la connexion
     { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },

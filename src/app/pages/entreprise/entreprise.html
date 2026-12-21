@@ -214,13 +214,59 @@
       </label>
       @if (!representant()) {
       <div class="auth-alerte info mb-3"><i class="ri-information-line"></i>
-        <span>{{ 'Vous déposerez un' | t }} <strong>{{ 'mandat signé' | t }}</strong> {{ '(ou une attestation d\'emploi) du représentant légal dans votre dossier.' | t }}</span></div>
+        <span>{{ 'Vous joindrez un' | t }} <strong>{{ 'mandat signé' | t }}</strong> {{ '(ou une attestation d\'emploi) du représentant légal à l\'étape suivante.' | t }}</span></div>
       }
     </div>
     }
 
-    <!-- 3. Accès -->
+    <!-- 3. Pièces justificatives -->
     @if (etape() === 2) {
+    <div class="pieces">
+      <p class="auth-section">{{ 'Pièces justificatives' | t }}</p>
+      <p class="pieces-intro">{{ 'Notre équipe les vérifie avant d\'ouvrir votre compte. Formats PDF, JPG ou PNG, 5 Mo au plus.' | t }}</p>
+      <div class="pieces-conseil"><i class="ri-camera-line" aria-hidden="true"></i>
+        <span>{{ 'Une photo nette, bien éclairée, suffit. Elle est allégée sur votre téléphone avant l\'envoi.' | t }}</span></div>
+      @if (forme() === 'informel') {
+      <div class="auth-alerte info mb-3"><i class="ri-information-line"></i>
+        <span>{{ 'Activité sans registre du commerce : votre pièce d\'identité et une photo de votre lieu d\'activité suffisent.' | t }}</span></div>
+      }
+
+      <ul class="pieces-liste">
+        @for (type of attendues().concat(facultatives()); track type) {
+        @let piece = pieces()[type];
+        @let facultative = !attendues().includes(type);
+        <li class="piece" [class.prete]="!!piece">
+          <i class="piece-icone" [class]="piece ? 'ri-checkbox-circle-fill' : PIECES[type].icone" aria-hidden="true"></i>
+          <div class="piece-texte">
+            <strong>{{ PIECES[type].libelle | t }} @if (facultative) { <small class="fw-normal">{{ 'facultatif' | t }}</small> }</strong>
+            @if (piece) {
+            <small class="piece-fichier">{{ piece.fichier.name }} · {{ taille(piece.fichier.size) }}
+              @if (piece.origine > piece.fichier.size) { <span>({{ 'allégée, au départ' | t }} {{ taille(piece.origine) }})</span> }</small>
+            } @else if (preparation() === type) {
+            <small><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Préparation de la photo…' | t }}</small>
+            } @else {
+            <small>{{ PIECES[type].aide | t }}</small>
+            }
+          </div>
+          <div class="piece-actions">
+            <label class="piece-bouton" [attr.for]="'piece-' + type">
+              <i [class]="piece ? 'ri-refresh-line' : 'ri-upload-2-line'" aria-hidden="true"></i>
+              {{ (piece ? 'Changer' : 'Joindre') | t }}</label>
+            <input class="visually-hidden" type="file" [id]="'piece-' + type" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              [attr.aria-label]="PIECES[type].libelle | t" (change)="choisirPiece(type, $event)" [disabled]="!!preparation()">
+            @if (piece) {
+            <button type="button" class="piece-retirer" (click)="retirerPiece(type)" [attr.aria-label]="'Retirer' | t">
+              <i class="ri-close-line" aria-hidden="true"></i></button>
+            }
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+    }
+
+    <!-- 4. Accès -->
+    @if (etape() === 3) {
     <div formGroupName="acces">
       <p class="auth-section">{{ 'Accès à l\'espace professionnel' | t }}</p>
       <div class="auth-champ">
@@ -253,18 +299,34 @@
         }
       </div>
       <div class="auth-alerte info mb-3"><i class="ri-shield-check-line"></i>
-        <span>{{ 'Après la vérification de votre email, vous déposerez vos pièces (registre du commerce, numéro fiscal, pièce d\'identité…) puis notre équipe validera votre compte.' | t }}</span></div>
+        <span>{{ 'Après la vérification de votre email, notre équipe examine votre dossier sous 48 h. Vous pourrez vous connecter dès la validation.' | t }}</span></div>
     </div>
     }
 
-    @if (etape() === 2) {
-    <label class="auth-case" [class.invalide]="invalide('acces', 'cgu')">
-      <input type="checkbox" formControlName="cgu">
-      <span>{{ 'J\'accepte les' | t }} <a routerLink="/conditions" target="_blank">{{ 'conditions d\'utilisation' | t }}</a>
-        {{ 'et la' | t }} <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a>.
-        <small>{{ 'Vous pourrez télécharger vos données ou supprimer votre compte à tout moment.' | t }}</small></span>
-    </label>
-    @if (invalide('acces', 'cgu')) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> {{ 'Cochez la case pour créer votre compte.' | t }}</div> }
+    @if (etape() === 3) {
+    <!-- La case fait partie du groupe « acces » : sans formGroupName, elle ne serait reliée à rien -->
+    <div formGroupName="acces">
+      <label class="auth-case" [class.invalide]="invalide('acces', 'cgu')">
+        <input type="checkbox" formControlName="cgu">
+        <span>{{ 'J\'accepte les' | t }} <a routerLink="/conditions" target="_blank">{{ 'conditions d\'utilisation' | t }}</a>
+          {{ 'et la' | t }} <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a>.
+          <small>{{ 'Vous pourrez télécharger vos données ou supprimer votre compte à tout moment.' | t }}</small></span>
+      </label>
+      @if (invalide('acces', 'cgu')) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> {{ 'Cochez la case pour créer votre compte.' | t }}</div> }
+    </div>
+    }
+
+    @if (progression() !== null) {
+    <div class="envoi" aria-live="polite">
+      <div class="envoi-barre" role="progressbar" [attr.aria-valuenow]="progression()" aria-valuemin="0" aria-valuemax="100"
+        [attr.aria-label]="'Envoi du dossier' | t"><span [style.width.%]="progression()"></span></div>
+      <div class="envoi-ligne">
+        <small>{{ progression()! < 100 ? ('Envoi du dossier : {p} %' | t: { p: progression() }) : ('Enregistrement…' | t) }}</small>
+        @if (progression()! < 100) {
+        <button type="button" class="envoi-annuler" (click)="annulerEnvoi()">{{ 'Annuler l\'envoi' | t }}</button>
+        }
+      </div>
+    </div>
     }
 
     <div class="auth-navigation">
@@ -275,7 +337,7 @@
       <button type="submit" class="auth-bouton" [disabled]="envoiEnCours()">
         @if (envoiEnCours()) {
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Envoi…' | t }}
-        } @else if (etape() < 2) {
+        } @else if (etape() < DERNIERE) {
         {{ 'Continuer' | t }}
         } @else {
         {{ 'Créer mon compte' | t }}

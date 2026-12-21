@@ -166,6 +166,18 @@
 
           <p class="regle-or"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ REGLE_OR | t: { plateforme: parametres.p().nom_plateforme } }}</p>
 
+          @if (progression() !== null) {
+          <div class="envoi-candidature" aria-live="polite">
+            <div class="envoi-barre" role="progressbar" [attr.aria-valuenow]="progression()" aria-valuemin="0" aria-valuemax="100"
+              [attr.aria-label]="'Envoi de la candidature' | t"><span [style.width.%]="progression()"></span></div>
+            <div class="envoi-ligne">
+              <small>{{ progression()! < 100 ? ('Envoi : {p} %' | t: { p: progression() }) : ('Enregistrement…' | t) }}</small>
+              @if (progression()! < 100) {
+              <button type="button" class="btn btn-link btn-sm p-0" (click)="annulerEnvoi()">{{ 'Annuler l\'envoi' | t }}</button>
+              }
+            </div>
+          </div>
+          }
           <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold" [disabled]="envoiEnCours()">
             @if (envoiEnCours()) {
             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Envoi en cours…' | t }}

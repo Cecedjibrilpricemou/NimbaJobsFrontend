@@ -1,7 +1,19 @@
 <app-auth-layout accroche="Une dernière étape pour sécuriser votre compte."
   [arguments]="arguments">
 
-  @if (connexion(); as c) {
+  @if (verificationEntreprise(); as v) {
+  <div class="auth-icone" aria-hidden="true"><i [class]="v.statut === 'a_completer' ? 'ri-folder-warning-line' : 'ri-hourglass-2-line'"></i></div>
+  <h2 class="auth-titre">{{ (v.statut === 'a_completer' ? 'Il manque des pièces à votre dossier' : 'Compte en cours de vérification') | t }}</h2>
+  <p class="auth-sous-titre">{{ v.message | t }}</p>
+  @if (v.statut !== 'a_completer') {
+  <ol class="verification-suite">
+    <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> {{ 'Email confirmé et dossier envoyé.' | t }}</li>
+    <li><i class="ri-search-eye-line" aria-hidden="true"></i> {{ 'Notre équipe vérifie vos pièces sous 48 h.' | t }}</li>
+    <li><i class="ri-mail-check-line" aria-hidden="true"></i> {{ 'Vous recevez un email, puis vous pouvez vous connecter.' | t }}</li>
+  </ol>
+  }
+  <a routerLink="/" class="auth-bouton">{{ 'Retour à l\'accueil' | t }}</a>
+  } @else if (connexion(); as c) {
   <div class="auth-icone" aria-hidden="true"><i class="ri-mail-send-line"></i></div>
   <h2 class="auth-titre">{{ 'Vérifiez votre email' | t }}</h2>
   <p class="auth-sous-titre">
