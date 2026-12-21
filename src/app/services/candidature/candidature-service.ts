@@ -79,6 +79,11 @@ export class CandidatureService {
     return this.httpclient.put<CandidatureResponseModel>(`${this.urlbase}/candidature/${candidatureId}/statut`, donnees);
   }
 
+  /** Lot A2 : revenir sur une acceptation (motif obligatoire, envoyé au candidat ; le dossier est clos). */
+  annulerAcceptation(candidatureId: string | number, motif: string): Observable<CandidatureResponseModel> {
+    return this.httpclient.post<CandidatureResponseModel>(`${this.urlbase}/candidature/${candidatureId}/annuler-acceptation`, { motif });
+  }
+
   /** Refuser une candidature (entreprise / admin). */
   refuserCandidature(candidatureId: string): Observable<CandidatureResponseModel> {
     return this.httpclient.put<CandidatureResponseModel>(`${this.urlbase}/refusercandidatures/${candidatureId}`, {});

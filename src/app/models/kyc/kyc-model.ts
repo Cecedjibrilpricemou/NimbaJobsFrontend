@@ -1,6 +1,6 @@
 /** KYC entreprise : formes des données renvoyées par l'API ("Mon dossier" et back-office). */
 
-export type StatutDossier = 'brouillon' | 'en_cours' | 'a_completer' | 'valider' | 'annuler';
+export type StatutDossier = 'brouillon' | 'en_cours' | 'a_completer' | 'valider' | 'annuler' | 'bloque';
 export type StatutPiece = 'en_attente' | 'conforme' | 'non_conforme';
 
 export interface DocumentKyc {
@@ -151,6 +151,9 @@ export const ACTIONS_KYC: Partial<Record<string, { libelle: string; icone: strin
   complements_demandes: { libelle: 'Compléments demandés', icone: 'ri-question-answer-line' },
   validee: { libelle: 'Entreprise validée', icone: 'ri-shield-check-line' },
   refusee: { libelle: 'Demande refusée', icone: 'ri-forbid-line' },
+  suspendue: { libelle: 'Entreprise suspendue', icone: 'ri-lock-line' },
+  bloquee: { libelle: 'Entreprise bloquée', icone: 'ri-lock-line' },
+  debloquee: { libelle: 'Entreprise débloquée', icone: 'ri-lock-unlock-line' },
   pieces_purgees: { libelle: 'Pièces supprimées (délai de conservation)', icone: 'ri-delete-bin-6-line' },
 };
 
