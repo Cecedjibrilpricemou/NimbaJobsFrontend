@@ -22,8 +22,14 @@ export interface OffreModel {
     mode_travail?: 'sur_site' | 'hybride' | 'teletravail';
     duree: string;
     salaire: number;
+    /** Lot Confiance : montant (salaire = montant ou minimum), à négocier, non rémunéré ; null = ancienne offre */
+    remuneration?: 'montant' | 'a_negocier' | 'non_remunere' | null;
+    salaire_max?: number | string | null;
+    salaire_periode?: 'mois' | 'jour' | 'mission' | null;
     devise?: string | null;
     statut: string;
+    /** Lot Confiance : publiee, en_verification (cachée en attendant l'admin) ou retiree */
+    moderation?: 'publiee' | 'en_verification' | 'retiree';
     date_debut: string;
     date_fin: string;
     created_at: string;

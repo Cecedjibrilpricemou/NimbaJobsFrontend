@@ -52,7 +52,8 @@
             @else if (o.lien_candidature) { <div class="meta"><i class="ri-external-link-line"></i> {{ 'Lien externe' | t }}</div> }
           </td>
           <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</td>
-          <td><span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle | t }}</span></td>
+          <td><span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle | t }}</span>
+            @if (infoModeration(o.moderation); as m) { <span [class]="m.badge + ' mt-1'"><i [class]="m.icone" aria-hidden="true"></i> {{ m.libelle | t }}</span> }</td>
           <td class="text-end actions">
             @if (!o.entreprise_id) {
             <a [routerLink]="['/admin/offre/modifier', o.id]" class="gs-btn-action" [title]="'Modifier l\'offre' | t" [aria-label]="'Modifier l\'offre' | t"><i class="ri-edit-line"></i></a>

@@ -319,6 +319,7 @@
       </div>
       }
     </div>
+    <p class="regle-or"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ REGLE_OR | t: { plateforme: p().nom_plateforme } }}</p>
     <div class="copyright">© {{ annee }} {{ p().nom_plateforme }} {{ '— Tous droits réservés. ·' | t }} <a routerLink="/conditions">{{ 'Conditions d\'utilisation' | t }}</a> · <a routerLink="/confidentialite">{{ 'Confidentialité' | t }}</a></div>
   </div>
 </footer>

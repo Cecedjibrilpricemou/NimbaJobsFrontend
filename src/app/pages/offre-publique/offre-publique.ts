@@ -10,7 +10,10 @@ import { OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
 import { infoExperience, infoTypeOffre, libellesCouverture } from '../../shared/type-offre';
 import { EntetePublique } from '../../shared/entete-publique/entete-publique';
-import { infoMode, lieuOffre, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
+import { infoMode, lieuOffre, LieuOffrePipe, RemunerationPipe } from '../../shared/lieu-offre';
+import { MOTIFS_SIGNALEMENT, MotifSignalement, REGLE_OR } from '../../shared/signalement';
+import { SignalementService } from '../../services/signalement/signalement-service';
+import { messageErreurApi } from '../../shared/statut-candidature';
 import { Seo } from '../../shared/seo';
 import { jobPosting } from '../../shared/donnees-structurees';
 import { domaineLien, lienExterne, postuleAilleurs } from '../../shared/lien-candidature';
@@ -30,7 +33,7 @@ import { CandidatureModel } from '../../models/candidature/candidature-model';
  */
 @Component({
   selector: 'app-offre-publique',
-  imports: [TPipe, RouterLink, DatePipe, EntetePublique, LieuOffrePipe, MontantPipe],
+  imports: [TPipe, RouterLink, DatePipe, EntetePublique, LieuOffrePipe, RemunerationPipe],
   templateUrl: './offre-publique.html',
   styleUrl: './offre-publique.css',
   // Point 2 : rendue par le serveur pour les robots, redessinée dans le navigateur (session)
@@ -73,6 +76,62 @@ export class OffrePublique implements OnInit {
   );
   /** Candidature déjà envoyée par le candidat connecté pour cette offre */
   readonly maCandidature = signal<CandidatureModel | null>(null);
+
+  /* ---------- Lot Confiance : règle d'or et signalement ---------- */
+  readonly REGLE_OR = REGLE_OR;
+  readonly MOTIFS = MOTIFS_SIGNALEMENT;
+  private signalementService = inject(SignalementService);
+  /** Retour à cette offre après la connexion */
+  readonly retourConnexion = computed(() => ({ returnUrl: this.dansEspace ? `/dashboardetudiant/offres/${this.offre()?.id ?? ''}` : `/offres/${this.offre()?.id ?? ''}` }));
+  readonly fenetreSignalement = signal(false);
+  readonly motif = signal<MotifSignalement | null>(null);
+  readonly precision = signal('');
+  readonly envoiSignalement = signal(false);
+  readonly erreurSignalement = signal<string | null>(null);
+  /** Signalement envoyé pendant cette visite */
+  readonly signale = signal(false);
+
+  ouvrirSignalement(): void {
+    this.motif.set(null);
+    this.precision.set('');
+    this.erreurSignalement.set(null);
+    this.fenetreSignalement.set(true);
+  }
+
+  fermerSignalement(): void {
+    if (!this.envoiSignalement()) this.fenetreSignalement.set(false);
+  }
+
+  envoyerSignalement(): void {
+    const motif = this.motif();
+    const precision = this.precision().trim();
+    if (!motif) { this.erreurSignalement.set('Choisissez ce qui ne va pas.'); return; }
+    if (motif === 'autre' && !precision) { this.erreurSignalement.set('Expliquez en quelques mots ce qui ne va pas.'); return; }
+    const id = this.offre()?.id;
+    if (!id || this.envoiSignalement()) return;
+
+    this.envoiSignalement.set(true);
+    this.erreurSignalement.set(null);
+    this.signalementService.signaler(Number(id), motif, precision || null).subscribe({
+      next: (reponse) => {
+        this.envoiSignalement.set(false);
+        this.fenetreSignalement.set(false);
+        this.signale.set(true);
+        this.notifications.succes(reponse.message || 'Merci, votre signalement a été envoyé.');
+      },
+      error: (err) => {
+        this.envoiSignalement.set(false);
+        // Déjà signalée par cette personne : on le dit simplement et on ferme
+        if (err?.status === 409) {
+          this.fenetreSignalement.set(false);
+          this.signale.set(true);
+          this.notifications.info(messageErreurApi(err, 'Vous avez déjà signalé cette offre.'));
+          return;
+        }
+        this.erreurSignalement.set(messageErreurApi(err, "Le signalement n'a pas pu être envoyé. Réessayez."));
+      },
+    });
+  }
 
   /** Adresse de cette page, utilisée pour le partage */
   readonly lien = computed(() => `${this.seo.origine()}/offres/${this.offre()?.id ?? ''}`);

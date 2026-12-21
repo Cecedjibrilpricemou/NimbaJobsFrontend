@@ -44,8 +44,8 @@
         } @else {
         <li><i class="ri-calendar-line"></i> {{ 'Du' | t }} {{ o.date_debut | date: 'd MMM yyyy' }} {{ 'au' | t }} {{ o.date_fin | date: 'd MMM yyyy' }}</li>
         }
-        @if (o.salaire) {
-        <li><i class="ri-money-dollar-circle-line"></i> {{ o.salaire | montant: o.devise }}{{ o.type === 'stage' ? ' de gratification' : '' }}</li>
+        @if (!bourse()) {
+        <li><i class="ri-money-dollar-circle-line"></i> @if (o.type === 'stage') { {{ 'Gratification :' | t }} } {{ o | remuneration }}</li>
         }
       </ul>
     </div>
@@ -108,6 +108,10 @@
             } @else {
             <p class="petit mb-0"><i class="ri-information-line me-1"></i> {{ 'Seuls les candidats peuvent postuler. Partagez l\'offre pour la faire connaître.' | t }}</p>
             }
+            <!-- Lot Confiance : règle d'or, au plus près du bouton Postuler -->
+            @if (ouverte()) {
+            <p class="regle-or"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ REGLE_OR | t: { plateforme: parametres.p().nom_plateforme } }}</p>
+            }
           </div>
 
           <!-- Partage -->
@@ -150,13 +154,60 @@
             <span class="nj-arche-initiale" aria-hidden="true">{{ (o.entreprise_nom || '?').charAt(0) }}</span>
             <span class="flex-grow-1 overflow-hidden">
               <strong class="d-block text-truncate">{{ o.entreprise_nom }}</strong>
-              <small class="d-block">{{ 'Offre relayée par l\'équipe' | t }} {{ parametres.p().nom_plateforme }}</small>
+              <small class="d-block gs-verifiee-texte"><i class="ri-shield-check-fill"></i> {{ 'Publiée par' | t }} {{ parametres.p().nom_plateforme }}</small>
             </span>
+          </div>
+          }
+
+          <!-- Lot Confiance : signaler une offre (personnes connectées ; l'entreprise et l'admin ne signalent pas) -->
+          @if (peutPostuler()) {
+          <div class="signaler">
+            @if (signale()) {
+            <p class="petit mb-0"><i class="ri-flag-fill me-1" aria-hidden="true"></i> {{ 'Merci, vous avez signalé cette offre. Notre équipe la vérifie.' | t }}</p>
+            } @else if (auth.estConnecte()) {
+            <button type="button" class="lien-signaler" (click)="ouvrirSignalement()"><i class="ri-flag-line" aria-hidden="true"></i> {{ 'Signaler cette offre' | t }}</button>
+            } @else {
+            <a routerLink="/connexion" [queryParams]="retourConnexion()" class="lien-signaler"><i class="ri-flag-line" aria-hidden="true"></i> {{ 'Signaler cette offre' | t }}</a>
+            <span class="petit d-block">{{ 'Connectez-vous pour signaler une offre.' | t }}</span>
+            }
           </div>
           }
         </div>
       </aside>
     </div>
   </div>
+
+  <!-- Lot Confiance : fenêtre « Signaler cette offre » -->
+  @if (fenetreSignalement()) {
+  <div class="gs-modale-fond" (click)="fermerSignalement()"></div>
+  <div class="gs-modale gs-carte p-4 fenetre-signalement" role="dialog" aria-modal="true" aria-labelledby="titre-signalement" (keydown.escape)="fermerSignalement()">
+    <h2 id="titre-signalement" class="h5 text-primary fw-semibold mb-1">{{ 'Signaler cette offre' | t }}</h2>
+    <p class="petit mb-3">{{ 'Votre signalement est confidentiel : l\'entreprise ne sait pas qui l\'a envoyé.' | t }}</p>
+    <fieldset>
+      <legend class="form-label fw-semibold fs-6">{{ 'Qu\'est-ce qui ne va pas ?' | t }}</legend>
+      <div class="motifs">
+        @for (m of MOTIFS; track m.valeur) {
+        <label class="motif" [class.choisi]="motif() === m.valeur">
+          <input type="radio" name="motif-signalement" [value]="m.valeur" [checked]="motif() === m.valeur" (change)="motif.set(m.valeur); erreurSignalement.set(null)">
+          <span><strong>{{ m.libelle | t }}</strong><small>{{ m.aide | t }}</small></span>
+        </label>
+        }
+      </div>
+    </fieldset>
+    <label for="precision-signalement" class="form-label fw-semibold mt-3">
+      {{ 'Précision' | t }} @if (motif() !== 'autre') { <small class="fw-normal" style="color: var(--gs-gris)">{{ 'facultatif' | t }}</small> } @else { <span class="text-danger">*</span> }
+    </label>
+    <textarea id="precision-signalement" class="form-control" rows="3" maxlength="1000" [value]="precision()" (input)="precision.set($any($event.target).value)"
+      [placeholder]="'Ex : on m\'a demandé 150 000 GNF de frais de dossier par Mobile Money.' | t"></textarea>
+    @if (erreurSignalement(); as e) { <div class="invalid-feedback d-block" role="alert">{{ e | t }}</div> }
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <button type="button" class="btn btn-light border" (click)="fermerSignalement()">{{ 'Annuler' | t }}</button>
+      <button type="button" class="btn btn-danger" [disabled]="envoiSignalement()" (click)="envoyerSignalement()">
+        @if (envoiSignalement()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+        {{ 'Envoyer le signalement' | t }}
+      </button>
+    </div>
+  </div>
+  }
   }
 </div>

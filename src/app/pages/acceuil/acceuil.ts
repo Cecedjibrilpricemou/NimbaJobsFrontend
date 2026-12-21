@@ -20,6 +20,7 @@ import { messageErreurApi } from '../../shared/statut-candidature';
 import { ParametresService } from '../../services/parametres/parametres-service';
 import { Logo } from '../../shared/logo/logo';
 import { comportementMenuMobile } from '../../shared/menu-mobile';
+import { REGLE_OR } from '../../shared/signalement';
 
 /** Espace de chaque rôle (bouton "Mon espace" quand on est connecté). */
 const ESPACE_PAR_ROLE: Record<string, string> = {
@@ -92,6 +93,8 @@ export class Acceuil implements OnInit, AfterViewInit {
   readonly p = this.parametres.p;
   /** Numéro sans espaces pour le lien "tel:" */
   readonly telephoneLien = computed(() => (this.p().telephone ?? '').replace(/[^0-9+]/g, ''));
+  /** Lot Confiance : règle d'or rappelée dans le pied de page */
+  readonly REGLE_OR = REGLE_OR;
   readonly annee = new Date().getFullYear(); // (un <script> ne s'exécute pas dans un template Angular)
 
   // ---------------- Session ----------------

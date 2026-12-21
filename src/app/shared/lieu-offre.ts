@@ -1,4 +1,5 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { inject, Pipe, PipeTransform } from '@angular/core';
+import { Traduction } from './preferences/traduction';
 
 /**
  * Offres panafricaines : mode de travail, devise selon le pays, affichage du
@@ -65,6 +66,61 @@ export function montant(valeur: number | string | null | undefined, devise?: str
 export class LieuOffrePipe implements PipeTransform {
   transform(o: Parameters<typeof lieuOffre>[0] | null | undefined): string {
     return o ? lieuOffre(o) : '';
+  }
+}
+
+/** Lot Confiance : rémunération affichée (mêmes valeurs que Offre::REMUNERATIONS / PERIODES) */
+export type Remuneration = 'montant' | 'a_negocier' | 'non_remunere';
+export type PeriodeSalaire = 'mois' | 'jour' | 'mission';
+
+export const PERIODES_SALAIRE: { valeur: PeriodeSalaire; libelle: string }[] = [
+  { valeur: 'mois', libelle: 'par mois' },
+  { valeur: 'jour', libelle: 'par jour' },
+  { valeur: 'mission', libelle: 'par mission' },
+];
+
+export interface OffreRemuneree {
+  type?: string | null;
+  remuneration?: Remuneration | null;
+  salaire?: number | string | null;
+  salaire_max?: number | string | null;
+  salaire_periode?: PeriodeSalaire | null;
+  devise?: string | null;
+}
+
+/** Sans traduction : remplace seulement les {valeurs} dans le texte français */
+function remplacer(texte: string, valeurs: Record<string, string> = {}): string {
+  return Object.entries(valeurs).reduce((r, [cle, v]) => r.replaceAll(`{${cle}}`, v), texte);
+}
+
+/**
+ * "2 500 000 à 3 500 000 GNF par mois", "À négocier", "Non rémunéré", "Non précisé".
+ * Vide pour une bourse. Le texte est traduit par la fonction t fournie.
+ */
+export function remunerationOffre(o: OffreRemuneree, t: (texte: string, valeurs?: Record<string, string>) => string = remplacer): string {
+  if (o.type === 'bourse') return '';
+  if (o.remuneration === 'a_negocier') return t('À négocier');
+  if (o.remuneration === 'non_remunere') return t('Non rémunéré');
+  if (o.salaire === null || o.salaire === undefined || o.salaire === '') return t('Non précisé');
+
+  const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+  const min = Number(o.salaire);
+  const max = o.salaire_max === null || o.salaire_max === undefined || o.salaire_max === '' ? null : Number(o.salaire_max);
+  const devise = libelleDevise(o.devise ?? 'GNF');
+  const somme = max !== null && max > min
+    ? t('{min} à {max} {devise}', { min: nombre.format(min), max: nombre.format(max), devise })
+    : `${nombre.format(min)} ${devise}`;
+  const periode = PERIODES_SALAIRE.find((p) => p.valeur === o.salaire_periode);
+
+  return periode ? `${somme} ${t(periode.libelle)}` : somme;
+}
+
+/** {{ offre | remuneration }} -> "2 500 000 à 3 500 000 GNF par mois", "À négocier"… */
+@Pipe({ name: 'remuneration' })
+export class RemunerationPipe implements PipeTransform {
+  private traduction = inject(Traduction);
+  transform(o: OffreRemuneree | null | undefined): string {
+    return o ? remunerationOffre(o, (texte, valeurs) => this.traduction.t(texte, valeurs)) : '';
   }
 }
 
