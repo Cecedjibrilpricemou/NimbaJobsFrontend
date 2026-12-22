@@ -20,6 +20,7 @@ export class EtudiantDashboard {
     { route: 'offres', libelle: 'Trouver une offre', icone: 'ri-search-line' },
     { route: 'candidature', libelle: 'Mes candidatures', icone: 'ri-briefcase-4-line' },
     { route: 'stages', libelle: 'Stages et emplois', icone: 'ri-folder-user-line' },
+    { route: 'petits-boulots', libelle: 'Mes petits boulots', icone: 'ri-hand-heart-line' },
     { route: 'profil', libelle: 'Mon profil', icone: 'ri-user-3-line' },
     { route: 'mon-cv', libelle: 'Mon CV', icone: 'ri-file-user-line' },
   ];
