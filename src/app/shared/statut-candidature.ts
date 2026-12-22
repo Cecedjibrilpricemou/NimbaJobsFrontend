@@ -5,7 +5,7 @@
  * Avant, l'écran comparait avec "Acceptée" / "Refusée" (jamais égaux) :
  * toutes les candidatures s'affichaient en jaune, quel que soit leur statut.
  */
-export type StatutCandidature = 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee';
+export type StatutCandidature = 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee' | 'retenue' | 'terminee';
 
 /**
  * Priorité 2 — suivi réel : reçue -> vue -> entretien -> acceptée | refusée.
@@ -19,7 +19,19 @@ export const STATUTS_CANDIDATURE: Record<StatutCandidature, { libelle: string; l
   refusee:    { libelle: 'Refusée',   libelleCandidat: 'Non retenue',      badge: 'badge-statut badge-refusee',   icone: 'ri-close-circle-line' },
   // Lot A2 : l'entreprise est revenue sur son acceptation (motif obligatoire, montré au candidat)
   annulee:    { libelle: 'Acceptation annulée', libelleCandidat: 'Acceptation annulée', badge: 'badge-statut badge-refusee', icone: 'ri-arrow-go-back-line' },
+  // Lot A3.3 : petits boulots (pas d'entretien : on retient directement)
+  retenue:    { libelle: 'Retenue',   libelleCandidat: 'Retenue',          badge: 'badge-statut badge-acceptee',  icone: 'ri-user-star-line' },
+  terminee:   { libelle: 'Terminée',  libelleCandidat: 'Mission terminée', badge: 'badge-statut badge-vue',       icone: 'ri-flag-2-line' },
 };
+
+/** Lot A3.3 : libellés d'une réponse à un petit boulot (vue du candidat) */
+export function infoStatutPetitBoulot(status: string, annuleePar?: string | null) {
+  if (status === 'annulee') {
+    return { ...STATUTS_CANDIDATURE.annulee, libelleCandidat: annuleePar === 'candidat' ? 'Désistement' : 'Participation annulée' };
+  }
+  if (status === 'refusee') return { ...STATUTS_CANDIDATURE.refusee, libelleCandidat: 'Non retenue' };
+  return infoStatut(status);
+}
 
 export function infoStatut(status: string) {
   return STATUTS_CANDIDATURE[status as StatutCandidature] ?? STATUTS_CANDIDATURE.en_attente;
@@ -46,8 +58,23 @@ export function etapesSuivi(status: string, aEuEntretien = true): { libelle: str
   }));
 }
 
+/** Lot A3.3 : frise d'une réponse à un petit boulot : envoyée -> consultée -> retenue -> mission terminée */
+export function etapesPetitBoulot(status: string): { libelle: string; icone: string; etat: 'fait' | 'actuel' | 'avenir' | 'refus' }[] {
+  const etapes = [
+    { libelle: 'Envoyée', icone: 'ri-mail-send-line' },
+    { libelle: 'Consultée', icone: 'ri-eye-line' },
+    { libelle: status === 'refusee' ? 'Non retenue' : 'Retenue', icone: status === 'refusee' ? 'ri-close-circle-line' : 'ri-user-star-line' },
+    { libelle: status === 'annulee' ? 'Annulée' : 'Mission terminée', icone: status === 'annulee' ? 'ri-arrow-go-back-line' : 'ri-flag-2-line' },
+  ];
+  // Dernière étape atteinte, et son état
+  const position: Record<string, number> = { en_attente: 0, vue: 1, refusee: 2, retenue: 2, annulee: 3, terminee: 3 };
+  const pos = position[status] ?? 0;
+  const etatDernier = status === 'refusee' || status === 'annulee' ? 'refus' : status === 'en_attente' || status === 'vue' ? 'actuel' : 'fait';
+  return etapes.map((e, i) => ({ ...e, etat: i < pos ? 'fait' : i === pos ? etatDernier : 'avenir' }));
+}
+
 /** Une candidature est "en cours" tant qu'aucune décision n'est prise. */
-export const estEnCours = (status: string) => !['acceptee', 'refusee', 'annulee'].includes(status);
+export const estEnCours = (status: string) => !['acceptee', 'refusee', 'annulee', 'retenue', 'terminee'].includes(status);
 
 /** Message d'erreur lisible à partir d'une réponse d'erreur de l'API Laravel. */
 export function messageErreurApi(err: any, parDefaut = 'Une erreur est survenue.'): string {

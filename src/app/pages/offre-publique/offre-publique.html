@@ -88,17 +88,19 @@
         <div class="colonne-collante">
           <div class="gs-carte p-3 p-md-4 mb-3">
             @if (maCandidature(); as c) {
-            <p class="mb-2 fw-semibold"><i class="ri-check-double-line text-success me-1"></i> {{ 'Vous avez déjà postulé à cette offre' | t }}</p>
-            <p class="petit mb-3">{{ 'Candidature envoyée le' | t }} {{ c.created_at | date: 'd MMMM yyyy' }}.</p>
-            <a routerLink="/dashboardetudiant/candidature" class="btn btn-success w-100 fw-semibold">{{ 'Voir ma candidature' | t }}</a>
+            <p class="mb-2 fw-semibold"><i class="ri-check-double-line text-success me-1"></i> {{ (petitBoulot() ? 'Vous avez déjà répondu à ce petit boulot' : 'Vous avez déjà postulé à cette offre') | t }}</p>
+            <p class="petit mb-3">{{ (petitBoulot() ? 'Réponse envoyée le' : 'Candidature envoyée le') | t }} {{ c.created_at | date: 'd MMMM yyyy' }}.</p>
+            <a routerLink="/dashboardetudiant/candidature" class="btn btn-success w-100 fw-semibold">{{ (petitBoulot() ? 'Voir ma réponse' : 'Voir ma candidature') | t }}</a>
             } @else if (!ouverte()) {
             <p class="mb-2 fw-semibold"><i class="ri-calendar-close-line text-warning me-1"></i> {{ 'Candidatures closes' | t }}</p>
             <p class="petit mb-3">{{ 'Cette offre est expirée. D\'autres opportunités vous attendent.' | t }}</p>
             <a [routerLink]="lienListe" [fragment]="fragmentListe" class="btn btn-primary w-100">{{ 'Voir les offres ouvertes' | t }}</a>
             } @else if (petitBoulot() && peutPostuler()) {
-            <!-- Lot A3.2 : les candidatures arrivent avec le lot A3.3 -->
-            <p class="mb-2 fw-semibold"><i class="ri-time-line text-success me-1" aria-hidden="true"></i> {{ 'Candidatures bientôt ouvertes' | t }}</p>
-            <p class="petit mb-0">{{ 'Vous pourrez très bientôt proposer votre aide ici, avec un court message. Le numéro de téléphone n\'est partagé qu\'avec les personnes retenues.' | t }}</p>
+            <!-- Lot A3.3 : répondre avec un court message (CV facultatif) -->
+            <a [routerLink]="lienPostuler()" class="btn btn-success btn-lg w-100 fw-semibold">
+              <i class="ri-hand-heart-line me-1" aria-hidden="true"></i> {{ 'Proposer mon aide' | t }}
+            </a>
+            <p class="petit mt-2 mb-0 text-center">{{ 'Un court message suffit, le CV est facultatif. Votre numéro n\'est partagé que si vous êtes retenu ou retenue.' | t }}</p>
             } @else if (ailleurs()) {
             @if (lienCandidature(); as lien) {
             <a [href]="lien" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg w-100 fw-semibold">

@@ -20,6 +20,10 @@ a.titre:hover { text-decoration: underline; }
 .frise li.refus .libelle { color: var(--nj-danger); }
 
 .encart.refus { border-left-color: var(--gs-gris); }
+/* Lot A3.3 : retenu pour un petit boulot -> contact mis en avant */
+.encart.contact-pb { background: var(--nj-succes-fond); border-left-color: var(--nj-succes); }
+.encart.contact-pb > i { color: var(--nj-succes); }
+.encart.contact-pb a { color: inherit; }
 
 .rappel-entretien { display: flex; gap: .75rem; align-items: flex-start; padding: .9rem 1.1rem; border-radius: 12px;
                     background: var(--gs-primaire); color: var(--gs-sur-fonce); }

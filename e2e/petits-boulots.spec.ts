@@ -117,7 +117,7 @@ test('entreprise : menu « Petits boulots » et publication sans pièce d\'ident
   await expect(page.getByRole('button', { name: 'Faire vérifier mon identité' })).toHaveCount(0);
 });
 
-test('page publique : nom court, identité vérifiée, candidatures bientôt ouvertes', async ({ page }) => {
+test('page publique : nom court, identité vérifiée, bouton « Proposer mon aide »', async ({ page }) => {
   await simuler(page, {
     'GET /api/public/offres/31': {
       ...MISSION, type: 'petit_boulot', remuneration: 'montant', mode_travail: 'sur_site', location: 'Conakry', statut: 'en_attente',
@@ -133,8 +133,8 @@ test('page publique : nom court, identité vérifiée, candidatures bientôt ouv
   await expect(page.locator('.bandeau')).toContainText('Kaloum, Conakry, Guinée');
   await expect(page.locator('.criteres')).toContainText('Déménagement');
   await expect(page.locator('.carte-entreprise')).toContainText('Identité vérifiée');
-  await expect(page.getByText('Candidatures bientôt ouvertes')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Postuler' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Proposer mon aide' })).toHaveAttribute('href', '/offre/31/postuler');
+  await expect(page.getByRole('link', { name: 'Postuler', exact: true })).toHaveCount(0);
   await expect(page.getByText('La candidature se fait directement auprès de l\'organisme.')).toHaveCount(0);
 });
 
