@@ -50,22 +50,59 @@
         <a [routerLink]="['../offres', c.offre.id]" class="titre">{{ c.offre.titre }}</a>
         } @else { <span class="titre">{{ 'Offre supprimée' | t }}</span> }
         <div class="meta">
+          @if (estPetitBoulot(c)) {
+          <span class="badge-type badge-type-petit-boulot me-1"><i class="ri-hand-heart-line"></i>{{ 'Petit boulot' | t }}</span>
+          <i class="ri-user-line"></i> {{ recruteur(c) }}
+          @if (c.offre?.debut_le) { · <i class="ri-calendar-event-line"></i> {{ c.offre?.debut_le | date: "EEE d MMM, HH:mm" }} }
+          } @else {
           <i class="ri-building-line"></i> {{ c.offre?.entreprise?.nom_entreprise ?? '—' }}
+          }
           @if (c.offre | lieuOffre; as lieu) { · <i class="ri-map-pin-line"></i> {{ lieu }} }
-          {{ '· Postulé le' | t }} {{ c.created_at | date: 'dd/MM/yyyy' }}
+          {{ (estPetitBoulot(c) ? '· Répondu le' : '· Postulé le') | t }} {{ c.created_at | date: 'dd/MM/yyyy' }}
         </div>
       </div>
-      <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelleCandidat | t }}</span>
+      <span [class]="statut(c).badge"><i [class]="statut(c).icone"></i>{{ statut(c).libelleCandidat | t }}</span>
     </header>
 
     <!-- Frise du suivi -->
     <ol class="frise" [aria-label]="'Avancement de la candidature' | t">
-      @for (e of etapesSuivi(c.status, !!c.date_entretien); track e.libelle) {
+      @for (e of etapes(c); track e.libelle) {
       <li [class]="e.etat"><span class="point"><i [class]="e.icone"></i></span><span class="libelle">{{ e.libelle | t }}</span></li>
       }
     </ol>
 
-    @if (c.status === 'entretien' && c.date_entretien) {
+    @if (estPetitBoulot(c)) {
+    <!-- Lot A3.3 : réponse à un petit boulot -->
+    @if (c.status === 'retenue' && c.contact) {
+    <div class="encart contact-pb">
+      <i class="ri-user-star-line"></i>
+      <div>
+        <strong>{{ 'Vous êtes retenu ou retenue pour cette mission.' | t }}</strong>
+        <div>{{ 'Contact :' | t }} {{ c.contact!.nom }}
+          @if (c.contact!.telephone; as tel) { — <a [href]="lienTel(tel)" class="fw-semibold text-nowrap"><i class="ri-phone-line"></i> {{ tel }}</a> }
+        </div>
+        <div class="meta mt-1">{{ 'Appelez pour vous mettre d\'accord sur les détails. Votre numéro lui a aussi été transmis.' | t }}</div>
+      </div>
+    </div>
+    } @else if (c.status === 'terminee') {
+    <div class="encart">
+      <i class="ri-flag-2-line"></i>
+      <div><strong>{{ 'Mission terminée le' | t }} {{ c.terminee_le | date: 'd MMMM yyyy' }}</strong>
+        <div class="meta mt-1">{{ 'Merci pour votre aide.' | t }}</div></div>
+    </div>
+    } @else if (c.status === 'annulee') {
+    <div class="encart refus">
+      <i class="ri-arrow-go-back-line"></i>
+      <div><strong>{{ (c.annulee_par === 'candidat' ? 'Vous vous êtes retiré ou retirée le' : 'Votre participation a été annulée le') | t }} {{ c.annulee_le | date: 'd MMMM yyyy' }}</strong>
+        @if (c.motif_annulation) { <div>{{ 'Motif :' | t }} {{ c.motif_annulation }}</div> }</div>
+    </div>
+    } @else if (c.status === 'refusee' && c.message_entreprise) {
+    <div class="encart refus">
+      <i class="ri-chat-quote-line"></i>
+      <div><strong>{{ 'Message' | t }}</strong><div>{{ c.message_entreprise }}</div></div>
+    </div>
+    }
+    } @else if (c.status === 'entretien' && c.date_entretien) {
     <div class="encart">
       <i class="ri-calendar-event-line"></i>
       <div>
@@ -99,6 +136,11 @@
         <i class="ri-file-download-line me-1"></i> {{ 'Mon CV envoyé' | t }}
       </button>
       }
+      @if (estPetitBoulot(c) && c.status === 'retenue') {
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="ouvrirDesistement(c)">
+        <i class="ri-logout-box-r-line me-1"></i> {{ 'Me désister' | t }}
+      </button>
+      }
       @if (peutRetirer(c)) {
       <button type="button" class="btn btn-sm btn-outline-danger" (click)="aRetirer.set(c)">
         <i class="ri-delete-bin-6-line me-1"></i> {{ 'Retirer' | t }}
@@ -109,6 +151,20 @@
   }
 </div>
 }
+
+<!-- Lot A3.3 : se désister d'un petit boulot (motif envoyé à la personne qui publie) -->
+<app-confirmation [ouvert]="!!aDesister()" titre="Vous retirer de cette mission ?"
+  [message]="'La personne qui a publié la mission est prévenue par email avec votre motif. Votre place pourra être donnée à quelqu\'un d\'autre.' | t"
+  libelleConfirmer="Me désister" [danger]="true" [enCours]="actionEnCours() !== null" (confirmer)="confirmerDesistement()" (annuler)="aDesister.set(null)">
+  <div class="mb-4">
+    <label for="motif-desistement" class="form-label small fw-semibold">{{ 'Motif' | t }} <span class="fw-normal" style="color: var(--gs-texte-doux)">{{ '(obligatoire, envoyé à la personne)' | t }}</span></label>
+    <textarea id="motif-desistement" class="form-control" rows="3" maxlength="1000" [class.is-invalid]="!!erreurDesistement()"
+      [attr.aria-describedby]="erreurDesistement() ? 'erreur-desistement' : null" [value]="motifDesistement()"
+      (input)="motifDesistement.set($any($event.target).value); erreurDesistement.set(null)"
+      [placeholder]="'Ex. : je suis malade et ne pourrai pas venir samedi.' | t"></textarea>
+    <div id="erreur-desistement" class="invalid-feedback">{{ (erreurDesistement() ?? '') | t }}</div>
+  </div>
+</app-confirmation>
 
 <!-- Confirmation de retrait (remplace le confirm() natif du navigateur) -->
 @if (aRetirer(); as c) {

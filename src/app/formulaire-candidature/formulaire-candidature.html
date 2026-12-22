@@ -25,10 +25,12 @@
           <span class="etiquette"><i [class]="infoTypeOffre(offre()!.type).icone + ' me-1'"></i>{{ infoTypeOffre(offre()!.type).libelle | t }}</span>
           <h1 class="h3 mb-2">{{ offre()!.titre }}</h1>
           <ul class="infos">
-            <li><i class="ri-building-line"></i> {{ offre()!.entreprise_nom || offre()!.entreprise?.nom_entreprise }}</li>
+            <li><i [class]="petitBoulot() ? 'ri-user-line' : 'ri-building-line'"></i> {{ offre()!.entreprise_nom || offre()!.entreprise?.nom_entreprise }}</li>
             <li><i class="ri-map-pin-line"></i> {{ offre() | lieuOffre }}</li>
             <li><i class="ri-time-line"></i> {{ offre()!.duree }}</li>
-            @if (offre()!.date_debut) {
+            @if (petitBoulot() && offre()!.debut_le) {
+            <li><i class="ri-calendar-event-line"></i> {{ offre()!.debut_le | date: "EEE d MMM, HH:mm" }}</li>
+            } @else if (offre()!.date_debut) {
             <li><i class="ri-calendar-line"></i> {{ 'Début le' | t }} {{ offre()!.date_debut | date: 'dd/MM/yyyy' }}</li>
             }
           </ul>
@@ -44,6 +46,98 @@
         </div>
         } @else {
 
+        @if (petitBoulot()) {
+        <!-- Lot A3.3 : répondre à un petit boulot (court message, CV facultatif) -->
+        <form class="gs-carte p-3 p-md-4" [formGroup]="formPb" (ngSubmit)="repondre()" novalidate>
+          <h2 class="h5 text-primary fw-semibold mb-1">{{ 'Proposer mon aide' | t }}</h2>
+          <p class="aide mb-4">{{ 'Un court message suffit. Votre numéro n\'est partagé que si vous êtes retenu ou retenue.' | t }}</p>
+
+          <div class="mb-4">
+            <label for="message-pb" class="form-label fw-semibold">{{ 'Votre message' | t }} <span class="text-danger">*</span></label>
+            <textarea id="message-pb" class="form-control" rows="4" formControlName="message" [attr.maxlength]="MESSAGE_PB_MAX"
+              [class.is-invalid]="formPb.controls.message.touched && formPb.controls.message.invalid"
+              [placeholder]="'Ex. : Bonjour, je suis disponible samedi matin et j\'ai déjà aidé à des déménagements.' | t"
+              aria-describedby="aide-message-pb"></textarea>
+            <div class="d-flex justify-content-between mt-1" id="aide-message-pb">
+              <small class="text-danger">
+                @if (formPb.controls.message.touched && formPb.controls.message.hasError('required')) { {{ 'Écrivez un court message.' | t }} }
+                @else if (formPb.controls.message.touched && formPb.controls.message.hasError('minlength')) { {{ 'Minimum' | t }} {{ MESSAGE_PB_MIN }} {{ 'caractères.' | t }} }
+              </small>
+              <small class="compteur" [class.alerte]="formPb.controls.message.value.length > MESSAGE_PB_MAX - 50">
+                {{ formPb.controls.message.value.length }} / {{ MESSAGE_PB_MAX }}
+              </small>
+            </div>
+          </div>
+
+          @if (telephoneRequis()) {
+          <div class="mb-4">
+            <label for="telephone-pb" class="form-label fw-semibold">{{ 'Votre numéro de téléphone' | t }} <span class="text-danger">*</span></label>
+            <input id="telephone-pb" type="tel" class="form-control" formControlName="telephone" autocomplete="tel" inputmode="tel"
+              [class.is-invalid]="formPb.controls.telephone.touched && formPb.controls.telephone.invalid" placeholder="+224 6XX XX XX XX"
+              aria-describedby="aide-telephone-pb">
+            <small id="aide-telephone-pb" class="d-block mt-1" [class.text-danger]="formPb.controls.telephone.touched && formPb.controls.telephone.invalid">
+              {{ (formPb.controls.telephone.touched && formPb.controls.telephone.invalid
+                  ? 'Numéro de téléphone invalide (chiffres, espaces et + seulement).'
+                  : 'Enregistré dans votre profil. Partagé seulement si vous êtes retenu ou retenue.') | t }}
+            </small>
+          </div>
+          }
+
+          <div class="mb-4">
+            <span class="form-label fw-semibold d-block" id="libelle-cv-pb">{{ 'CV' | t }} <span class="fw-normal aide">{{ 'facultatif' | t }}</span></span>
+            <div class="gs-choix mb-2" role="radiogroup" aria-labelledby="libelle-cv-pb">
+              <input type="radio" id="cv-pb-aucun" name="cv-pb" [checked]="choixCvPb() === 'aucun'" (change)="choixCvPb.set('aucun'); erreurCv.set(null)">
+              <label for="cv-pb-aucun"><i class="ri-chat-3-line"></i>{{ 'Sans CV' | t }}</label>
+              @if (aUnCvProfil()) {
+              <input type="radio" id="cv-pb-profil" name="cv-pb" [checked]="choixCvPb() === 'profil'" (change)="choixCvPb.set('profil'); erreurCv.set(null)">
+              <label for="cv-pb-profil"><i class="ri-file-text-line"></i>{{ 'Mon CV enregistré' | t }}</label>
+              }
+              <input type="radio" id="cv-pb-fichier" name="cv-pb" [checked]="choixCvPb() === 'fichier'" (change)="choixCvPb.set('fichier')">
+              <label for="cv-pb-fichier"><i class="ri-upload-cloud-2-line"></i>{{ 'Un fichier PDF' | t }}</label>
+            </div>
+            @if (choixCvPb() === 'fichier') {
+            @if (fichierCv(); as f) {
+            <div class="fichier">
+              <i class="ri-file-text-line"></i>
+              <div class="flex-grow-1 overflow-hidden">
+                <div class="nom text-truncate">{{ f.name }}</div>
+                <small>{{ tailleLisible(f.size) }}</small>
+              </div>
+              <button type="button" class="btn-retirer" (click)="retirerFichier()" [aria-label]="'Retirer le fichier' | t"><i class="ri-close-line"></i></button>
+            </div>
+            } @else {
+            <label class="depot" [class.survol]="survolDepot()" [class.erreur]="erreurCv()"
+              (dragover)="onSurvol($event, true)" (dragleave)="onSurvol($event, false)" (drop)="onDepot($event)">
+              <input type="file" accept="application/pdf,.pdf" class="visually-hidden" (change)="onFichierChoisi($event)">
+              <i class="ri-upload-cloud-2-line"></i>
+              <span><strong>{{ 'Cliquez pour choisir' | t }}</strong> {{ 'ou glissez votre CV ici' | t }}</span>
+              <small>{{ 'PDF, 2 Mo maximum' | t }}</small>
+            </label>
+            }
+            }
+            @if (erreurCv()) { <small class="text-danger d-block mt-1">{{ erreurCv()! | t }}</small> }
+          </div>
+
+          @if (erreurEnvoi()) {
+          <div class="alerte-erreur mb-3" role="alert">
+            <i class="ri-error-warning-line"></i>
+            <span>{{ erreurEnvoi() }}
+              @if (dejaPostule()) { <a routerLink="/dashboardetudiant/candidature" class="fw-semibold">{{ 'Voir mes candidatures' | t }}</a> }
+            </span>
+          </div>
+          }
+
+          <p class="regle-or"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ REGLE_OR_PETIT_BOULOT | t: { plateforme: parametres.p().nom_plateforme } }}</p>
+
+          <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold" [disabled]="envoiEnCours()">
+            @if (envoiEnCours()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Envoi en cours…' | t }}
+            } @else {
+            <i class="ri-hand-heart-line me-1"></i> {{ 'Envoyer ma réponse' | t }}
+            }
+          </button>
+        </form>
+        } @else {
         <!-- Formulaire -->
         <form class="gs-carte p-3 p-md-4" [formGroup]="formulaire" (ngSubmit)="postuler()" novalidate>
           <h2 class="h5 text-primary fw-semibold mb-1">{{ 'Votre candidature' | t }}</h2>
@@ -186,6 +280,7 @@
             }
           </button>
         </form>
+        }
         }
         }
       </div>

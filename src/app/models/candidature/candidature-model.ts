@@ -16,7 +16,13 @@ export interface CandidatureModel {
     cv_est_fichier?: boolean
     /** Lettre de motivation jointe en PDF (téléchargeable par l'entreprise et l'admin) */
     a_lettre_fichier?: boolean
-    status: 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee' | string
+    status: 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee' | 'retenue' | 'terminee' | string
+    /** Lot A3.3 : petit boulot (retenu, terminé, annulé par la personne qui publie ou par le candidat) */
+    retenue_le?: string | null
+    terminee_le?: string | null
+    annulee_par?: 'publieur' | 'candidat' | null
+    /** Lot A3.3 : nom complet et téléphone de la personne qui publie, une fois retenu */
+    contact?: { nom: string; telephone: string | null } | null
     /** Lot A2 : acceptation annulée par l'entreprise (date et motif, visibles par le candidat) */
     annulee_le?: string | null
     motif_annulation?: string | null
@@ -36,6 +42,14 @@ export interface CandidatureModel {
         date_debut?: string
         entreprise_id?: number
         entreprise?: { id: number; nom_entreprise: string }
+        /** Lot A3.3 : petit boulot */
+        type?: string
+        debut_le?: string | null
+        fin_le?: string | null
+        quartier?: string | null
+        pays?: string
+        mode_travail?: string
+        publie_par?: { nom: string; ville: string | null; identite_verifiee: boolean } | null
     }
     user?: {
         id: number
