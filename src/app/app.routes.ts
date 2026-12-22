@@ -71,6 +71,8 @@ export const routes: Routes = [
             { path: 'candidature', loadComponent: () => import('./Template/candidatures/candidatures').then(m => m.Candidatures) },
             // Trouver une offre sans quitter l'espace : liste, dÃ©tail et formulaire
             { path: 'offres', loadComponent: () => import('./Template/offres-candidat/offres-candidat').then(m => m.OffresCandidat) },
+            // Petits boulots (A3.1) : vérification d'identité avant de publier
+            { path: 'petits-boulots', loadComponent: () => import('./Template/petits-boulots/petits-boulots').then(m => m.PetitsBoulots) },
             { path: 'offres/:id', data: { espace: 'etudiant' }, loadComponent: () => import('./pages/offre-publique/offre-publique').then(m => m.OffrePublique) },
             { path: 'offres/:id/postuler', data: { espace: 'etudiant' }, loadComponent: () => import('./formulaire-candidature/formulaire-candidature').then(m => m.FormulaireCandidature) },
             { path: '', redirectTo: 'tableau-de-bord', pathMatch: 'full' }
@@ -123,6 +125,8 @@ export const routes: Routes = [
             { path: 'avis', loadComponent: () => import('./Template/avis-admin/avis-admin').then(m => m.AvisAdmin) },
             // Lot Confiance : offres signalÃ©es ou bloquÃ©es par la dÃ©tection des arnaques
             { path: 'signalements', loadComponent: () => import('./Template/signalements-admin/signalements-admin').then(m => m.SignalementsAdmin) },
+            // Petits boulots (A3.1) : pièces d'identité des particuliers
+            { path: 'identites', loadComponent: () => import('./Template/identites-admin/identites-admin').then(m => m.IdentitesAdmin) },
             // Point 18 : tableau de bord d'impact
             { path: 'impact', loadComponent: () => import('./Template/impact-admin/impact-admin').then(m => m.ImpactAdmin) },
             { path: '', redirectTo: 'dashboardadmin', pathMatch: 'full' }

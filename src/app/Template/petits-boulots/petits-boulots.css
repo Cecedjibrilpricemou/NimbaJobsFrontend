@@ -1,0 +1,55 @@
+/* Espace candidat — « Mes petits boulots » (A3.1) */
+.petit { color: var(--gs-texte-doux); font-size: .92rem; }
+
+/* Les trois étapes : un vrai parcours, dans l'ordre */
+.etapes-pb { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.etapes-pb li { display: flex; gap: .65rem; align-items: flex-start; padding: .75rem .85rem; border-radius: 12px;
+                border: 1.5px solid var(--nj-bordure); background: var(--nj-surface); color: var(--nj-encre-douce); }
+.etapes-pb li strong { display: block; color: var(--nj-encre); font-size: .93rem; }
+.etapes-pb li small { display: block; font-size: .83rem; line-height: 1.35; }
+.etape-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center;
+             font-weight: 800; font-size: .85rem; background: var(--nj-surface-douce); color: var(--nj-encre-douce); }
+.etapes-pb li.active { border-color: var(--nj-encre); }
+.etapes-pb li.active .etape-num { background: var(--nj-encre); color: var(--nj-fond); }
+.etapes-pb li.faite .etape-num { background: var(--nj-succes); color: #fff; }
+@media (max-width: 767.98px) { .etapes-pb { grid-template-columns: 1fr; } }
+
+.icone-etat { font-size: 2rem; color: var(--nj-lien); line-height: 1; }
+.motif { white-space: pre-line; font-size: .93rem; }
+
+/* Pièces recto / verso */
+.pieces-pb { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .6rem; }
+.piece-pb { display: flex; gap: .8rem; align-items: center; padding: .8rem .9rem; border: 1.5px solid var(--nj-bordure);
+            border-radius: 12px; background: var(--nj-surface); }
+.piece-pb.prete { border-color: var(--nj-succes); }
+.piece-pb.manquante { border-color: var(--gs-danger); }
+.piece-icone { font-size: 1.4rem; color: var(--nj-encre-douce); flex-shrink: 0; }
+.piece-pb.prete .piece-icone { color: var(--nj-succes); }
+.piece-texte { flex: 1; min-width: 0; display: grid; gap: .15rem; }
+.piece-texte strong { font-size: .95rem; }
+.piece-texte small { color: var(--nj-encre-douce); font-size: .85rem; }
+.piece-fichier { overflow-wrap: anywhere; }
+.piece-actions { display: flex; gap: .4rem; align-items: center; flex-shrink: 0; }
+.piece-bouton { display: inline-flex; gap: .35rem; align-items: center; min-height: 40px; padding: 0 .9rem; border-radius: 10px;
+                border: 1.5px solid var(--nj-encre); color: var(--nj-encre); font-weight: 700; font-size: .9rem; cursor: pointer; margin: 0; }
+.piece-pb.prete .piece-bouton { border-color: var(--nj-bordure); }
+.piece-actions:focus-within .piece-bouton { outline: 2px solid var(--nj-lien); outline-offset: 2px; }
+.piece-retirer { width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--nj-encre-douce); font-size: 1.2rem; }
+@media (hover: hover) {
+  .piece-bouton:hover { background: var(--nj-encre); color: var(--nj-fond); }
+  .piece-retirer:hover { color: var(--gs-danger); }
+}
+@media (max-width: 480px) {
+  .piece-pb { flex-wrap: wrap; }
+  .piece-actions { width: 100%; justify-content: flex-end; }
+}
+
+.confidentialite { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .9rem; border-radius: 12px;
+                   background: var(--nj-surface-douce); font-size: .88rem; color: var(--nj-encre-douce); margin: 0 0 1rem; }
+.confidentialite i { color: var(--nj-succes); font-size: 1.1rem; line-height: 1.2; }
+
+.envoi-pb { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .88rem; color: var(--gs-texte-doux); }
+.envoi-barre { flex-basis: 100%; height: 6px; border-radius: 3px; background: var(--gs-bordure); overflow: hidden; }
+.envoi-barre span { display: block; height: 100%; background: var(--gs-primaire); transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .envoi-barre span { transition: none; } }
+.erreur-recto { margin-top: -.5rem; }

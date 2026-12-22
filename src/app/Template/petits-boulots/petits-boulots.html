@@ -1,0 +1,142 @@
+<h2 class="gs-titre-page">{{ 'Mes petits boulots' | t }}</h2>
+<p class="gs-sous-titre">{{ 'Ménage, déménagement, cours, livraison… Proposez une mission d\'une heure à 30 jours et trouvez quelqu\'un près de chez vous.' | t }}</p>
+
+@if (chargement()) {
+<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+} @else if (sansProfil()) {
+<div class="gs-carte gs-vide">
+  <i class="ri-user-3-line"></i>
+  <p class="mb-3">{{ 'Commencez par remplir votre profil (nom et prénom) : ils doivent correspondre à votre pièce d\'identité.' | t }}</p>
+  <a routerLink="../profil" class="btn btn-primary">{{ 'Compléter mon profil' | t }}</a>
+</div>
+} @else {
+
+<ol class="etapes-pb" [attr.aria-label]="'Comment ça marche' | t">
+  <li [class.faite]="statut() === 'verifiee'" [class.active]="statut() !== 'verifiee'">
+    <span class="etape-num" aria-hidden="true">@if (statut() === 'verifiee') { <i class="ri-check-line"></i> } @else { 1 }</span>
+    <span><strong>{{ 'Faire vérifier mon identité' | t }}</strong><small>{{ 'Une seule fois, par notre équipe.' | t }}</small></span>
+  </li>
+  <li [class.active]="statut() === 'verifiee'">
+    <span class="etape-num" aria-hidden="true">2</span>
+    <span><strong>{{ 'Publier un petit boulot' | t }}</strong><small>{{ 'Montant et date indiqués dès le départ.' | t }}</small></span>
+  </li>
+  <li>
+    <span class="etape-num" aria-hidden="true">3</span>
+    <span><strong>{{ 'Choisir la personne' | t }}</strong><small>{{ 'Les numéros sont partagés seulement après « Retenir ».' | t }}</small></span>
+  </li>
+</ol>
+
+<!-- État de la vérification -->
+<section class="gs-carte p-3 p-md-4 mb-3 etat-identite" aria-live="polite">
+  @switch (statut()) {
+  @case ('en_attente') {
+  <span class="badge-statut badge-attente"><i class="ri-time-line" aria-hidden="true"></i> {{ 'En cours de vérification' | t }}</span>
+  <h3 class="h5 fw-bold mt-2 mb-1">{{ 'Votre pièce est entre de bonnes mains' | t }}</h3>
+  <p class="mb-0 petit">{{ libelleType() | t }} · {{ 'envoyée le' | t }} {{ etat()!.verification!.soumis_le | date: 'd MMM yyyy, HH:mm' }}.
+    {{ 'Nous vous prévenons par email dès qu\'elle est vérifiée.' | t }}</p>
+  }
+  @case ('verifiee') {
+  <span class="badge-statut badge-acceptee"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ 'Identité vérifiée' | t }}</span>
+  <h3 class="h5 fw-bold mt-2 mb-1">{{ 'Tout est prêt pour publier' | t }}</h3>
+  <p class="mb-0 petit">{{ 'Vérifiée le' | t }} {{ etat()!.verification!.decide_le | date: 'd MMM yyyy' }}.
+    {{ 'La publication des petits boulots ouvre très bientôt dans cet espace : vous serez parmi les premières personnes à pouvoir le faire.' | t }}</p>
+  }
+  @case ('refusee') {
+  <span class="badge-statut badge-refusee"><i class="ri-close-circle-line" aria-hidden="true"></i> {{ 'Pièce refusée' | t }}</span>
+  <div class="encart annulee mt-2">
+    <i class="ri-information-line" aria-hidden="true"></i>
+    <div>
+      <strong>{{ 'Motif donné par notre équipe' | t }}</strong>
+      <p class="mb-0 motif">{{ etat()!.verification!.motif }}</p>
+    </div>
+  </div>
+  <p class="mb-0 mt-2 petit">{{ 'Envoyez une nouvelle pièce ci-dessous. L\'ancienne est supprimée dès le nouvel envoi.' | t }}</p>
+  }
+  @default {
+  <div class="d-flex gap-3 align-items-start">
+    <i class="ri-shield-user-line icone-etat" aria-hidden="true"></i>
+    <div>
+      <h3 class="h5 fw-bold mb-1">{{ 'Faites vérifier votre identité' | t }}</h3>
+      <p class="mb-0 petit">{{ 'Pour protéger les personnes qui répondront à vos annonces, notre équipe vérifie votre pièce d\'identité une seule fois, avant votre première publication.' | t }}</p>
+    </div>
+  </div>
+  }
+  }
+</section>
+
+@if (formulaireOuvert()) {
+<!-- Envoi de la pièce -->
+<section class="gs-carte p-3 p-md-4" [attr.aria-label]="'Envoyer ma pièce d\'identité' | t">
+  <h3 class="h6 fw-bold mb-3">{{ 'Envoyer ma pièce d\'identité' | t }}</h3>
+
+  <div class="mb-3">
+    <label for="type-piece" class="form-label fw-semibold">{{ 'Type de pièce' | t }} <span class="text-danger">*</span></label>
+    <select id="type-piece" class="form-select" [class.is-invalid]="tentative() && !typePiece()" [value]="typePiece()"
+      (change)="typePiece.set($any($event.target).value)" [disabled]="progression() !== null">
+      <option value="">{{ 'Choisir…' | t }}</option>
+      @for (t of types(); track t.code) { <option [value]="t.code">{{ t.libelle | t }}</option> }
+    </select>
+    @if (tentative() && !typePiece()) { <div class="invalid-feedback">{{ 'Choisissez le type de pièce.' | t }}</div> }
+  </div>
+
+  <ul class="pieces-pb">
+    @for (face of FACES; track face) {
+    @let piece = pieces()[face];
+    <li class="piece-pb" [class.prete]="!!piece" [class.manquante]="tentative() && face === 'recto' && !piece">
+      <i [class]="piece ? 'ri-checkbox-circle-fill piece-icone' : 'ri-image-add-line piece-icone'" aria-hidden="true"></i>
+      <div class="piece-texte">
+        <strong>{{ (face === 'recto' ? 'Recto (face avec la photo)' : 'Verso') | t }}
+          @if (face === 'verso') { <small class="fw-normal">{{ 'facultatif pour un passeport' | t }}</small> }</strong>
+        @if (piece) {
+        <small class="piece-fichier">{{ piece.fichier.name }} · {{ taille(piece.fichier.size) }}
+          @if (piece.origine > piece.fichier.size) { <span>({{ 'allégée, au départ' | t }} {{ taille(piece.origine) }})</span> }</small>
+        } @else if (preparation() === face) {
+        <small><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Préparation de la photo…' | t }}</small>
+        } @else {
+        <small>{{ 'Photo nette ou scan, les 4 coins visibles. PDF, JPG ou PNG, 5 Mo maximum.' | t }}</small>
+        }
+      </div>
+      <div class="piece-actions">
+        <label class="piece-bouton" [attr.for]="'identite-' + face">
+          <i [class]="piece ? 'ri-refresh-line' : 'ri-upload-2-line'" aria-hidden="true"></i>{{ (piece ? 'Changer' : 'Joindre') | t }}</label>
+        <input class="visually-hidden" type="file" [id]="'identite-' + face" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+          [attr.aria-label]="(face === 'recto' ? 'Recto (face avec la photo)' : 'Verso') | t" (change)="choisir(face, $event)"
+          [disabled]="!!preparation() || progression() !== null">
+        @if (piece && progression() === null) {
+        <button type="button" class="piece-retirer" (click)="retirer(face)" [attr.aria-label]="'Retirer' | t"><i class="ri-close-line" aria-hidden="true"></i></button>
+        }
+      </div>
+    </li>
+    }
+  </ul>
+  @if (tentative() && !pieces().recto) { <p class="text-danger small mb-3 erreur-recto">{{ 'Ajoutez la photo ou le scan du recto de votre pièce.' | t }}</p> }
+
+  @if (etat()!.telephone_requis) {
+  <div class="mb-3">
+    <label for="telephone-pb" class="form-label fw-semibold">{{ 'Numéro de téléphone' | t }} <span class="text-danger">*</span></label>
+    <input id="telephone-pb" type="tel" class="form-control" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+224 6XX XX XX XX"
+      [class.is-invalid]="tentative() && !telephoneValide()" [value]="telephone()" (input)="telephone.set($any($event.target).value)" [disabled]="progression() !== null">
+    <div class="form-text">{{ 'Il sera partagé seulement avec les personnes que vous retenez.' | t }}</div>
+    @if (tentative() && !telephoneValide()) { <div class="invalid-feedback">{{ 'Numéro de téléphone invalide (chiffres, espaces et + seulement).' | t }}</div> }
+  </div>
+  }
+
+  <p class="confidentialite"><i class="ri-lock-line" aria-hidden="true"></i>
+    <span>{{ 'Votre pièce n\'est jamais affichée sur le site : seule notre équipe peut l\'ouvrir. Si elle est refusée, elle est supprimée au bout de 90 jours, et immédiatement si vous supprimez votre compte.' | t }}</span></p>
+
+  @if (progression() !== null) {
+  <div class="envoi-pb">
+    <div class="envoi-barre" role="progressbar" [attr.aria-valuenow]="progression()" aria-valuemin="0" aria-valuemax="100"
+      [attr.aria-label]="'Envoi de la pièce' | t"><span [style.width.%]="progression()"></span></div>
+    <small>{{ progression()! < 100 ? ('Envoi : {p} %' | t: { p: progression() }) : ('Enregistrement…' | t) }}</small>
+    @if (progression()! < 100) { <button type="button" class="btn btn-link btn-sm p-0 ms-auto" (click)="annulerEnvoi()">{{ 'Annuler l\'envoi' | t }}</button> }
+  </div>
+  } @else {
+  <div class="d-flex justify-content-end">
+    <button type="button" class="btn btn-primary" (click)="envoyer()" [disabled]="!!preparation()">
+      <i class="ri-send-plane-line me-1" aria-hidden="true"></i>{{ 'Envoyer pour vérification' | t }}</button>
+  </div>
+  }
+</section>
+}
+}
