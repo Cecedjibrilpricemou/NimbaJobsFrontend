@@ -1,0 +1,81 @@
+<h2 class="gs-titre-page">{{ 'Identités' | t }}</h2>
+<p class="gs-sous-titre">{{ 'Pièces d\'identité envoyées par les particuliers qui veulent publier des petits boulots. Comparez le nom et la photo, puis décidez.' | t }}</p>
+
+<div class="gs-filtres mb-3" role="tablist" [aria-label]="'Identités' | t">
+  @for (f of FILTRES; track f.libelle) {
+  <button type="button" role="tab" [class.actif]="filtre() === f.valeur" [attr.aria-selected]="filtre() === f.valeur" (click)="filtrer(f.valeur)">{{ f.libelle | t }}</button>
+  }
+</div>
+
+@if (chargement()) {
+<div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+} @else if (!identites().length) {
+<div class="gs-carte gs-vide">
+  <i class="ri-shield-user-line"></i>
+  <p class="mb-0">{{ (filtre() === 'en_attente' ? 'Aucune pièce à vérifier pour le moment.' : 'Aucune pièce dans cette liste.') | t }}</p>
+</div>
+} @else {
+@for (i of identites(); track i.id) {
+<article class="gs-carte p-3 p-md-4 mb-3 identite">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <span [class]="STATUTS[i.statut].badge"><i [class]="STATUTS[i.statut].icone" aria-hidden="true"></i> {{ STATUTS[i.statut].libelle | t }}</span>
+    <span class="type-piece">{{ i.type_libelle | t }}</span>
+    @if (i.soumis_le) { <small class="petit ms-auto">{{ 'Envoyée le' | t }} {{ i.soumis_le | date: 'd MMM yyyy, HH:mm' }}</small> }
+  </div>
+
+  <h3 class="h5 fw-bold mb-1">{{ nom(i) }}</h3>
+  <ul class="coordonnees petit">
+    @if (i.personne.email) { <li><i class="ri-mail-line" aria-hidden="true"></i>{{ i.personne.email }}</li> }
+    @if (i.personne.telephone) { <li><i class="ri-phone-line" aria-hidden="true"></i>{{ i.personne.telephone }}</li> }
+    @if (lieu(i)) { <li><i class="ri-map-pin-line" aria-hidden="true"></i>{{ lieu(i) }}</li> }
+  </ul>
+
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    @if (i.a_recto) {
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="voir(i, 'recto')"><i class="ri-eye-line me-1" aria-hidden="true"></i>{{ 'Ouvrir le recto' | t }}</button>
+    }
+    @if (i.a_verso) {
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="voir(i, 'verso')"><i class="ri-eye-line me-1" aria-hidden="true"></i>{{ 'Ouvrir le verso' | t }}</button>
+    }
+    @if (!i.a_recto && !i.a_verso) { <span class="petit"><i class="ri-delete-bin-line me-1" aria-hidden="true"></i>{{ 'Fichiers supprimés' | t }}</span> }
+  </div>
+
+  @if (i.statut === 'refusee' && i.motif) {
+  <p class="motif-refus mt-3 mb-0"><strong>{{ 'Motif du refus' | t }} :</strong> {{ i.motif }}</p>
+  }
+  @if (i.statut !== 'en_attente' && i.decide_le) {
+  <p class="petit mt-2 mb-0"><i class="ri-history-line me-1" aria-hidden="true"></i>{{ 'Décidée le' | t }} {{ i.decide_le | date: 'd MMM yyyy, HH:mm' }}</p>
+  }
+
+  @if (i.statut === 'en_attente') {
+  @if (refusOuvert() === i.id) {
+  <div class="refus mt-3">
+    <label class="form-label fw-semibold" [for]="'motif-' + i.id">{{ 'Motif du refus (envoyé à la personne)' | t }} <span class="text-danger">*</span></label>
+    <textarea [id]="'motif-' + i.id" class="form-control mb-1" rows="2" maxlength="1000" [class.is-invalid]="tentativeRefus() && !motifValide()"
+      [placeholder]="'Ex. : photo floue, le nom ne correspond pas au profil, pièce expirée…' | t"
+      [value]="motif()" (input)="motif.set($any($event.target).value)"></textarea>
+    @if (tentativeRefus() && !motifValide()) { <div class="invalid-feedback d-block mb-2">{{ 'Le motif doit faire au moins 10 caractères.' | t }}</div> }
+    <p class="petit mb-2">{{ 'La personne pourra envoyer une nouvelle pièce. Les fichiers refusés sont supprimés au bout de 90 jours.' | t }}</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-danger btn-sm" [disabled]="enCours() === i.id" (click)="refuser(i)">
+        @if (enCours() === i.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+        {{ 'Confirmer le refus' | t }}
+      </button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="refusOuvert.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  </div>
+  } @else {
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="button" class="btn btn-success btn-sm" [disabled]="enCours() === i.id" (click)="valider(i)">
+      @if (enCours() === i.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-shield-check-line me-1" aria-hidden="true"></i> }
+      {{ 'Valider' | t }}
+    </button>
+    <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="enCours() === i.id" (click)="ouvrirRefus(i)">
+      <i class="ri-close-circle-line me-1" aria-hidden="true"></i>{{ 'Refuser' | t }}…
+    </button>
+  </div>
+  }
+  }
+</article>
+}
+}

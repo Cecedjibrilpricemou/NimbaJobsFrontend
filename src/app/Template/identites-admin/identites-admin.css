@@ -1,0 +1,8 @@
+/* Back-office — « Identités » (A3.1) */
+.petit { color: var(--gs-texte-doux); font-size: .9rem; }
+.type-piece { font-weight: 700; font-size: .88rem; color: var(--nj-encre-douce); }
+.coordonnees { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.coordonnees li { display: inline-flex; gap: .35rem; align-items: center; overflow-wrap: anywhere; }
+.motif-refus { padding: .6rem .8rem; border-left: 3px solid var(--nj-danger); background: var(--nj-danger-fond); border-radius: 0 10px 10px 0;
+               white-space: pre-line; font-size: .92rem; }
+.refus { padding: .8rem; border: 1px solid var(--nj-danger); border-radius: 10px; }
