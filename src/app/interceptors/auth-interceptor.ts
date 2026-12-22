@@ -37,6 +37,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         // Lot A2 : entreprise bloquée par l'admin -> la session se ferme avec le motif
         notifications.erreur(erreur.error.message ?? 'Votre compte entreprise est bloqué.');
         authService.terminerSession();
+      } else if (erreur.status === 403 && erreur.error?.compte_bloque && authService.getToken().token_key) {
+        // Lot A3.2 : compte candidat bloqué par l'admin -> même chose
+        notifications.erreur(erreur.error.message ?? 'Votre compte est bloqué.');
+        authService.terminerSession();
       } else if (erreur.status === 403 && erreur.error?.statut_entreprise && authService.getRole() === 'entreprise') {
         // KYC : compte pas (ou plus) validé -> statut mis à jour, retour au dossier
         authService.majStatutEntreprise(erreur.error.statut_entreprise);

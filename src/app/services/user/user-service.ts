@@ -31,6 +31,15 @@ export class UserService {
     return this.httpClient.delete<{ message: string }>(`${this.urlbase}/users/${id}`);
   }
 
+  /** Lot A3.2 : bloquer (motif obligatoire) puis débloquer un compte candidat */
+  bloquerCandidat(id: string | number, motif: string): Observable<{ message: string; bloque_le: string; motif_blocage: string }> {
+    return this.httpClient.put<{ message: string; bloque_le: string; motif_blocage: string }>(`${this.urlbase}/admin/candidats/${id}/bloquer`, { motif });
+  }
+
+  debloquerCandidat(id: string | number): Observable<{ message: string }> {
+    return this.httpClient.put<{ message: string }>(`${this.urlbase}/admin/candidats/${id}/debloquer`, {});
+  }
+
   getProfil(): Observable<ProfilUtilisateur> {
     const headers = this.getAuthHeaders();
     return this.httpClient.get<ProfilUtilisateur>(`${this.urlbase}/profile`, { headers });

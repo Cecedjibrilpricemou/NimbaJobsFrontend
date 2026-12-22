@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TPipe } from '../preferences/traduction';
 import { OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../statut-offre';
-import { EXPERIENCES, infoExperience, infoTypeOffre, libellesCouverture, TypeOffre, TYPES_OFFRE } from '../type-offre';
+import { EXPERIENCES, infoExperience, infoTypeOffre, libellesCouverture, TypeOffre, TYPES_FILTRE } from '../type-offre';
 import { infoMode, LieuOffrePipe, MODES_TRAVAIL, RemunerationPipe } from '../lieu-offre';
 import { FiltresOffres } from './filtres-offres';
 
@@ -37,7 +37,8 @@ export class ListeOffres {
   readonly libellesCouverture = libellesCouverture;
   readonly infoMode = infoMode;
   readonly EXPERIENCES = EXPERIENCES;
-  readonly TYPES_OFFRE = TYPES_OFFRE;
+  /** Lot A3.2 : les petits boulots ont aussi leur pastille de filtre */
+  readonly TYPES_OFFRE = TYPES_FILTRE;
   readonly MODES_TRAVAIL = MODES_TRAVAIL;
 
   /** Raccourci pour le gabarit */

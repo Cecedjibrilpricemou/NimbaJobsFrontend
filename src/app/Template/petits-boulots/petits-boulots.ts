@@ -8,6 +8,7 @@ import { EtatIdentite, IdentiteService } from '../../services/identite/identite-
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { erreurPiece, pourcentageEnvoi, reduirePhoto } from '../../shared/envoi-fichier';
+import { EtatIdentitePublication, GestionPetitsBoulots } from '../../shared/petits-boulots/gestion-petits-boulots';
 
 type Face = 'recto' | 'verso';
 
@@ -21,7 +22,7 @@ interface PieceChoisie { fichier: File; origine: number; }
  */
 @Component({
   selector: 'app-petits-boulots',
-  imports: [TPipe, DatePipe, RouterLink],
+  imports: [TPipe, DatePipe, RouterLink, GestionPetitsBoulots],
   templateUrl: './petits-boulots.html',
   styleUrl: './petits-boulots.css',
 })
@@ -44,6 +45,9 @@ export class PetitsBoulots implements OnInit, OnDestroy {
   private envoiEnCours?: Subscription;
 
   readonly statut = computed(() => this.etat()?.verification?.statut ?? null);
+  /** Lot A3.2 : la publication s'ouvre une fois l'identité vérifiée */
+  readonly etatPublication = computed<EtatIdentitePublication>(() =>
+    this.statut() === 'verifiee' ? 'verifiee' : this.statut() === 'en_attente' ? 'en_attente' : 'a_faire');
   readonly types = computed(() => Object.entries(this.etat()?.types ?? {}).map(([code, libelle]) => ({ code, libelle })));
   readonly libelleType = computed(() => {
     const v = this.etat()?.verification;
@@ -57,6 +61,14 @@ export class PetitsBoulots implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.charger();
+  }
+
+  /** « Faire vérifier mon identité » depuis le formulaire de mission */
+  allerIdentite(): void {
+    if (typeof document === 'undefined') return;
+    const cible = document.getElementById('envoi-identite');
+    cible?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    (cible?.querySelector('select, input') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   ngOnDestroy(): void {

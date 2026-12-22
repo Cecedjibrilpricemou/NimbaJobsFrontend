@@ -105,6 +105,8 @@
         <!-- Lot Confiance : une offre visible vient d'une entreprise vérifiée (KYC) ou de l'équipe de la plateforme -->
         @if (offre.entreprise_id) {
         <i class="ri-shield-check-fill gs-verifiee" aria-hidden="true" [title]="'Entreprise vérifiée' | t"></i><span class="visually-hidden">{{ 'Entreprise vérifiée' | t }}</span>
+        } @else if (offre.publie_par) {
+        <i class="ri-shield-user-fill gs-verifiee" aria-hidden="true" [title]="'Identité vérifiée' | t"></i><span class="visually-hidden">{{ 'Identité vérifiée' | t }}</span>
         }
       </p>
       <ul class="infos-offre">
@@ -115,9 +117,12 @@
         @if (offre.type === 'bourse' && libellesCouverture(offre.couverture).length) {
         <li><i class="ri-hand-heart-line"></i> {{ 'Couvre :' | t }} @for (c of libellesCouverture(offre.couverture); track c.valeur; let dernier = $last) { {{ c.libelle | t }}{{ dernier ? '' : ', ' }} }</li>
         }
-        @if (offre.lien_candidature || !offre.entreprise_id) { <li><i class="ri-external-link-line"></i> {{ 'Candidature sur le site de l\'organisme' | t }}</li> }
+        @if (offre.type === 'petit_boulot' && offre.nombre_personnes) { <li><i class="ri-group-line"></i> {{ (offre.nombre_personnes > 1 ? '{n} personnes recherchées' : '1 personne recherchée') | t: { n: offre.nombre_personnes } }}</li> }
+        @if (offre.type !== 'petit_boulot' && (offre.lien_candidature || !offre.entreprise_id)) { <li><i class="ri-external-link-line"></i> {{ 'Candidature sur le site de l\'organisme' | t }}</li> }
         @if (offre.type === 'bourse') {
         <li><i class="ri-calendar-close-line"></i> {{ 'Date limite :' | t }} {{ offre.date_fin | date: 'd MMM yyyy' }}</li>
+        } @else if (offre.type === 'petit_boulot' && offre.debut_le) {
+        <li><i class="ri-calendar-event-line"></i> {{ 'Le' | t }} {{ offre.debut_le | date: 'EEE d MMM, HH:mm' }}</li>
         } @else {
         <li><i class="ri-calendar-line"></i> {{ 'Dès le' | t }} {{ offre.date_debut | date: 'd MMM yyyy' }}</li>
         }

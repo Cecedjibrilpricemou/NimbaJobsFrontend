@@ -48,6 +48,10 @@
     @if (o.entreprise) {
     <a [routerLink]="['/admin/entreprises', o.entreprise.user_id]">{{ o.recruteur }}</a>
     <span class="petit"> · {{ o.entreprise.offres_retirees }} {{ 'offre(s) déjà retirée(s)' | t }} · {{ o.entreprise.signalements_recus }} {{ 'signalement(s) reçu(s)' | t }}</span>
+    } @else if (o.particulier; as p) {
+    <strong>{{ p.nom ?? o.recruteur }}</strong> <span class="petit">· {{ p.email }} · {{ 'particulier, identité vérifiée' | t }}</span>
+    @if (p.premiere_mission) { <span class="badge-statut badge-attente ms-1"><i class="ri-star-line" aria-hidden="true"></i> {{ 'Première mission' | t }}</span> }
+    @if (p.bloque) { <span class="badge-statut badge-refusee ms-1"><i class="ri-lock-line" aria-hidden="true"></i> {{ 'Compte bloqué' | t }}</span> }
     } @else {
     {{ o.recruteur }} <span class="petit">· {{ 'offre publiée par l\'équipe pour un organisme' | t }}</span>
     }
@@ -82,9 +86,9 @@
   } @else {
   @if (suspensionOuverte() === o.id) {
   <div class="suspension mt-3">
-    <label class="form-label fw-semibold" [for]="'motif-' + o.id">{{ 'Motif de la suspension (envoyé à l\'entreprise)' | t }} <span class="text-danger">*</span></label>
+    <label class="form-label fw-semibold" [for]="'motif-' + o.id">{{ (o.particulier ? 'Motif du blocage (envoyé à la personne)' : 'Motif de la suspension (envoyé à l\'entreprise)') | t }} <span class="text-danger">*</span></label>
     <textarea [id]="'motif-' + o.id" class="form-control mb-2" rows="2" maxlength="1000" [value]="motifSuspension()" (input)="motifSuspension.set($any($event.target).value)"></textarea>
-    <p class="petit mb-2">{{ 'Toutes les offres de l\'entreprise disparaissent du site. Elle pourra renvoyer ses documents pour être vérifiée à nouveau.' | t }}</p>
+    <p class="petit mb-2">{{ (o.particulier ? 'Le compte de la personne est bloqué et ses petits boulots disparaissent. Vous pourrez la débloquer depuis « Candidats ».' : 'Toutes les offres de l\'entreprise disparaissent du site. Elle pourra renvoyer ses documents pour être vérifiée à nouveau.') | t }}</p>
     <div class="d-flex flex-wrap gap-2">
       <button type="button" class="btn btn-danger btn-sm" [disabled]="!motifSuspension().trim() || enCours() === o.id" (click)="decider(o, 'suspendre')">
         @if (enCours() === o.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
@@ -96,10 +100,10 @@
   } @else {
   <div class="d-flex flex-wrap gap-2 mt-3">
     @for (d of DECISIONS; track d.valeur) {
-    @if (d.valeur !== 'suspendre' || o.entreprise) {
+    @if (d.valeur !== 'suspendre' || o.entreprise || o.particulier) {
     <button type="button" [class]="'btn btn-sm ' + d.classe" [disabled]="enCours() === o.id" (click)="decider(o, d.valeur)">
       @if (enCours() === o.id && d.valeur !== 'suspendre') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i [class]="d.icone + ' me-1'" aria-hidden="true"></i> }
-      {{ d.libelle | t }}@if (d.valeur === 'suspendre') {…}
+      {{ (d.valeur === 'suspendre' && o.particulier ? 'Bloquer la personne' : d.libelle) | t }}@if (d.valeur === 'suspendre') {…}
     </button>
     }
     }
