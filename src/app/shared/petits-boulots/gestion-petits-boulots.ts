@@ -9,10 +9,24 @@ import { PAYS } from '../profil-candidat';
 import { Confirmation } from '../confirmation/confirmation';
 import { CATEGORIES_PETIT_BOULOT, infoCategorie } from '../type-offre';
 import { DEVISE_PAR_PAYS, DEVISES, libelleDevise, PERIODES_PETIT_BOULOT, PeriodeSalaire, RemunerationPipe } from '../lieu-offre';
-import { messageErreurApi } from '../statut-candidature';
+import { infoStatut, messageErreurApi } from '../statut-candidature';
+import { CandidatureService, enregistrerFichier } from '../../services/candidature/candidature-service';
 import { stockage } from '../stockage';
 import { NotificationService } from '../../services/notification/notification-service';
-import { EtatPetitBoulot, MesPetitsBoulots, MonPetitBoulot, PetitBoulotService, SaisiePetitBoulot } from '../../services/petit-boulot/petit-boulot-service';
+import { EtatPetitBoulot, MesPetitsBoulots, MonPetitBoulot, PetitBoulotService, ReponseRecue, ReponsesRecues, SaisiePetitBoulot } from '../../services/petit-boulot/petit-boulot-service';
+
+/** Lot A3.3 : ce que la personne qui publie peut décider sur une réponse */
+export type DecisionReponse = 'retenir' | 'refuser' | 'terminer' | 'annuler';
+
+/** Lot A3.3 : badge d'une réponse reçue (vue de la personne qui publie) */
+export function statutReponse(r: Pick<ReponseRecue, 'status' | 'annulee_par'>): { libelle: string; badge: string; icone: string } {
+  const base = infoStatut(r.status);
+  const libelles: Record<string, string> = {
+    en_attente: 'Nouvelle', vue: 'Lue', retenue: 'Retenue', refusee: 'Refusée', terminee: 'Mission terminée',
+    annulee: r.annulee_par === 'candidat' ? 'Désistement' : 'Annulée',
+  };
+  return { ...base, libelle: libelles[r.status] ?? base.libelle };
+}
 
 /** Où en est la vérification d'identité de la personne (une entreprise : toujours « verifiee ») */
 export type EtatIdentitePublication = 'verifiee' | 'en_attente' | 'a_faire';
@@ -53,6 +67,7 @@ export function versChampDate(date: Date): string {
 export class GestionPetitsBoulots implements OnInit {
   private service = inject(PetitBoulotService);
   private notifications = inject(NotificationService);
+  private candidatures = inject(CandidatureService);
   private fb = inject(FormBuilder);
 
   readonly particulier = input(false);
@@ -228,6 +243,111 @@ export class GestionPetitsBoulots implements OnInit {
         this.notifications.erreur(messageErreurApi(e, 'Le petit boulot n\'a pas pu être enregistré.'));
       },
     });
+  }
+
+  // ---------- Lot A3.3 : réponses reçues ----------
+
+  readonly statutReponse = statutReponse;
+  /** Mission dont les réponses sont affichées */
+  readonly ouverte = signal<number | null>(null);
+  readonly reponses = signal<ReponsesRecues | null>(null);
+  readonly chargementReponses = signal(false);
+  /** Décision en attente de confirmation (retenir, refuser, terminer, annuler) */
+  readonly decision = signal<{ action: DecisionReponse; reponse: ReponseRecue } | null>(null);
+  readonly texteDecision = signal('');
+  readonly erreurDecision = signal<string | null>(null);
+  readonly decisionEnCours = signal(false);
+  readonly cvEnCours = signal<number | null>(null);
+
+  readonly placesRestantes = computed(() => {
+    const r = this.reponses();
+    return r ? Math.max(0, r.petit_boulot.nombre_personnes - r.retenues) : 0;
+  });
+
+  basculerReponses(p: MonPetitBoulot): void {
+    if (this.ouverte() === p.id) {
+      this.ouverte.set(null);
+      return;
+    }
+    this.ouverte.set(p.id);
+    this.reponses.set(null);
+    this.chargementReponses.set(true);
+    this.service.reponses(p.id).subscribe({
+      next: (r) => {
+        this.reponses.set(r);
+        this.chargementReponses.set(false);
+        // Ouvrir la liste marque les réponses comme lues
+        this.majMission(p.id, { reponses_nouvelles: 0 });
+      },
+      error: (e) => {
+        this.chargementReponses.set(false);
+        this.ouverte.set(null);
+        this.notifications.erreur(messageErreurApi(e, 'Impossible de charger les réponses.'));
+      },
+    });
+  }
+
+  peutRetenir(r: ReponseRecue): boolean {
+    const pb = this.reponses()?.petit_boulot;
+    return !!pb && !pb.commence && ['en_attente', 'vue', 'refusee'].includes(r.status) && this.placesRestantes() > 0;
+  }
+
+  lienTel(tel: string): string {
+    return 'tel:' + tel.replace(/[^0-9+]/g, '');
+  }
+
+  demander(action: DecisionReponse, reponse: ReponseRecue): void {
+    this.texteDecision.set('');
+    this.erreurDecision.set(null);
+    this.decision.set({ action, reponse });
+  }
+
+  confirmerDecision(): void {
+    const d = this.decision();
+    if (!d) return;
+    const texte = this.texteDecision().trim();
+    if (d.action === 'annuler' && texte.length < 10) {
+      this.erreurDecision.set('Le motif doit faire au moins 10 caractères.');
+      return;
+    }
+    const corps = d.action === 'annuler' ? { motif: texte } : d.action === 'refuser' && texte ? { message: texte } : {};
+    this.decisionEnCours.set(true);
+    this.service.decider(d.reponse.id, d.action, corps).subscribe({
+      next: (r) => {
+        this.decisionEnCours.set(false);
+        this.decision.set(null);
+        this.notifications.succes(r.message);
+        this.reponses.update((liste) => {
+          if (!liste) return liste;
+          const reponses = liste.reponses.map((x) => (x.id === r.reponse.id ? r.reponse : x));
+          return { ...liste, reponses, retenues: reponses.filter((x) => x.status === 'retenue' || x.status === 'terminee').length };
+        });
+        const pb = this.ouverte();
+        if (pb) this.majMission(pb, { retenues: this.reponses()?.retenues ?? 0 });
+      },
+      error: (e) => {
+        this.decisionEnCours.set(false);
+        this.erreurDecision.set(messageErreurApi(e, 'La décision n\'a pas pu être enregistrée.'));
+      },
+    });
+  }
+
+  telechargerCv(r: ReponseRecue): void {
+    this.cvEnCours.set(r.id);
+    this.candidatures.telechargerCv(String(r.id)).subscribe({
+      next: (blob) => {
+        enregistrerFichier(blob, `CV-${r.nom}.pdf`);
+        this.cvEnCours.set(null);
+      },
+      error: () => {
+        this.notifications.erreur('Impossible de télécharger le CV.');
+        this.cvEnCours.set(null);
+      },
+    });
+  }
+
+  private majMission(id: number, champs: Partial<MonPetitBoulot>): void {
+    this.donnees.update((d) => d && { ...d, petits_boulots: d.petits_boulots.map((p) => (p.id === id ? { ...p, ...champs } : p)) });
   }
 
   confirmerRetrait(): void {

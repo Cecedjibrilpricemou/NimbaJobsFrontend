@@ -1,5 +1,5 @@
 import { TPipe } from '../shared/preferences/traduction';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpEventType } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -22,7 +22,12 @@ const LETTRE_MIN = 20;
 const LETTRE_MAX = 5000;
 
 import { LieuOffrePipe } from '../shared/lieu-offre';
-import { REGLE_OR } from '../shared/signalement';
+import { REGLE_OR, REGLE_OR_PETIT_BOULOT } from '../shared/signalement';
+import { PetitBoulotService } from '../services/petit-boulot/petit-boulot-service';
+
+/** Lot A3.3 : réponse à un petit boulot (mêmes limites que l'API) */
+const MESSAGE_PB_MIN = 20;
+const MESSAGE_PB_MAX = 500;
 import { ParametresService } from '../services/parametres/parametres-service';
 
 /**
@@ -57,6 +62,7 @@ export class FormulaireCandidature implements OnInit {
   private offreService = inject(OffreService);
   private notifications = inject(NotificationService);
   private userService = inject(UserService);
+  private petitsBoulots = inject(PetitBoulotService);
 
   /** Formulaire ouvert depuis l'espace candidat (/dashboardetudiant/offres/:id/postuler) */
   readonly dansEspace = this.route.snapshot.data['espace'] === 'etudiant';
@@ -68,6 +74,9 @@ export class FormulaireCandidature implements OnInit {
   readonly infoTypeOffre = infoTypeOffre;
   /** Lot Confiance : règle d'or rappelée juste avant l'envoi */
   readonly REGLE_OR = REGLE_OR;
+  readonly REGLE_OR_PETIT_BOULOT = REGLE_OR_PETIT_BOULOT;
+  readonly MESSAGE_PB_MIN = MESSAGE_PB_MIN;
+  readonly MESSAGE_PB_MAX = MESSAGE_PB_MAX;
   readonly parametres = inject(ParametresService);
   readonly tailleLisible = tailleLisible;
   readonly LETTRE_MIN = LETTRE_MIN;
@@ -100,6 +109,16 @@ export class FormulaireCandidature implements OnInit {
     lettre_motivation: ['', [Validators.required, Validators.minLength(LETTRE_MIN), Validators.maxLength(LETTRE_MAX)]],
   });
 
+  // ---------- Lot A3.3 : petit boulot (court message, CV facultatif) ----------
+  readonly petitBoulot = computed(() => this.offre()?.type === 'petit_boulot');
+  /** Le profil n'a pas de numéro : il est demandé (partagé seulement si la personne est retenue) */
+  readonly telephoneRequis = signal(false);
+  readonly choixCvPb = signal<'aucun' | 'profil' | 'fichier'>('aucun');
+  readonly formPb = this.fb.nonNullable.group({
+    message: ['', [Validators.required, Validators.minLength(MESSAGE_PB_MIN), Validators.maxLength(MESSAGE_PB_MAX)]],
+    telephone: ['', [Validators.pattern(/^\+?[0-9 ]{8,20}$/)]],
+  });
+
   ngOnInit(): void {
     this.offreId = Number(this.route.snapshot.paramMap.get('id')) || 0;
 
@@ -120,6 +139,11 @@ export class FormulaireCandidature implements OnInit {
       next: (profil) => {
         this.aUnCvProfil.set(!!profil?.a_un_cv);
         this.utiliserCvProfil.set(!!profil?.a_un_cv);
+        if (!profil?.telephone) {
+          this.telephoneRequis.set(true);
+          this.formPb.controls.telephone.addValidators(Validators.required);
+          this.formPb.controls.telephone.updateValueAndValidity();
+        }
       },
       error: () => {},
     });
@@ -236,6 +260,38 @@ export class FormulaireCandidature implements OnInit {
           this.dejaPostule.set(true);
         }
         this.erreurEnvoi.set(messageErreurApi(err, "L'envoi de la candidature a échoué. Réessayez."));
+      },
+    });
+  }
+
+  /** Lot A3.3 : répondre à un petit boulot */
+  repondre(): void {
+    this.formPb.markAllAsTouched();
+    this.erreurEnvoi.set(null);
+    const fichier = this.choixCvPb() === 'fichier' ? this.fichierCv() : null;
+    if (this.choixCvPb() === 'fichier' && !fichier) {
+      this.erreurCv.set('Choisissez le fichier PDF, ou envoyez votre réponse sans CV.');
+    }
+    if (this.formPb.invalid || (this.choixCvPb() === 'fichier' && !fichier) || this.envoiEnCours()) {
+      return;
+    }
+
+    const donnees = new FormData();
+    donnees.append('message', this.formPb.controls.message.value.trim());
+    if (this.telephoneRequis()) donnees.append('telephone', this.formPb.controls.telephone.value.trim());
+    if (this.choixCvPb() === 'profil') donnees.append('cv_profil', '1');
+    if (fichier) donnees.append('cv', fichier);
+
+    this.envoiEnCours.set(true);
+    this.envoi = this.petitsBoulots.repondre(this.offreId, donnees).subscribe({
+      next: (r) => {
+        this.notifications.succes(r.message);
+        this.router.navigate(['/dashboardetudiant/candidature']);
+      },
+      error: (err) => {
+        this.envoiEnCours.set(false);
+        if (err.status === 409) this.dejaPostule.set(true);
+        this.erreurEnvoi.set(messageErreurApi(err, "L'envoi de la réponse a échoué. Réessayez."));
       },
     });
   }

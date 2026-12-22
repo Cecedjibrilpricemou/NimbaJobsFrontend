@@ -149,12 +149,79 @@
         <li><i class="ri-money-dollar-circle-line" aria-hidden="true"></i>{{ { type: 'petit_boulot', remuneration: 'montant', salaire: p.salaire, devise: p.devise, salaire_periode: p.salaire_periode } | remuneration }}</li>
       </ul>
       @if (ETATS[p.etat].aide; as aide) { <p class="petit mb-0 mt-1">{{ aide | t }}</p> }
-      <div class="d-flex flex-wrap gap-2 mt-2">
-        @if (p.etat === 'en_ligne' || p.etat === 'en_verification') {
-        <button type="button" class="btn btn-light border btn-sm" (click)="modifier(p)"><i class="ri-edit-line me-1" aria-hidden="true"></i>{{ 'Modifier' | t }}</button>
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+        @if (p.candidatures_count > 0) {
+        <!-- Lot A3.3 : réponses reçues -->
+        <button type="button" class="btn btn-primary btn-sm" (click)="basculerReponses(p)"
+          [attr.aria-expanded]="ouverte() === p.id" [attr.aria-controls]="'reponses-' + p.id">
+          <i class="ri-chat-3-line me-1" aria-hidden="true"></i>{{ (p.candidatures_count > 1 ? '{n} réponses' : '1 réponse') | t: { n: p.candidatures_count } }}
+          @if (p.reponses_nouvelles > 0) { <span class="pastille-nouvelles">{{ (p.reponses_nouvelles > 1 ? '{n} nouvelles' : '1 nouvelle') | t: { n: p.reponses_nouvelles } }}</span> }
+          <i [class]="(ouverte() === p.id ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line') + ' ms-1'" aria-hidden="true"></i>
+        </button>
+        } @else if (p.etat === 'en_ligne') {
+        <span class="petit"><i class="ri-chat-3-line me-1" aria-hidden="true"></i>{{ 'Pas encore de réponse' | t }}</span>
         }
-        <button type="button" class="btn btn-outline-danger btn-sm" (click)="aRetirer.set(p)"><i class="ri-delete-bin-line me-1" aria-hidden="true"></i>{{ 'Retirer' | t }}</button>
+        @if (p.retenues > 0) {
+        <span class="petit"><i class="ri-user-star-line me-1" aria-hidden="true"></i>{{ '{r} sur {n} retenues' | t: { r: p.retenues, n: p.nombre_personnes } }}</span>
+        }
+        <span class="ms-auto d-flex flex-wrap gap-2">
+          @if ((p.etat === 'en_ligne' || p.etat === 'en_verification') && !p.retenues) {
+          <button type="button" class="btn btn-light border btn-sm" (click)="modifier(p)"><i class="ri-edit-line me-1" aria-hidden="true"></i>{{ 'Modifier' | t }}</button>
+          }
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="aRetirer.set(p)"><i class="ri-delete-bin-line me-1" aria-hidden="true"></i>{{ 'Retirer' | t }}</button>
+        </span>
       </div>
+
+      @if (ouverte() === p.id) {
+      <div class="panneau-reponses" [id]="'reponses-' + p.id">
+        @if (chargementReponses()) {
+        <div class="text-center py-3"><span class="spinner-border spinner-border-sm text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+        } @else if (reponses(); as liste) {
+        <p class="petit mb-2">
+          @if (liste.petit_boulot.commence) { {{ 'La mission a commencé : marquez-la terminée pour chaque personne retenue.' | t }} }
+          @else if (placesRestantes() > 0) { {{ (placesRestantes() > 1 ? 'Encore {n} places. Les numéros sont partagés seulement avec les personnes retenues.' : 'Encore 1 place. Les numéros sont partagés seulement avec les personnes retenues.') | t: { n: placesRestantes() } }} }
+          @else { {{ 'Toutes les places sont prises. Pour choisir une autre personne, annulez d\'abord une personne retenue.' | t }} }
+        </p>
+        <ul class="liste-reponses">
+          @for (r of liste.reponses; track r.id) {
+          <li class="reponse" [class.retenue]="r.status === 'retenue' || r.status === 'terminee'">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <strong>{{ r.nom }}</strong>
+              @if (r.ville) { <span class="petit"><i class="ri-map-pin-line" aria-hidden="true"></i> {{ r.ville }}</span> }
+              <span [class]="statutReponse(r).badge + ' ms-auto'"><i [class]="statutReponse(r).icone" aria-hidden="true"></i> {{ statutReponse(r).libelle | t }}</span>
+            </div>
+            <p class="message-reponse">{{ r.message }}</p>
+            @if (r.telephone) {
+            <p class="mb-2"><a [href]="lienTel(r.telephone)" class="lien-tel"><i class="ri-phone-line" aria-hidden="true"></i> {{ r.telephone }}</a></p>
+            }
+            @if (r.status === 'annulee' && r.motif_annulation) {
+            <p class="petit mb-2">{{ (r.annulee_par === 'candidat' ? 'Motif du désistement :' : 'Motif de l\'annulation :') | t }} {{ r.motif_annulation }}</p>
+            }
+            <div class="d-flex flex-wrap gap-2">
+              @if (peutRetenir(r)) {
+              <button type="button" class="btn btn-success btn-sm" (click)="demander('retenir', r)"><i class="ri-user-star-line me-1" aria-hidden="true"></i>{{ 'Retenir' | t }}</button>
+              }
+              @if (r.status === 'en_attente' || r.status === 'vue') {
+              <button type="button" class="btn btn-light border btn-sm" (click)="demander('refuser', r)">{{ 'Refuser' | t }}</button>
+              }
+              @if (r.status === 'retenue' && liste.petit_boulot.commence) {
+              <button type="button" class="btn btn-primary btn-sm" (click)="demander('terminer', r)"><i class="ri-flag-2-line me-1" aria-hidden="true"></i>{{ 'Mission terminée' | t }}</button>
+              }
+              @if (r.status === 'retenue') {
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="demander('annuler', r)">{{ 'Annuler sa participation' | t }}</button>
+              }
+              @if (r.a_cv) {
+              <button type="button" class="btn btn-light border btn-sm" [disabled]="cvEnCours() === r.id" (click)="telechargerCv(r)">
+                <i class="ri-file-download-line me-1" aria-hidden="true"></i>{{ 'CV' | t }}
+              </button>
+              }
+            </div>
+          </li>
+          }
+        </ul>
+        }
+      </div>
+      }
     </li>
     }
   </ul>
@@ -165,6 +232,31 @@
   </div>
   }
 </section>
+
+<!-- Lot A3.3 : décisions sur une réponse -->
+<app-confirmation [ouvert]="!!decision()" [danger]="decision()?.action === 'annuler'" [enCours]="decisionEnCours()"
+  [titre]="decision()?.action === 'retenir' ? 'Retenir cette personne ?' : decision()?.action === 'refuser' ? 'Refuser cette réponse ?'
+    : decision()?.action === 'terminer' ? 'Mission terminée ?' : 'Annuler sa participation ?'"
+  [message]="(decision()?.action === 'retenir' ? 'Vos numéros de téléphone seront partagés : vous verrez le sien et elle recevra le vôtre par email.'
+    : decision()?.action === 'refuser' ? 'La personne est prévenue par email. Vous pouvez ajouter un message.'
+    : decision()?.action === 'terminer' ? 'La personne est prévenue par email que la mission est terminée. Merci !'
+    : 'La personne est prévenue par email avec le motif. Sa place pourra être donnée à quelqu\'un d\'autre.') | t"
+  [libelleConfirmer]="decision()?.action === 'retenir' ? 'Retenir' : decision()?.action === 'refuser' ? 'Refuser'
+    : decision()?.action === 'terminer' ? 'Mission terminée' : 'Annuler sa participation'"
+  (confirmer)="confirmerDecision()" (annuler)="decision.set(null)">
+  @if (decision()?.action === 'refuser' || decision()?.action === 'annuler') {
+  <div class="mb-4">
+    <label for="texte-decision" class="form-label small fw-semibold">{{ (decision()?.action === 'annuler' ? 'Motif' : 'Message') | t }}
+      <span class="fw-normal" style="color: var(--gs-texte-doux)">{{ (decision()?.action === 'annuler' ? '(obligatoire, envoyé à la personne)' : '(facultatif)') | t }}</span></label>
+    <textarea id="texte-decision" class="form-control" rows="3" [attr.maxlength]="decision()?.action === 'annuler' ? 1000 : 500"
+      [class.is-invalid]="!!erreurDecision()" [attr.aria-describedby]="erreurDecision() ? 'erreur-decision' : null"
+      [value]="texteDecision()" (input)="texteDecision.set($any($event.target).value); erreurDecision.set(null)"></textarea>
+    <div id="erreur-decision" class="invalid-feedback">{{ (erreurDecision() ?? '') | t }}</div>
+  </div>
+  } @else if (erreurDecision()) {
+  <p class="text-danger small mb-3" role="alert">{{ erreurDecision()! | t }}</p>
+  }
+</app-confirmation>
 
 <app-confirmation [ouvert]="!!aRetirer()" titre="Retirer ce petit boulot ?" [danger]="true" libelleConfirmer="Retirer"
   [message]="'La mission « {t} » n\'est plus affichée et ne peut pas être remise en ligne.' | t: { t: aRetirer()?.titre ?? '' }"

@@ -5,8 +5,10 @@ import { RouterLink } from '@angular/router';
 import { CandidatureService, enregistrerFichier } from '../../services/candidature/candidature-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { CandidatureModel } from '../../models/candidature/candidature-model';
-import { estEnCours, etapesSuivi, infoStatut, messageErreurApi } from '../../shared/statut-candidature';
+import { estEnCours, etapesPetitBoulot, etapesSuivi, infoStatut, infoStatutPetitBoulot, messageErreurApi } from '../../shared/statut-candidature';
 import { LieuOffrePipe } from '../../shared/lieu-offre';
+import { PetitBoulotService } from '../../services/petit-boulot/petit-boulot-service';
+import { Confirmation } from '../../shared/confirmation/confirmation';
 
 /**
  * "Mes candidatures" (espace étudiant).
@@ -23,13 +25,14 @@ import { LieuOffrePipe } from '../../shared/lieu-offre';
  */
 @Component({
   selector: 'app-candidatures',
-  imports: [TPipe, DatePipe, RouterLink, LieuOffrePipe],
+  imports: [TPipe, DatePipe, RouterLink, LieuOffrePipe, Confirmation],
   templateUrl: './candidatures.html',
   styleUrl: './candidatures.css'
 })
 export class Candidatures implements OnInit {
   private candidatureService = inject(CandidatureService);
   private notifications = inject(NotificationService);
+  private petitsBoulots = inject(PetitBoulotService);
 
   readonly candidatures = signal<CandidatureModel[]>([]);
   readonly chargement = signal(true);
@@ -46,7 +49,7 @@ export class Candidatures implements OnInit {
     { valeur: '', libelle: 'Toutes' },
     { valeur: 'en_cours', libelle: 'En cours' },
     { valeur: 'entretien', libelle: 'Entretiens' },
-    { valeur: 'acceptee', libelle: 'Acceptées' },
+    { valeur: 'acceptee', libelle: 'Acceptées ou retenues' },
     { valeur: 'refusee', libelle: 'Non retenues' },
   ] as const;
 
@@ -54,7 +57,66 @@ export class Candidatures implements OnInit {
     if (!f) return true;
     if (f === 'en_cours') return estEnCours(c.status);
     if (f === 'refusee') return c.status === 'refusee' || c.status === 'annulee';
+    if (f === 'acceptee') return ['acceptee', 'retenue', 'terminee'].includes(c.status);
     return c.status === f;
+  }
+
+  // ---------- Lot A3.3 : réponses aux petits boulots ----------
+
+  estPetitBoulot(c: CandidatureModel): boolean {
+    return c.offre?.type === 'petit_boulot';
+  }
+
+  statut(c: CandidatureModel) {
+    return this.estPetitBoulot(c) ? infoStatutPetitBoulot(c.status, c.annulee_par) : infoStatut(c.status);
+  }
+
+  etapes(c: CandidatureModel) {
+    return this.estPetitBoulot(c) ? etapesPetitBoulot(c.status) : etapesSuivi(c.status, !!c.date_entretien);
+  }
+
+  /** Personne (nom court) ou entreprise qui a publié */
+  recruteur(c: CandidatureModel): string {
+    return c.offre?.publie_par?.nom ?? c.offre?.entreprise?.nom_entreprise ?? '—';
+  }
+
+  /** Lien d'appel : chiffres et + seulement */
+  lienTel(tel: string): string {
+    return 'tel:' + tel.replace(/[^0-9+]/g, '');
+  }
+
+  /** Candidature retenue dont on demande le désistement (motif obligatoire) */
+  readonly aDesister = signal<CandidatureModel | null>(null);
+  readonly motifDesistement = signal('');
+  readonly erreurDesistement = signal<string | null>(null);
+
+  ouvrirDesistement(c: CandidatureModel): void {
+    this.motifDesistement.set('');
+    this.erreurDesistement.set(null);
+    this.aDesister.set(c);
+  }
+
+  confirmerDesistement(): void {
+    const c = this.aDesister();
+    if (!c) return;
+    const motif = this.motifDesistement().trim();
+    if (motif.length < 10) {
+      this.erreurDesistement.set('Le motif doit faire au moins 10 caractères.');
+      return;
+    }
+    this.actionEnCours.set(`desister-${c.id}`);
+    this.petitsBoulots.desister(c.id, motif).subscribe({
+      next: (r) => {
+        this.notifications.succes(r.message);
+        this.aDesister.set(null);
+        this.actionEnCours.set(null);
+        this.charger();
+      },
+      error: (err) => {
+        this.erreurDesistement.set(messageErreurApi(err, 'Impossible d\'enregistrer le désistement.'));
+        this.actionEnCours.set(null);
+      },
+    });
   }
 
   readonly affichees = computed(() => this.candidatures().filter((c) => this.correspond(c, this.filtre())));
