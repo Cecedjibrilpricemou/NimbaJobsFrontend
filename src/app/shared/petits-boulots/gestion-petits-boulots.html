@@ -1,0 +1,171 @@
+<section class="gestion-pb" [attr.aria-label]="'Mes missions' | t">
+  <div class="entete-pb">
+    <div>
+      <h3 class="h5 fw-bold mb-1">{{ 'Mes missions' | t }}</h3>
+      @if (limites(); as l) {
+      <p class="petit mb-0">{{ 'En ligne : {a} sur {b}' | t: { a: l.en_ligne, b: l.max_en_ligne } }} · {{ 'Publiées cette semaine : {a} sur {b}' | t: { a: l.cette_semaine, b: l.max_par_semaine } }}</p>
+      }
+    </div>
+    @if (!formulaireOuvert()) {
+    <button type="button" class="btn btn-primary" (click)="nouveau()" [disabled]="peutPublier() && limiteAtteinte()">
+      <i class="ri-add-line me-1" aria-hidden="true"></i>{{ 'Publier un petit boulot' | t }}</button>
+    }
+  </div>
+  @if (peutPublier() && limiteAtteinte() && !formulaireOuvert()) {
+  <p class="petit mt-2 mb-0"><i class="ri-information-line me-1" aria-hidden="true"></i>{{ 'Limite atteinte : 3 petits boulots en ligne et 5 publications par semaine au maximum.' | t }}</p>
+  }
+
+  @if (formulaireOuvert()) {
+  <!-- Formulaire : publier ou modifier -->
+  <form class="gs-carte p-3 p-md-4 mt-3 formulaire-pb" [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
+    <h4 class="h6 fw-bold mb-3">{{ (enModification() ? 'Modifier la mission' : 'Nouvelle mission') | t }}</h4>
+    @if (!peutPublier()) {
+    <p class="encart mt-0 mb-3"><i class="ri-draft-line" aria-hidden="true"></i>
+      <span>{{ 'Vous pouvez préparer votre mission dès maintenant : elle reste enregistrée sur cet appareil. Vous la publierez une fois votre identité vérifiée.' | t }}</span></p>
+    }
+
+    <div class="grille-pb">
+      <div class="champ-large">
+        <label for="pb-titre" class="form-label fw-semibold">{{ 'Titre' | t }} <span class="text-danger">*</span></label>
+        <input id="pb-titre" class="form-control" formControlName="titre" maxlength="150" [class.is-invalid]="erreur('titre')"
+          [placeholder]="'Ex. : Aide pour un déménagement samedi matin' | t">
+        @if (erreur('titre')) { <div class="invalid-feedback">{{ 'Le titre doit faire au moins 5 caractères.' | t }}</div> }
+      </div>
+
+      <div class="champ-large">
+        <span class="form-label fw-semibold d-block" id="pb-categorie-label">{{ 'Catégorie' | t }} <span class="text-danger">*</span></span>
+        <div class="categories" role="radiogroup" aria-labelledby="pb-categorie-label" [class.invalide]="erreur('categorie')">
+          @for (c of CATEGORIES; track c.valeur) {
+          <label class="categorie" [class.choisie]="form.controls.categorie.value === c.valeur">
+            <input type="radio" formControlName="categorie" [value]="c.valeur" class="visually-hidden">
+            <i [class]="c.icone" aria-hidden="true"></i><span>{{ c.libelle | t }}</span>
+          </label>
+          }
+        </div>
+        @if (erreur('categorie')) { <div class="text-danger small mt-1">{{ 'Choisissez une catégorie.' | t }}</div> }
+      </div>
+
+      <div class="champ-large">
+        <label for="pb-description" class="form-label fw-semibold">{{ 'Description' | t }} <span class="text-danger">*</span></label>
+        <textarea id="pb-description" class="form-control" rows="4" formControlName="description" maxlength="3000" [class.is-invalid]="erreur('description')"
+          [placeholder]="'Ce qu\'il faut faire, où, avec quel matériel, et ce que vous fournissez.' | t"></textarea>
+        <div class="d-flex justify-content-between">
+          @if (erreur('description')) { <div class="text-danger small">{{ 'La description doit faire au moins 30 caractères.' | t }}</div> } @else { <span></span> }
+          <small class="petit">{{ form.controls.description.value.length }} / 3000</small>
+        </div>
+      </div>
+
+      <div>
+        <label for="pb-pays" class="form-label fw-semibold">{{ 'Pays' | t }} <span class="text-danger">*</span></label>
+        <app-choix-pays idChamp="pb-pays" formControlName="pays" [groupes]="PAYS_AFRIQUE" [invalide]="erreur('pays')" />
+      </div>
+      <div class="d-flex align-items-end">
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" role="switch" id="pb-distance" formControlName="a_distance">
+          <label class="form-check-label" for="pb-distance">{{ 'À distance (saisie, cours en ligne…)' | t }}</label>
+        </div>
+      </div>
+      @if (!form.controls.a_distance.value) {
+      <div>
+        <label for="pb-ville" class="form-label fw-semibold">{{ 'Ville' | t }} <span class="text-danger">*</span></label>
+        <input id="pb-ville" class="form-control" formControlName="ville" maxlength="100" autocomplete="address-level2" [class.is-invalid]="erreurVille()">
+        @if (erreurVille()) { <div class="invalid-feedback">{{ 'Indiquez la ville, ou choisissez « À distance ».' | t }}</div> }
+      </div>
+      <div>
+        <label for="pb-quartier" class="form-label fw-semibold">{{ 'Quartier' | t }} <small class="fw-normal petit">{{ 'facultatif' | t }}</small></label>
+        <input id="pb-quartier" class="form-control" formControlName="quartier" maxlength="100">
+      </div>
+      }
+
+      <div>
+        <label for="pb-debut" class="form-label fw-semibold">{{ 'Début (date et heure)' | t }} <span class="text-danger">*</span></label>
+        <input id="pb-debut" type="datetime-local" class="form-control" formControlName="debut" [min]="minDebut()" [class.is-invalid]="erreur('debut') || (tentative() && !!erreurDates())">
+      </div>
+      <div>
+        <label for="pb-fin" class="form-label fw-semibold">{{ 'Fin (date et heure)' | t }} <span class="text-danger">*</span></label>
+        <input id="pb-fin" type="datetime-local" class="form-control" formControlName="fin" [min]="form.controls.debut.value || minDebut()" [class.is-invalid]="erreur('fin') || (tentative() && !!erreurDates())">
+      </div>
+      @if (tentative() && (erreur('debut') || erreur('fin') || erreurDates())) {
+      <p class="champ-large text-danger small mt-n2 mb-0" role="alert">{{ (erreurDates() ?? 'Indiquez le début et la fin de la mission.') | t }}</p>
+      }
+      <p class="champ-large petit mb-0"><i class="ri-information-line me-1" aria-hidden="true"></i>{{ 'De 1 heure à 30 jours. La mission n\'est plus affichée à l\'heure de son début.' | t }}</p>
+
+      <div>
+        <label for="pb-personnes" class="form-label fw-semibold">{{ 'Personnes recherchées' | t }} <span class="text-danger">*</span></label>
+        <input id="pb-personnes" type="number" class="form-control" formControlName="nombre_personnes" min="1" max="10" inputmode="numeric" [class.is-invalid]="erreur('nombre_personnes')">
+        @if (erreur('nombre_personnes')) { <div class="invalid-feedback">{{ 'De 1 à 10 personnes.' | t }}</div> }
+      </div>
+      <div class="montant-pb">
+        <label for="pb-montant" class="form-label fw-semibold">{{ 'Montant' | t }} <span class="text-danger">*</span></label>
+        <div class="montant-ligne">
+          <input id="pb-montant" type="number" class="form-control" formControlName="salaire" min="1" inputmode="numeric" [class.is-invalid]="erreur('salaire')">
+          <select class="form-select devise" formControlName="devise" [attr.aria-label]="'Devise' | t">
+            @for (d of DEVISES; track d) { <option [value]="d">{{ libelleDevise(d) }}</option> }
+          </select>
+          <select class="form-select periode" formControlName="salaire_periode" [attr.aria-label]="'Période du montant' | t">
+            @for (p of PERIODES; track p.valeur) { <option [value]="p.valeur">{{ p.libelle | t }}</option> }
+          </select>
+        </div>
+        @if (erreur('salaire')) { <div class="text-danger small mt-1">{{ 'Indiquez le montant : il est obligatoire pour un petit boulot.' | t }}</div> }
+      </div>
+    </div>
+
+    <p class="regle-pb"><i class="ri-shield-check-line" aria-hidden="true"></i>
+      <span>{{ 'Ne demandez jamais d\'argent aux personnes qui répondent. Les annonces suspectes sont vérifiées par notre équipe avant leur mise en ligne.' | t }}</span></p>
+
+    <div class="d-flex flex-wrap justify-content-end gap-2">
+      <button type="button" class="btn btn-light border" (click)="fermer()">{{ 'Annuler' | t }}</button>
+      @if (peutPublier()) {
+      <button type="submit" class="btn btn-primary" [disabled]="envoi()">
+        @if (envoi()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-send-plane-line me-1" aria-hidden="true"></i> }
+        {{ (enModification() ? 'Enregistrer les modifications' : 'Publier') | t }}
+      </button>
+      } @else if (etatIdentite() === 'en_attente') {
+      <button type="button" class="btn btn-primary" disabled><i class="ri-time-line me-1" aria-hidden="true"></i>{{ 'Publication possible après la vérification' | t }}</button>
+      } @else {
+      <button type="button" class="btn btn-primary" (click)="verifierIdentite.emit()"><i class="ri-shield-user-line me-1" aria-hidden="true"></i>{{ 'Faire vérifier mon identité' | t }}</button>
+      }
+    </div>
+  </form>
+  }
+
+  @if (chargement()) {
+  <div class="text-center py-4"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+  } @else if (liste().length) {
+  <ul class="liste-pb">
+    @for (p of liste(); track p.id) {
+    <li class="gs-carte p-3 mission">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <span [class]="ETATS[p.etat].badge"><i [class]="ETATS[p.etat].icone" aria-hidden="true"></i> {{ ETATS[p.etat].libelle | t }}</span>
+        @if (infoCategorie(p.categorie); as c) { <span class="petit"><i [class]="c.icone + ' me-1'" aria-hidden="true"></i>{{ c.libelle | t }}</span> }
+      </div>
+      <h4 class="h6 fw-bold mb-1">
+        @if (p.etat === 'en_ligne') { <a [routerLink]="[lienPublic(), p.id]">{{ p.titre }}</a> } @else { {{ p.titre }} }
+      </h4>
+      <ul class="infos-mission petit">
+        <li><i class="ri-calendar-event-line" aria-hidden="true"></i>{{ p.debut_le | date: 'EEE d MMM, HH:mm' }} → {{ p.fin_le | date: 'EEE d MMM, HH:mm' }}</li>
+        <li><i class="ri-map-pin-line" aria-hidden="true"></i>{{ p.a_distance ? ('À distance' | t) : lieu(p) }}</li>
+        <li><i class="ri-group-line" aria-hidden="true"></i>{{ (p.nombre_personnes > 1 ? '{n} personnes recherchées' : '1 personne recherchée') | t: { n: p.nombre_personnes } }}</li>
+        <li><i class="ri-money-dollar-circle-line" aria-hidden="true"></i>{{ { type: 'petit_boulot', remuneration: 'montant', salaire: p.salaire, devise: p.devise, salaire_periode: p.salaire_periode } | remuneration }}</li>
+      </ul>
+      @if (ETATS[p.etat].aide; as aide) { <p class="petit mb-0 mt-1">{{ aide | t }}</p> }
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        @if (p.etat === 'en_ligne' || p.etat === 'en_verification') {
+        <button type="button" class="btn btn-light border btn-sm" (click)="modifier(p)"><i class="ri-edit-line me-1" aria-hidden="true"></i>{{ 'Modifier' | t }}</button>
+        }
+        <button type="button" class="btn btn-outline-danger btn-sm" (click)="aRetirer.set(p)"><i class="ri-delete-bin-line me-1" aria-hidden="true"></i>{{ 'Retirer' | t }}</button>
+      </div>
+    </li>
+    }
+  </ul>
+  } @else if (!formulaireOuvert()) {
+  <div class="gs-carte gs-vide mt-3">
+    <i class="ri-hand-heart-line"></i>
+    <p class="mb-0">{{ 'Aucune mission pour le moment.' | t }}</p>
+  </div>
+  }
+</section>
+
+<app-confirmation [ouvert]="!!aRetirer()" titre="Retirer ce petit boulot ?" [danger]="true" libelleConfirmer="Retirer"
+  [message]="'La mission « {t} » n\'est plus affichée et ne peut pas être remise en ligne.' | t: { t: aRetirer()?.titre ?? '' }"
+  [enCours]="retrait()" (confirmer)="confirmerRetrait()" (annuler)="aRetirer.set(null)" />

@@ -3,10 +3,17 @@
     <h2 class="gs-titre-page">{{ 'Candidats' | t }} <small class="fw-normal" style="color: var(--gs-gris)">({{ etudiants().length }})</small></h2>
     <p class="gs-sous-titre mb-0">{{ 'Comptes candidats inscrits sur la plateforme : étudiants, jeunes diplômés et professionnels.' | t }}</p>
   </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+  @if (nombreBloques()) {
+  <button type="button" class="btn btn-sm" [class.btn-primary]="filtreBloques()" [class.btn-light]="!filtreBloques()" [class.border]="!filtreBloques()"
+    [attr.aria-pressed]="filtreBloques()" (click)="filtreBloques.set(!filtreBloques())">
+    <i class="ri-lock-line me-1" aria-hidden="true"></i>{{ 'Bloqués' | t }} ({{ nombreBloques() }})</button>
+  }
   <div class="gs-recherche" style="min-width: 260px">
     <i class="ri-search-line"></i>
     <input type="search" class="form-control" [placeholder]="'Nom, email, filière…' | t" [aria-label]="'Rechercher un candidat' | t"
       [value]="recherche()" (input)="recherche.set($any($event.target).value)">
+  </div>
   </div>
 </div>
 
@@ -34,7 +41,10 @@
       <tbody>
         @for (e of affiches(); track e.id) {
         <tr>
-          <td><div class="titre">{{ nom(e) }}</div><div class="meta">{{ e.email }}</div></td>
+          <td><div class="titre">{{ nom(e) }}
+            @if (e.bloque_le) { <span class="badge-statut badge-refusee ms-1"><i class="ri-lock-line" aria-hidden="true"></i> {{ 'Bloqué' | t }}</span> }</div>
+            <div class="meta">{{ e.email }}</div>
+            @if (e.bloque_le && e.motif_blocage) { <div class="meta">{{ 'Motif' | t }} : {{ e.motif_blocage }}</div> }</td>
           <td>
             <div>{{ libelleTypeProfil(e.profile?.type_profil) }}@if (e.profile?.pays) { <span class="meta"> · {{ e.profile?.pays }}</span> }</div>
             <div class="meta">{{ resume(e.profile) || '—' }}</div>
@@ -42,6 +52,13 @@
           <td><span class="fw-semibold">{{ e.candidatures_count ?? 0 }}</span><span class="meta ms-1">{{ 'candidature(s)' | t }}</span></td>
           <td class="meta text-nowrap">{{ e.created_at | date: 'dd/MM/yyyy' }}</td>
           <td class="text-end actions">
+            @if (e.bloque_le) {
+            <button type="button" class="gs-btn-action" [title]="'Débloquer le compte' | t" [aria-label]="'Débloquer le compte' | t"
+              (click)="ouvrirBlocage(e, 'debloquer')"><i class="ri-lock-unlock-line"></i></button>
+            } @else {
+            <button type="button" class="gs-btn-action danger" [title]="'Bloquer le compte' | t" [aria-label]="'Bloquer le compte' | t"
+              (click)="ouvrirBlocage(e, 'bloquer')"><i class="ri-lock-line"></i></button>
+            }
             <button type="button" class="gs-btn-action danger" [title]="'Supprimer le compte' | t" [aria-label]="'Supprimer le compte' | t"
               (click)="aSupprimer.set(e)"><i class="ri-delete-bin-6-line"></i></button>
           </td>
@@ -52,6 +69,23 @@
   </div>
   }
 </div>
+
+<app-confirmation [ouvert]="!!aBloquer()" [titre]="aBloquer()?.type === 'debloquer' ? 'Débloquer ce compte ?' : 'Bloquer ce compte ?'"
+  [message]="(aBloquer()?.type === 'debloquer'
+    ? 'La personne peut de nouveau se connecter et ses petits boulots encore valables reviennent. Elle est prévenue par email.'
+    : 'La personne ne peut plus se connecter et ses petits boulots ne sont plus visibles. Elle est prévenue par email avec le motif.') | t"
+  [libelleConfirmer]="aBloquer()?.type === 'debloquer' ? 'Débloquer' : 'Bloquer'" [danger]="aBloquer()?.type !== 'debloquer'"
+  [enCours]="blocage()" (confirmer)="confirmerBlocage()" (annuler)="aBloquer.set(null)">
+  @if (aBloquer()?.type === 'bloquer') {
+  <div class="mb-4">
+  <label for="motif-blocage-candidat" class="form-label small fw-semibold">{{ 'Motif du blocage' | t }} <span class="fw-normal" style="color: var(--gs-texte-doux)">{{ '(obligatoire, envoyé à la personne)' | t }}</span></label>
+  <textarea id="motif-blocage-candidat" class="form-control" rows="3" maxlength="1000" [class.is-invalid]="!!erreurMotif()"
+    [attr.aria-describedby]="erreurMotif() ? 'erreur-motif-candidat' : null" [value]="motif()" (input)="motif.set($any($event.target).value); erreurMotif.set(null)"
+    [placeholder]="'Ex. : annonces trompeuses signalées par plusieurs personnes.' | t"></textarea>
+  <div id="erreur-motif-candidat" class="invalid-feedback">{{ (erreurMotif() ?? '') | t }}</div>
+  </div>
+  }
+</app-confirmation>
 
 <app-confirmation [ouvert]="!!aSupprimer()" titre="Supprimer ce compte étudiant ?"
   [message]="'Le compte ' + (aSupprimer()?.email ?? '') + ', son profil et ses candidatures (CV compris) seront définitivement supprimés.'"

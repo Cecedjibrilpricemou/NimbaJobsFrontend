@@ -23,6 +23,8 @@ export interface OffreAModerer {
   description: string;
   recruteur: string | null;
   entreprise: { id: number; user_id: number; statut: string; offres_retirees: number; signalements_recus: number } | null;
+  /** Lot A3.2 : petit boulot publié par un particulier */
+  particulier?: { id: number; nom: string | null; email: string | null; bloque: boolean; premiere_mission: boolean } | null;
   moderation: 'publiee' | 'en_verification' | 'retiree';
   moderation_motif: string | null;
   moderation_decision: DecisionModeration | null;

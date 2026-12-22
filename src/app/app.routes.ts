@@ -95,6 +95,8 @@ export const routes: Routes = [
             { path: 'modification/:id', loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
             { path: 'afficher/:id', loadComponent: () => import('./afficher-offre-component/afficher-offre-component').then(m => m.AfficherOffreComponent) },
             { path: 'listecandidature', loadComponent: () => import('./Template/listecandidature/listecandidature').then(m => m.Listecandidature) },
+            // Petits boulots (A3.2) : une entreprise validée publie aussi des petites missions
+            { path: 'petits-boulots', loadComponent: () => import('./Template/petits-boulots-entreprise/petits-boulots-entreprise').then(m => m.PetitsBoulotsEntreprise) },
             // Point 5 : stagiaires (convention, suivi, Ã©valuation, attestation)
             { path: 'stages', data: { espace: 'entreprise' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },

@@ -39,7 +39,7 @@
   <span class="badge-statut badge-acceptee"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ 'Identité vérifiée' | t }}</span>
   <h3 class="h5 fw-bold mt-2 mb-1">{{ 'Tout est prêt pour publier' | t }}</h3>
   <p class="mb-0 petit">{{ 'Vérifiée le' | t }} {{ etat()!.verification!.decide_le | date: 'd MMM yyyy' }}.
-    {{ 'La publication des petits boulots ouvre très bientôt dans cet espace : vous serez parmi les premières personnes à pouvoir le faire.' | t }}</p>
+    {{ 'Vous pouvez publier vos petits boulots ci-dessous.' | t }}</p>
   }
   @case ('refusee') {
   <span class="badge-statut badge-refusee"><i class="ri-close-circle-line" aria-hidden="true"></i> {{ 'Pièce refusée' | t }}</span>
@@ -66,7 +66,7 @@
 
 @if (formulaireOuvert()) {
 <!-- Envoi de la pièce -->
-<section class="gs-carte p-3 p-md-4" [attr.aria-label]="'Envoyer ma pièce d\'identité' | t">
+<section id="envoi-identite" class="gs-carte p-3 p-md-4" [attr.aria-label]="'Envoyer ma pièce d\'identité' | t">
   <h3 class="h6 fw-bold mb-3">{{ 'Envoyer ma pièce d\'identité' | t }}</h3>
 
   <div class="mb-3">
@@ -139,4 +139,7 @@
   }
 </section>
 }
+
+<!-- Lot A3.2 : publier et suivre ses missions -->
+<app-gestion-petits-boulots [particulier]="true" [etatIdentite]="etatPublication()" lienPublic="/dashboardetudiant/offres" (verifierIdentite)="allerIdentite()" />
 }

@@ -23,6 +23,8 @@ export function domaineLien(lien?: string | null): string {
 }
 
 /** L'offre se postule-t-elle ailleurs que sur Nimba Jobs ? */
-export function postuleAilleurs(o?: { lien_candidature?: string | null; entreprise_id?: number | null } | null): boolean {
+export function postuleAilleurs(o?: { lien_candidature?: string | null; entreprise_id?: number | null; type?: string | null } | null): boolean {
+  // Lot A3.2 : un petit boulot (même d'un particulier) se postule sur la plateforme
+  if (o?.type === 'petit_boulot') return false;
   return !!o && (!!lienExterne(o.lien_candidature) || !o.entreprise_id);
 }

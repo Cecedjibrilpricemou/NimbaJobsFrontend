@@ -46,8 +46,9 @@ export function libelleDevise(devise?: string | null): string {
 }
 
 /** "Plateau, Sénégal", "Télétravail · Sénégal", "Hybride · Dakar, Sénégal" */
-export function lieuOffre(o: { location?: string | null; pays?: string | null; mode_travail?: string | null }): string {
-  const lieu = [o.location, o.pays].filter(Boolean).join(', ');
+export function lieuOffre(o: { location?: string | null; pays?: string | null; mode_travail?: string | null; quartier?: string | null }): string {
+  // Lot A3.2 : un petit boulot précise le quartier (« Kaloum, Conakry, Guinée »)
+  const lieu = [o.quartier, o.location, o.pays].filter(Boolean).join(', ');
   if (o.mode_travail === 'teletravail') return o.pays ? `Télétravail · ${o.pays}` : 'Télétravail';
   if (o.mode_travail === 'hybride') return lieu ? `Hybride · ${lieu}` : 'Hybride';
   return lieu;
@@ -71,12 +72,19 @@ export class LieuOffrePipe implements PipeTransform {
 
 /** Lot Confiance : rémunération affichée (mêmes valeurs que Offre::REMUNERATIONS / PERIODES) */
 export type Remuneration = 'montant' | 'a_negocier' | 'non_remunere';
-export type PeriodeSalaire = 'mois' | 'jour' | 'mission';
+export type PeriodeSalaire = 'mois' | 'jour' | 'mission' | 'heure';
 
 export const PERIODES_SALAIRE: { valeur: PeriodeSalaire; libelle: string }[] = [
   { valeur: 'mois', libelle: 'par mois' },
   { valeur: 'jour', libelle: 'par jour' },
   { valeur: 'mission', libelle: 'par mission' },
+];
+
+/** Lot A3.2 : période du montant d'un petit boulot (Offre::PERIODES_PETIT_BOULOT) */
+export const PERIODES_PETIT_BOULOT: { valeur: PeriodeSalaire; libelle: string }[] = [
+  { valeur: 'heure', libelle: 'par heure' },
+  { valeur: 'jour', libelle: 'par jour' },
+  { valeur: 'mission', libelle: 'pour la mission' },
 ];
 
 export interface OffreRemuneree {
@@ -110,7 +118,8 @@ export function remunerationOffre(o: OffreRemuneree, t: (texte: string, valeurs?
   const somme = max !== null && max > min
     ? t('{min} à {max} {devise}', { min: nombre.format(min), max: nombre.format(max), devise })
     : `${nombre.format(min)} ${devise}`;
-  const periode = PERIODES_SALAIRE.find((p) => p.valeur === o.salaire_periode);
+  const periode = (o.type === 'petit_boulot' ? PERIODES_PETIT_BOULOT : [...PERIODES_SALAIRE, ...PERIODES_PETIT_BOULOT])
+    .find((p) => p.valeur === o.salaire_periode);
 
   return periode ? `${somme} ${t(periode.libelle)}` : somme;
 }

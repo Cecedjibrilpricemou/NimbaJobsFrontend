@@ -27,6 +27,7 @@ export class EntrepriseDashboard {
     { route: 'offre', libelle: 'Mes offres', icone: 'ri-briefcase-4-line' },
     { route: 'ajoutoffre', libelle: 'Publier une offre', icone: 'ri-add-circle-line' },
     { route: 'listecandidature', libelle: 'Candidatures reçues', icone: 'ri-team-line' },
+    { route: 'petits-boulots', libelle: 'Petits boulots', icone: 'ri-hand-heart-line' },
     { route: 'stages', libelle: 'Recrues', icone: 'ri-folder-user-line' },
     { route: 'parametre', libelle: 'Paramètres', icone: 'ri-settings-3-line' },
     this.dossier,
