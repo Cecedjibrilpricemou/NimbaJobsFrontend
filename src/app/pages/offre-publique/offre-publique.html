@@ -33,6 +33,9 @@
         <i class="ri-building-4-line"></i> {{ o.entreprise.nom_entreprise }}
         <i class="ri-shield-check-fill gs-verifiee" [title]="'Entreprise vérifiée' | t" [aria-label]="'Entreprise vérifiée' | t"></i>
       </a>
+      } @else if (o.publie_par) {
+      <span class="entreprise organisme"><i class="ri-user-3-line"></i> {{ o.publie_par.nom }}
+        <i class="ri-shield-user-fill gs-verifiee" [title]="'Identité vérifiée' | t" [aria-label]="'Identité vérifiée' | t"></i></span>
       } @else {
       <span class="entreprise organisme"><i class="ri-government-line"></i> {{ o.entreprise_nom }}</span>
       }
@@ -41,6 +44,9 @@
         <li><i class="ri-time-line"></i> {{ o.duree }}</li>
         @if (bourse()) {
         <li><i class="ri-calendar-close-line"></i> {{ 'Date limite :' | t }} {{ o.date_fin | date: 'd MMM yyyy' }}</li>
+        } @else if (petitBoulot() && o.debut_le) {
+        <li><i class="ri-calendar-event-line"></i> {{ 'Du' | t }} {{ o.debut_le | date: 'EEE d MMM, HH:mm' }} {{ 'au' | t }} {{ o.fin_le | date: 'EEE d MMM, HH:mm' }}</li>
+        @if (o.nombre_personnes) { <li><i class="ri-group-line"></i> {{ (o.nombre_personnes > 1 ? '{n} personnes recherchées' : '1 personne recherchée') | t: { n: o.nombre_personnes } }}</li> }
         } @else {
         <li><i class="ri-calendar-line"></i> {{ 'Du' | t }} {{ o.date_debut | date: 'd MMM yyyy' }} {{ 'au' | t }} {{ o.date_fin | date: 'd MMM yyyy' }}</li>
         }
@@ -56,8 +62,9 @@
       <!-- Détail -->
       <div class="col-lg-8">
         <article class="gs-carte p-3 p-md-4">
-          @if (o.domaine || o.niveau_requis || experience() || bourse()) {
+          @if (o.domaine || o.niveau_requis || experience() || bourse() || petitBoulot()) {
           <dl class="criteres">
+            @if (categorie(); as c) { <div><dt>{{ 'Catégorie' | t }}</dt><dd><i [class]="c.icone + ' me-1'" aria-hidden="true"></i>{{ c.libelle | t }}</dd></div> }
             @if (bourse() && o.pays) { <div><dt>{{ 'Pays d\'études' | t }}</dt><dd>{{ o.pays }}</dd></div> }
             @if (o.domaine) { <div><dt>{{ 'Domaine' | t }}</dt><dd>{{ o.domaine }}</dd></div> }
             @if (o.niveau_requis) { <div><dt>{{ (bourse() ? 'Niveau d\'études requis' : 'Niveau requis') | t }}</dt><dd>{{ o.niveau_requis }}</dd></div> }
@@ -88,6 +95,10 @@
             <p class="mb-2 fw-semibold"><i class="ri-calendar-close-line text-warning me-1"></i> {{ 'Candidatures closes' | t }}</p>
             <p class="petit mb-3">{{ 'Cette offre est expirée. D\'autres opportunités vous attendent.' | t }}</p>
             <a [routerLink]="lienListe" [fragment]="fragmentListe" class="btn btn-primary w-100">{{ 'Voir les offres ouvertes' | t }}</a>
+            } @else if (petitBoulot() && peutPostuler()) {
+            <!-- Lot A3.2 : les candidatures arrivent avec le lot A3.3 -->
+            <p class="mb-2 fw-semibold"><i class="ri-time-line text-success me-1" aria-hidden="true"></i> {{ 'Candidatures bientôt ouvertes' | t }}</p>
+            <p class="petit mb-0">{{ 'Vous pourrez très bientôt proposer votre aide ici, avec un court message. Le numéro de téléphone n\'est partagé qu\'avec les personnes retenues.' | t }}</p>
             } @else if (ailleurs()) {
             @if (lienCandidature(); as lien) {
             <a [href]="lien" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg w-100 fw-semibold">
@@ -110,7 +121,7 @@
             }
             <!-- Lot Confiance : règle d'or, au plus près du bouton Postuler -->
             @if (ouverte()) {
-            <p class="regle-or"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ REGLE_OR | t: { plateforme: parametres.p().nom_plateforme } }}</p>
+            <p class="regle-or"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ (petitBoulot() ? REGLE_OR_PETIT_BOULOT : REGLE_OR) | t: { plateforme: parametres.p().nom_plateforme } }}</p>
             }
           </div>
 
@@ -149,6 +160,16 @@
             </span>
             <i class="ri-arrow-right-s-line"></i>
           </a>
+          } @else if (o.publie_par; as p) {
+          <!-- Lot A3.2 : particulier (prénom, initiale du nom et ville ; jamais l'email) -->
+          <div class="gs-carte p-3 d-flex align-items-center gap-3 carte-entreprise">
+            <span class="nj-arche-initiale" aria-hidden="true">{{ p.nom.charAt(0) }}</span>
+            <span class="flex-grow-1 overflow-hidden">
+              <strong class="d-block text-truncate">{{ p.nom }}</strong>
+              <small class="d-block gs-verifiee-texte"><i class="ri-shield-user-fill"></i> {{ 'Identité vérifiée' | t }}</small>
+              @if (p.ville) { <small>{{ p.ville }}</small> }
+            </span>
+          </div>
           } @else {
           <div class="gs-carte p-3 d-flex align-items-center gap-3 carte-entreprise">
             <span class="nj-arche-initiale" aria-hidden="true">{{ (o.entreprise_nom || '?').charAt(0) }}</span>

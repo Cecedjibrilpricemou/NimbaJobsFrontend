@@ -9,6 +9,9 @@
  */
 export const REGLE_OR = 'Sur {plateforme}, on ne paie jamais pour postuler. Si une entreprise vous demande de l\'argent, signalez l\'offre.';
 
+/** Variante pour un petit boulot publié par une personne (lot A3.2). */
+export const REGLE_OR_PETIT_BOULOT = 'Sur {plateforme}, on ne paie jamais pour répondre à un petit boulot. Si quelqu\'un vous demande de l\'argent, signalez l\'annonce.';
+
 export type MotifSignalement = 'demande_argent' | 'fausse_entreprise' | 'offre_trompeuse' | 'contenu_choquant' | 'autre';
 
 export const MOTIFS_SIGNALEMENT: { valeur: MotifSignalement; libelle: string; aide: string }[] = [

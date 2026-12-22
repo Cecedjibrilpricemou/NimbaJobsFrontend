@@ -16,6 +16,11 @@ describe('remunerationOffre', () => {
       .toBe('500 000 GNF par mission');
   });
 
+  it('petit boulot : par heure, par jour ou pour la mission (lot A3.2)', () => {
+    expect(texte({ type: 'petit_boulot', remuneration: 'montant', salaire: '15000.00', devise: 'GNF', salaire_periode: 'heure' })).toBe('15 000 GNF par heure');
+    expect(texte({ type: 'petit_boulot', remuneration: 'montant', salaire: 100000, devise: 'GNF', salaire_periode: 'mission' })).toBe('100 000 GNF pour la mission');
+  });
+
   it('affiche « À négocier » et « Non rémunéré »', () => {
     expect(remunerationOffre({ type: 'emploi', remuneration: 'a_negocier' })).toBe('À négocier');
     expect(remunerationOffre({ type: 'stage', remuneration: 'non_remunere' })).toBe('Non rémunéré');

@@ -8,10 +8,10 @@ import { ParametresService } from '../../services/parametres/parametres-service'
 import { NotificationService } from '../../services/notification/notification-service';
 import { OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
-import { infoExperience, infoTypeOffre, libellesCouverture } from '../../shared/type-offre';
+import { infoExperience, infoTypeOffre, libellesCouverture, infoCategorie } from '../../shared/type-offre';
 import { EntetePublique } from '../../shared/entete-publique/entete-publique';
 import { infoMode, lieuOffre, LieuOffrePipe, RemunerationPipe } from '../../shared/lieu-offre';
-import { MOTIFS_SIGNALEMENT, MotifSignalement, REGLE_OR } from '../../shared/signalement';
+import { MOTIFS_SIGNALEMENT, MotifSignalement, REGLE_OR, REGLE_OR_PETIT_BOULOT } from '../../shared/signalement';
 import { SignalementService } from '../../services/signalement/signalement-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { Seo } from '../../shared/seo';
@@ -63,6 +63,9 @@ export class OffrePublique implements OnInit {
   readonly experience = computed(() => infoExperience(this.offre()?.experience));
   /** Lot 3 : bourse d'études et ce qu'elle couvre */
   readonly bourse = computed(() => this.offre()?.type === 'bourse');
+  /** Lot A3.2 : petit boulot (catégorie, horaires, personnes recherchées) */
+  readonly petitBoulot = computed(() => this.offre()?.type === 'petit_boulot');
+  readonly categorie = computed(() => infoCategorie(this.offre()?.categorie));
   readonly couverture = computed(() => libellesCouverture(this.offre()?.couverture));
   readonly ouverte = computed(() => !!this.offre() && this.offre()!.statut !== 'expire');
   /** Seuls les candidats (ou visiteurs) postulent ; une entreprise ou l'admin consulte. */
@@ -79,6 +82,7 @@ export class OffrePublique implements OnInit {
 
   /* ---------- Lot Confiance : règle d'or et signalement ---------- */
   readonly REGLE_OR = REGLE_OR;
+  readonly REGLE_OR_PETIT_BOULOT = REGLE_OR_PETIT_BOULOT;
   readonly MOTIFS = MOTIFS_SIGNALEMENT;
   private signalementService = inject(SignalementService);
   /** Retour à cette offre après la connexion */
@@ -187,8 +191,9 @@ export class OffrePublique implements OnInit {
       },
       this.parametres.p().nom_plateforme
     );
-    // Une bourse n'est pas un emploi : pas de fiche « JobPosting » pour Google
-    this.seo.donneesStructurees('ld-offre', ouverte && offre.type !== 'bourse' ? jobPosting(offre, this.seo.origine()) : null);
+    // Une bourse n'est pas un emploi, ni un petit boulot entre particuliers : pas de fiche « JobPosting »
+    const fiche = ouverte && offre.type !== 'bourse' && offre.type !== 'petit_boulot';
+    this.seo.donneesStructurees('ld-offre', fiche ? jobPosting(offre, this.seo.origine()) : null);
   }
 
   async copierLien(): Promise<void> {

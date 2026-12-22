@@ -37,10 +37,19 @@ export class Etudiantliste implements OnInit {
   readonly aSupprimer = signal<Users | null>(null);
   readonly suppression = signal(false);
 
+  /** Lot A3.2 : bloquer / débloquer un compte candidat */
+  readonly filtreBloques = signal(false);
+  readonly aBloquer = signal<{ e: Users; type: 'bloquer' | 'debloquer' } | null>(null);
+  readonly motif = signal('');
+  readonly erreurMotif = signal<string | null>(null);
+  readonly blocage = signal(false);
+  readonly nombreBloques = computed(() => this.etudiants().filter((e) => !!e.bloque_le).length);
+
   readonly affiches = computed(() => {
     const terme = this.recherche().trim().toLowerCase();
-    if (!terme) return this.etudiants();
-    return this.etudiants().filter((e) =>
+    const liste = this.filtreBloques() ? this.etudiants().filter((e) => !!e.bloque_le) : this.etudiants();
+    if (!terme) return liste;
+    return liste.filter((e) =>
       `${e.email} ${e.profile?.nom ?? ''} ${e.profile?.prenom ?? ''} ${e.profile?.filiere ?? ''} ${e.profile?.etablissement ?? ''}`
         .toLowerCase().includes(terme)
     );
@@ -65,6 +74,39 @@ export class Etudiantliste implements OnInit {
       error: () => {
         this.erreur.set(true);
         this.chargement.set(false);
+      },
+    });
+  }
+
+  ouvrirBlocage(e: Users, type: 'bloquer' | 'debloquer'): void {
+    this.motif.set('');
+    this.erreurMotif.set(null);
+    this.aBloquer.set({ e, type });
+  }
+
+  confirmerBlocage(): void {
+    const action = this.aBloquer();
+    if (!action) return;
+    const motif = this.motif().trim();
+    if (action.type === 'bloquer' && motif.length < 10) {
+      this.erreurMotif.set('Le motif doit faire au moins 10 caractères.');
+      return;
+    }
+    this.blocage.set(true);
+    const appel = action.type === 'bloquer'
+      ? this.userService.bloquerCandidat(action.e.id, motif)
+      : this.userService.debloquerCandidat(action.e.id);
+    appel.subscribe({
+      next: (r) => {
+        this.etudiants.update((l) => l.map((x) => x.id !== action.e.id ? x
+          : { ...x, bloque_le: action.type === 'bloquer' ? new Date().toISOString() : null, motif_blocage: action.type === 'bloquer' ? motif : null }));
+        this.notifications.succes(r.message);
+        this.aBloquer.set(null);
+        this.blocage.set(false);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, 'La décision n\'a pas pu être enregistrée.'));
+        this.blocage.set(false);
       },
     });
   }

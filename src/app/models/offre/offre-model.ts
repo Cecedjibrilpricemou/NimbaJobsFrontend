@@ -8,7 +8,7 @@ export interface OffreModel {
     lien_candidature?: string | null;
     titre: string;
     /** Priorité 2 : stage | emploi | alternance | freelance ; lot 3 : bourse */
-    type: 'stage' | 'emploi' | 'alternance' | 'freelance' | 'bourse';
+    type: 'stage' | 'emploi' | 'alternance' | 'freelance' | 'bourse' | 'petit_boulot';
     /** Bourse : ce qu'elle couvre (scolarite, allocation, logement, voyage, assurance) */
     couverture?: string[] | null;
     domaine: string | null;
@@ -25,7 +25,16 @@ export interface OffreModel {
     /** Lot Confiance : montant (salaire = montant ou minimum), à négocier, non rémunéré ; null = ancienne offre */
     remuneration?: 'montant' | 'a_negocier' | 'non_remunere' | null;
     salaire_max?: number | string | null;
-    salaire_periode?: 'mois' | 'jour' | 'mission' | null;
+    salaire_periode?: 'mois' | 'jour' | 'mission' | 'heure' | null;
+    /** Lot A3.2 : petit boulot (catégorie, quartier, personnes recherchées, début et fin avec l'heure) */
+    categorie?: string | null;
+    quartier?: string | null;
+    nombre_personnes?: number | null;
+    debut_le?: string | null;
+    fin_le?: string | null;
+    user_id?: number | null;
+    /** Particulier qui publie : prénom, initiale du nom et ville (jamais l'email) */
+    publie_par?: { nom: string; ville: string | null; identite_verifiee: boolean } | null;
     devise?: string | null;
     statut: string;
     /** Lot Confiance : publiee, en_verification (cachée en attendant l'admin) ou retiree */

@@ -1,0 +1,31 @@
+/* Lot A3.2 — « Mes missions » (petits boulots) */
+.petit { color: var(--gs-texte-doux); font-size: .9rem; }
+.gestion-pb { margin-top: 1.5rem; }
+.entete-pb { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .75rem; }
+
+.grille-pb { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.champ-large { grid-column: 1 / -1; }
+@media (max-width: 575.98px) { .grille-pb { grid-template-columns: 1fr; } }
+
+/* Catégories : pastilles à cocher (un seul choix) */
+.categories { display: flex; flex-wrap: wrap; gap: .45rem; }
+.categorie { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .35rem .8rem; border-radius: 50rem;
+             border: 1.5px solid var(--nj-bordure); background: var(--nj-surface); color: var(--nj-encre); font-size: .9rem; cursor: pointer; margin: 0; }
+.categorie i { color: var(--nj-encre-douce); }
+.categorie.choisie { border-color: var(--nj-encre); background: var(--nj-encre); color: var(--nj-fond); }
+.categorie.choisie i { color: var(--nj-fond); }
+.categorie:focus-within { outline: 2px solid var(--nj-lien); outline-offset: 2px; }
+.categories.invalide .categorie { border-color: var(--gs-danger); }
+@media (hover: hover) { .categorie:not(.choisie):hover { border-color: var(--nj-encre); } }
+
+.montant-ligne { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: .5rem; }
+.montant-ligne .periode { grid-column: 1 / -1; }
+.regle-pb { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .9rem; border-radius: 12px;
+            background: var(--nj-surface-douce); font-size: .88rem; color: var(--nj-encre-douce); margin: 0 0 1rem; }
+.regle-pb i { color: var(--nj-succes); font-size: 1.1rem; line-height: 1.2; }
+.mt-n2 { margin-top: -.5rem; }
+
+.liste-pb { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .75rem; }
+.infos-mission { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+.infos-mission li { display: inline-flex; align-items: center; gap: .35rem; }
+.badge-neutre { background: var(--nj-surface-douce); color: var(--nj-encre-douce); }

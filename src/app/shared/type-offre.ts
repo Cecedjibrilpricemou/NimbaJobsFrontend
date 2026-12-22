@@ -5,7 +5,7 @@
  * des alternances, des missions freelance et des bourses d'études (lot 3).
  * (Mêmes valeurs que Offre::TYPES côté API.)
  */
-export type TypeOffre = 'stage' | 'emploi' | 'alternance' | 'freelance' | 'bourse';
+export type TypeOffre = 'stage' | 'emploi' | 'alternance' | 'freelance' | 'bourse' | 'petit_boulot';
 
 export const TYPES_OFFRE: { valeur: TypeOffre; libelle: string; icone: string; badge: string }[] = [
   { valeur: 'stage',      libelle: 'Stage',      icone: 'ri-graduation-cap-line', badge: 'badge-type badge-type-stage' },
@@ -14,6 +14,33 @@ export const TYPES_OFFRE: { valeur: TypeOffre; libelle: string; icone: string; b
   { valeur: 'freelance',  libelle: 'Freelance',  icone: 'ri-user-star-line',      badge: 'badge-type badge-type-freelance' },
   { valeur: 'bourse',     libelle: 'Bourse',     icone: 'ri-book-open-line',      badge: 'badge-type badge-type-bourse' },
 ];
+
+/**
+ * Lot A3.2 : petite mission (1 heure à 30 jours). Elle a son propre formulaire,
+ * elle n'est donc pas proposée dans celui des offres (TYPES_OFFRE).
+ */
+export const TYPE_PETIT_BOULOT = { valeur: 'petit_boulot' as TypeOffre, libelle: 'Petit boulot', icone: 'ri-hand-heart-line', badge: 'badge-type badge-type-petit-boulot' };
+
+/** Types proposés dans les filtres de la liste des offres */
+export const TYPES_FILTRE = [...TYPES_OFFRE, TYPE_PETIT_BOULOT];
+
+/** Catégories d'un petit boulot (mêmes valeurs que Offre::CATEGORIES côté API) */
+export const CATEGORIES_PETIT_BOULOT: { valeur: string; libelle: string; icone: string }[] = [
+  { valeur: 'menage', libelle: 'Ménage', icone: 'ri-home-smile-line' },
+  { valeur: 'demenagement', libelle: 'Déménagement', icone: 'ri-truck-line' },
+  { valeur: 'cours', libelle: 'Cours et soutien scolaire', icone: 'ri-book-2-line' },
+  { valeur: 'livraison', libelle: 'Livraison et courses', icone: 'ri-shopping-basket-line' },
+  { valeur: 'bricolage', libelle: 'Bricolage', icone: 'ri-hammer-line' },
+  { valeur: 'jardinage', libelle: 'Jardinage', icone: 'ri-plant-line' },
+  { valeur: 'garde_enfants', libelle: 'Garde d\'enfants', icone: 'ri-parent-line' },
+  { valeur: 'evenementiel', libelle: 'Événementiel', icone: 'ri-cake-2-line' },
+  { valeur: 'informatique', libelle: 'Saisie et informatique', icone: 'ri-computer-line' },
+  { valeur: 'autre', libelle: 'Autre', icone: 'ri-more-line' },
+];
+
+export function infoCategorie(valeur?: string | null) {
+  return CATEGORIES_PETIT_BOULOT.find((c) => c.valeur === valeur) ?? null;
+}
 
 /** Ce que couvre une bourse (mêmes valeurs que Offre::COUVERTURES côté API). */
 export const COUVERTURES = [
@@ -30,7 +57,7 @@ export function libellesCouverture(valeurs?: string[] | null): { valeur: string;
 }
 
 export function infoTypeOffre(type?: string | null) {
-  return TYPES_OFFRE.find((t) => t.valeur === type) ?? TYPES_OFFRE[0];
+  return TYPES_FILTRE.find((t) => t.valeur === type) ?? TYPES_OFFRE[0];
 }
 
 /** Domaines proposés en suggestion (le champ reste libre). */

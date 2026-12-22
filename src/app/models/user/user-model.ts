@@ -61,6 +61,9 @@ export type Users = {
     role: string;
     created_at?: string;
     candidatures_count?: number;
+    /** Lot A3.2 : compte candidat bloqué par l'admin */
+    bloque_le?: string | null;
+    motif_blocage?: string | null;
     profile: {
         nom: string | null;
         prenom: string | null;
