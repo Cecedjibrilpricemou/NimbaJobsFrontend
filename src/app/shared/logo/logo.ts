@@ -3,8 +3,8 @@ import { ParametresService } from '../../services/parametres/parametres-service'
 
 /**
  * Logo de la plateforme, utilisé partout (accueil, menus, connexion...).
- * Affiche l'image envoyée par l'admin si elle existe, sinon l'icône
- * par défaut ; le nom vient des paramètres (Admin > Paramètres).
+ * Affiche l'image envoyée par l'admin si elle existe ; sans image, seul
+ * le nom s'affiche. Le nom vient des paramètres (Admin > Paramètres).
  *
  *   <app-logo />                       logo + nom
  *   <app-logo [afficherNom]="false" /> logo seul
@@ -14,14 +14,11 @@ import { ParametresService } from '../../services/parametres/parametres-service'
   template: `
     @if (parametres.logoUrl(); as url) {
       <img [src]="url" [alt]="afficherNom() ? '' : parametres.p().nom_plateforme" class="logo-image" [style.height.px]="hauteur()">
-    } @else {
-      <i class="ri-registered-fill logo-icone" aria-hidden="true"></i>
     }
-    @if (afficherNom()) { <span>{{ parametres.p().nom_plateforme }}</span> }
+    @if (afficherNom() || !parametres.logoUrl()) { <span>{{ parametres.p().nom_plateforme }}</span> }
   `,
   styles: `
     :host { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--nj-police-titre); font-weight: 700; }
-    .logo-icone { color: var(--gs-accent); }
     .logo-image { width: auto; max-width: 160px; object-fit: contain; border-radius: 6px; }
   `,
 })
