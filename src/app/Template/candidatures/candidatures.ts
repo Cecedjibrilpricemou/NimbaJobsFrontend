@@ -56,7 +56,7 @@ export class Candidatures implements OnInit {
   private correspond(c: CandidatureModel, f: string): boolean {
     if (!f) return true;
     if (f === 'en_cours') return estEnCours(c.status);
-    if (f === 'refusee') return c.status === 'refusee' || c.status === 'annulee';
+    if (f === 'refusee') return c.status === 'refusee' || c.status === 'annulee' || c.status === 'cloturee';
     if (f === 'acceptee') return ['acceptee', 'retenue', 'terminee'].includes(c.status);
     return c.status === f;
   }

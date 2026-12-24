@@ -10,6 +10,18 @@
 <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else {
 
+<!-- Lot 2 premium : rappel des candidatures restées sans réponse -->
+@if (stats().enRetard > 0) {
+<div class="alerte-retard mb-4" role="status">
+  <i class="ri-hourglass-line" aria-hidden="true"></i>
+  <div>
+    <strong>{{ stats().enRetard }} {{ (stats().enRetard > 1 ? 'candidatures attendent depuis plus de 10 jours' : 'candidature attend depuis plus de 10 jours') | t }}</strong>
+    <div>{{ 'Les candidats comptent sur une réponse, même négative.' | t }}</div>
+  </div>
+  <a routerLink="../listecandidature" class="btn btn-primary btn-sm ms-md-auto">{{ 'Répondre aux candidats' | t }}</a>
+</div>
+}
+
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl-3">
     <div class="gs-carte gs-stat"><i class="ri-briefcase-4-line icone"></i>
@@ -51,6 +63,9 @@
           <div class="overflow-hidden">
             <div class="fw-semibold text-truncate" style="color: var(--gs-texte)">{{ nomCandidat(c) }}</div>
             <div class="small" style="color: var(--gs-texte-doux)">{{ c.offre?.titre }} {{ '· le' | t }} {{ c.created_at | date: 'dd/MM/yyyy' }}</div>
+            @if ((c.en_attente_depuis ?? 0) >= 10) {
+            <span class="badge-statut badge-retard mt-1"><i class="ri-hourglass-line" aria-hidden="true"></i> {{ 'En attente depuis' | t }} {{ c.en_attente_depuis }} {{ 'jours' | t }}</span>
+            }
           </div>
           <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle | t }}</span>
         </li>

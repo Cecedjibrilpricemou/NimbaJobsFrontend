@@ -16,7 +16,7 @@ export interface CandidatureModel {
     cv_est_fichier?: boolean
     /** Lettre de motivation jointe en PDF (téléchargeable par l'entreprise et l'admin) */
     a_lettre_fichier?: boolean
-    status: 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee' | 'retenue' | 'terminee' | string
+    status: 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee' | 'retenue' | 'terminee' | 'cloturee' | string
     /** Lot A3.3 : petit boulot (retenu, terminé, annulé par la personne qui publie ou par le candidat) */
     retenue_le?: string | null
     terminee_le?: string | null
@@ -31,6 +31,10 @@ export interface CandidatureModel {
     date_entretien?: string | null
     lieu_entretien?: string | null
     vue_le?: string | null
+    /** Lot 2 premium : jours d'attente sans réponse (null si l'entreprise a répondu ou prévu un entretien) */
+    en_attente_depuis?: number | null
+    /** Lot 2 premium : réponse automatique envoyée par la plateforme (statut « cloturee ») */
+    reponse_auto?: boolean
     created_at: string
     updated_at: string
     offre?: {

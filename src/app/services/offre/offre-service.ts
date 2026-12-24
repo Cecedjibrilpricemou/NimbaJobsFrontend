@@ -63,6 +63,10 @@ export class OffreService {
   deleteOffre(id: string) {
     return this.httpclient.delete(`${this.urlbase}/offre/${id}`)
   }
+  /** Lot 2 premium : clôture manuelle et définitive des candidatures */
+  cloturerCandidatures(id: string): Observable<{ message: string; offre: OffreModel; en_attente: number }> {
+    return this.httpclient.post<{ message: string; offre: OffreModel; en_attente: number }>(`${this.urlbase}/offre/${id}/cloturer`, {});
+  }
   getOffresAccueil(): Observable<OffreModel[]> {
     return this.httpclient.get<OffreModel[]>(`${this.urlbase}/offre`);
   }

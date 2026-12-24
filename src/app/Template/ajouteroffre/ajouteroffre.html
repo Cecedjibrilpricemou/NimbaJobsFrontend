@@ -111,6 +111,17 @@
       <div class="invalid-feedback">{{ 'Durée obligatoire (10 caractères max).' | t }}</div>
     </div>
     @if (!bourse) {
+    <!-- Lot 2 premium : après cette date, « Postuler » devient « Candidatures closes » -->
+    <div class="col-12 col-md-4">
+      <label for="date_limite_candidature" class="form-label fw-semibold">{{ 'Date limite de candidature' | t }}</label>
+      <input id="date_limite_candidature" type="date" class="form-control" formControlName="date_limite_candidature"
+        [max]="formajoutoffre.value.date_fin || null"
+        [class.is-invalid]="formajoutoffre.hasError('limiteApresFin')" aria-describedby="aide-date-limite">
+      <div id="aide-date-limite" class="form-text">{{ 'Facultatif. Sans date, les candidatures ferment à la date de début.' | t }}</div>
+      <div class="invalid-feedback">{{ 'La date limite doit être avant la date de fin.' | t }}</div>
+    </div>
+    }
+    @if (!bourse) {
     <!-- Lot Confiance : la rémunération est toujours affichée clairement aux candidats -->
     <div class="col-12">
       <span class="form-label fw-semibold d-block" id="libelle-remuneration">{{ libelleRemuneration | t }} <span class="text-danger">*</span></span>

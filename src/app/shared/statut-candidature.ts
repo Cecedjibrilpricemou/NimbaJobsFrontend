@@ -5,7 +5,7 @@
  * Avant, l'écran comparait avec "Acceptée" / "Refusée" (jamais égaux) :
  * toutes les candidatures s'affichaient en jaune, quel que soit leur statut.
  */
-export type StatutCandidature = 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee' | 'retenue' | 'terminee';
+export type StatutCandidature = 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee' | 'annulee' | 'retenue' | 'terminee' | 'cloturee';
 
 /**
  * Priorité 2 — suivi réel : reçue -> vue -> entretien -> acceptée | refusée.
@@ -22,6 +22,8 @@ export const STATUTS_CANDIDATURE: Record<StatutCandidature, { libelle: string; l
   // Lot A3.3 : petits boulots (pas d'entretien : on retient directement)
   retenue:    { libelle: 'Retenue',   libelleCandidat: 'Retenue',          badge: 'badge-statut badge-acceptee',  icone: 'ri-user-star-line' },
   terminee:   { libelle: 'Terminée',  libelleCandidat: 'Mission terminée', badge: 'badge-statut badge-vue',       icone: 'ri-flag-2-line' },
+  // Lot 2 premium : réponse automatique quand l'entreprise n'a pas répondu à temps
+  cloturee:   { libelle: 'Clôturée sans réponse', libelleCandidat: "Clôturée sans réponse de l'entreprise", badge: 'badge-statut badge-refusee', icone: 'ri-time-line' },
 };
 
 /** Lot A3.3 : libellés d'une réponse à un petit boulot (vue du candidat) */
@@ -30,6 +32,7 @@ export function infoStatutPetitBoulot(status: string, annuleePar?: string | null
     return { ...STATUTS_CANDIDATURE.annulee, libelleCandidat: annuleePar === 'candidat' ? 'Désistement' : 'Participation annulée' };
   }
   if (status === 'refusee') return { ...STATUTS_CANDIDATURE.refusee, libelleCandidat: 'Non retenue' };
+  if (status === 'cloturee') return { ...STATUTS_CANDIDATURE.cloturee, libelle: 'Non retenue', libelleCandidat: 'Mission commencée, non retenue' };
   return infoStatut(status);
 }
 
@@ -41,10 +44,12 @@ export function infoStatut(status: string) {
 /** aEuEntretien : false si l'entreprise a décidé sans entretien (étape alors grisée). */
 export function etapesSuivi(status: string, aEuEntretien = true): { libelle: string; icone: string; etat: 'fait' | 'actuel' | 'avenir' | 'refus' }[] {
   const ordre = ['en_attente', 'vue', 'entretien', 'decision'];
-  const refus = status === 'refusee' || status === 'annulee';
+  const refus = status === 'refusee' || status === 'annulee' || status === 'cloturee';
   const position = status === 'acceptee' || refus ? 3 : Math.max(ordre.indexOf(status), 0);
   const decision = refus
-    ? (status === 'annulee' ? { libelle: 'Acceptation annulée', icone: 'ri-arrow-go-back-line' } : { libelle: 'Non retenue', icone: 'ri-close-circle-line' })
+    ? (status === 'annulee' ? { libelle: 'Acceptation annulée', icone: 'ri-arrow-go-back-line' }
+      : status === 'cloturee' ? { libelle: 'Clôturée sans réponse', icone: 'ri-time-line' }
+      : { libelle: 'Non retenue', icone: 'ri-close-circle-line' })
     : { libelle: status === 'acceptee' ? 'Acceptée' : 'Décision', icone: 'ri-checkbox-circle-line' };
   return [
     { libelle: 'Envoyée', icone: 'ri-mail-send-line' },
@@ -60,21 +65,22 @@ export function etapesSuivi(status: string, aEuEntretien = true): { libelle: str
 
 /** Lot A3.3 : frise d'une réponse à un petit boulot : envoyée -> consultée -> retenue -> mission terminée */
 export function etapesPetitBoulot(status: string): { libelle: string; icone: string; etat: 'fait' | 'actuel' | 'avenir' | 'refus' }[] {
+  const nonRetenue = status === 'refusee' || status === 'cloturee';
   const etapes = [
     { libelle: 'Envoyée', icone: 'ri-mail-send-line' },
     { libelle: 'Consultée', icone: 'ri-eye-line' },
-    { libelle: status === 'refusee' ? 'Non retenue' : 'Retenue', icone: status === 'refusee' ? 'ri-close-circle-line' : 'ri-user-star-line' },
+    { libelle: nonRetenue ? 'Non retenue' : 'Retenue', icone: nonRetenue ? 'ri-close-circle-line' : 'ri-user-star-line' },
     { libelle: status === 'annulee' ? 'Annulée' : 'Mission terminée', icone: status === 'annulee' ? 'ri-arrow-go-back-line' : 'ri-flag-2-line' },
   ];
   // Dernière étape atteinte, et son état
-  const position: Record<string, number> = { en_attente: 0, vue: 1, refusee: 2, retenue: 2, annulee: 3, terminee: 3 };
+  const position: Record<string, number> = { en_attente: 0, vue: 1, refusee: 2, cloturee: 2, retenue: 2, annulee: 3, terminee: 3 };
   const pos = position[status] ?? 0;
-  const etatDernier = status === 'refusee' || status === 'annulee' ? 'refus' : status === 'en_attente' || status === 'vue' ? 'actuel' : 'fait';
+  const etatDernier = nonRetenue || status === 'annulee' ? 'refus' : status === 'en_attente' || status === 'vue' ? 'actuel' : 'fait';
   return etapes.map((e, i) => ({ ...e, etat: i < pos ? 'fait' : i === pos ? etatDernier : 'avenir' }));
 }
 
 /** Une candidature est "en cours" tant qu'aucune décision n'est prise. */
-export const estEnCours = (status: string) => !['acceptee', 'refusee', 'annulee', 'retenue', 'terminee'].includes(status);
+export const estEnCours = (status: string) => !['acceptee', 'refusee', 'annulee', 'retenue', 'terminee', 'cloturee'].includes(status);
 
 /** Message d'erreur lisible à partir d'une réponse d'erreur de l'API Laravel. */
 export function messageErreurApi(err: any, parDefaut = 'Une erreur est survenue.'): string {

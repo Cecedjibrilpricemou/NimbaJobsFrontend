@@ -37,6 +37,9 @@ export class Offre implements OnInit {
   readonly filtre = signal('');
   readonly aSupprimer = signal<OffreModel | null>(null);
   readonly suppression = signal(false);
+  /** Lot 2 premium : clôture manuelle (définitive) des candidatures */
+  readonly aCloturer = signal<OffreModel | null>(null);
+  readonly cloture = signal(false);
   readonly infoStatutOffre = infoStatutOffre;
   /** Lot Confiance : offre en vérification ou retirée par l'équipe */
   readonly infoModeration = infoModeration;
@@ -77,6 +80,30 @@ export class Offre implements OnInit {
       error: () => {
         this.erreur.set(true);
         this.chargement.set(false);
+      },
+    });
+  }
+
+  /** Les candidatures se font sur Nimba Jobs et sont encore ouvertes (pas pour un petit boulot) */
+  peutCloturer(o: OffreModel): boolean {
+    return !o.candidatures_closes && o.type !== 'petit_boulot' && !o.lien_candidature;
+  }
+
+  cloturer(): void {
+    const offre = this.aCloturer();
+    if (!offre) return;
+    this.cloture.set(true);
+    this.offreservice.cloturerCandidatures(offre.id).subscribe({
+      next: (reponse) => {
+        this.offres.update((liste) => liste.map((o) => (o.id === offre.id ? { ...o, ...reponse.offre, candidatures_count: o.candidatures_count,
+          candidatures_en_attente_count: o.candidatures_en_attente_count, candidatures_en_retard_count: o.candidatures_en_retard_count } : o)));
+        this.notifications.succes(reponse.message);
+        this.aCloturer.set(null);
+        this.cloture.set(false);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, 'La clôture des candidatures a échoué.'));
+        this.cloture.set(false);
       },
     });
   }
