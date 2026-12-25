@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TPipe } from '../../shared/preferences/traduction';
@@ -14,7 +15,7 @@ import { ListeDossiers, OngletsBureau } from './bureau-commun';
  */
 @Component({
   selector: 'app-dossiers-bureau',
-  imports: [TPipe, FormsModule, RouterLink, OngletsBureau, ListeDossiers],
+  imports: [TPipe, FormsModule, DatePipe, RouterLink, OngletsBureau, ListeDossiers],
   template: `
     <h2 class="gs-titre-page">{{ 'Bureau' | t }}</h2>
     <p class="gs-sous-titre">{{ 'Vos clients et vos dossiers au même endroit, avec un responsable et une échéance pour chacun.' | t }}</p>
@@ -56,7 +57,7 @@ import { ListeDossiers, OngletsBureau } from './bureau-commun';
           <label for="d-responsable" class="form-label fw-semibold">{{ 'Responsable' | t }}</label>
           <select id="d-responsable" name="responsable" class="form-select" [(ngModel)]="responsableId">
             <option [ngValue]="null">{{ 'Personne pour le moment' | t }}</option>
-            @for (m of contexte()?.equipe ?? []; track m.id) { <option [ngValue]="m.id">{{ m.nom }} ({{ m.role | t }})</option> }
+            @for (m of contexte()?.equipe ?? []; track m.id) { <option [ngValue]="m.id">{{ m.nom }} ({{ m.role | t }}) @if (m.absent_jusqu_au) { ({{ 'en absence jusqu\\'au {d}' | t: { d: (m.absent_jusqu_au | date: 'd MMM') } }}) }</option> }
           </select>
         </div>
         <div class="col-md-6">
