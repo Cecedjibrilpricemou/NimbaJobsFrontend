@@ -12,6 +12,8 @@ export interface AvantagesFormule {
   export_historique: boolean;
   credits_par_mois: number;
   roles_personnalises: boolean;
+  /** Lot 6.1 : modèles de messages (Gratuit 3, pass 20) */
+  modeles_messages?: number;
 }
 
 export interface PrixPass { formule: 'pro' | 'entreprise'; mois: number; prix: number; credits_inclus: number }

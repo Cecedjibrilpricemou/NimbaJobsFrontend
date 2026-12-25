@@ -113,6 +113,7 @@ export class CartesFormules {
       : { texte: 'Historique des {n} derniers jours', valeurs: { n: f.historique_jours } });
     if (f.credits_par_mois > 0) liste.push({ texte: '{n} crédits inclus par mois', valeurs: { n: f.credits_par_mois } });
     if (f.roles_personnalises) liste.push({ texte: 'Rôles personnalisés' });
+    if (f.modeles_messages) liste.push({ texte: '{n} modèles de messages', valeurs: { n: f.modeles_messages } });
     if (f.formule === 'gratuit') liste.push({ texte: 'Petits boulots non comptés' });
     return liste;
   }

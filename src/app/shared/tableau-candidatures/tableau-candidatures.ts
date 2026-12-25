@@ -10,9 +10,20 @@ import { AuthService } from '../../services/Auth/auth-service';
 import { estEnCours, infoStatut, messageErreurApi } from '../statut-candidature';
 import { libelleTypeProfil } from '../type-offre';
 import { resumeProfil } from '../profil-candidat';
+import { ListeModeles, NoteInterne, RecrutementService, remplirModele } from '../../services/recrutement/recrutement-service';
 
 /** annuler : revenir sur une acceptation (lot A2, motif obligatoire) */
 type Decision = 'entretien' | 'acceptee' | 'refusee' | 'annuler';
+
+/** Lot 6.1 : colonnes de la vue « Tableau » (une par statut existant) */
+export const COLONNES = [
+  { cle: 'en_attente', libelle: 'Nouvelles', statuts: ['en_attente'] },
+  { cle: 'vue', libelle: 'Vues', statuts: ['vue'] },
+  { cle: 'entretien', libelle: 'Entretien', statuts: ['entretien'] },
+  { cle: 'acceptee', libelle: 'Acceptées', statuts: ['acceptee'] },
+  { cle: 'refusee', libelle: 'Refusées', statuts: ['refusee', 'annulee', 'cloturee'] },
+] as const;
+type CleColonne = (typeof COLONNES)[number]['cle'];
 
 /**
  * Tableau des candidatures REÇUES (entreprise / admin), partagé par :
@@ -34,17 +45,25 @@ type Decision = 'entretien' | 'acceptee' | 'refusee' | 'annuler';
   selector: 'app-tableau-candidatures',
   imports: [TPipe, DatePipe, FormsModule, RouterLink],
   templateUrl: './tableau-candidatures.html',
+  styleUrl: './tableau-candidatures.css',
 })
 export class TableauCandidatures {
   private candidatureService = inject(CandidatureService);
   private notifications = inject(NotificationService);
+  private recrutement = inject(RecrutementService);
   readonly auth = inject(AuthService);
+  /** Notes internes et modèles : réservés à l'entreprise (pas à l'admin) */
+  readonly estEntreprise = computed(() => this.auth.session()?.role === 'entreprise');
 
   readonly candidatures = model.required<CandidatureModel[]>();
   /** Afficher la colonne "Offre" (inutile sur la page d'une offre) */
   readonly afficherOffre = input(true);
   /** Afficher le nom de l'entreprise (vue admin) */
   readonly afficherEntreprise = input(false);
+  /** Lot 6.1 : proposer la vue « Tableau » (page d'une offre) */
+  readonly vueTableau = input(false);
+  readonly vue = signal<'liste' | 'tableau'>('liste');
+  readonly colonnes = COLONNES;
 
   readonly infoStatut = infoStatut;
   readonly libelleTypeProfil = libelleTypeProfil;
@@ -89,6 +108,8 @@ export class TableauCandidatures {
   }
 
   nomCandidat(c: CandidatureModel): string {
+    // Lot 6.1 : CV anonyme jusqu'à l'entretien
+    if (c.anonyme) return c.libelle_anonyme ?? `Candidature n°${c.id}`;
     const p = c.user?.profile;
     return p?.prenom || p?.nom ? `${p?.prenom ?? ''} ${p?.nom ?? ''}`.trim() : 'Profil non complété';
   }
@@ -102,6 +123,7 @@ export class TableauCandidatures {
   ouvrirDossier(c: CandidatureModel, decision: Decision | null = null): void {
     this.dossier.set(c);
     this.choisirDecision(decision);
+    this.chargerNotes(c);
     if (c.status === 'en_attente') {
       this.candidatureService.changerStatut(c.id, { status: 'vue' }).subscribe({
         next: () => this.remplacer(c.id, { status: 'vue', vue_le: new Date().toISOString() }),
@@ -113,6 +135,9 @@ export class TableauCandidatures {
   fermerDossier(): void {
     this.dossier.set(null);
     this.decision.set(null);
+    this.notes.set(null);
+    this.noteEnEdition.set(null);
+    this.nouvelleNote = '';
   }
 
   choisirDecision(decision: Decision | null): void {
@@ -122,6 +147,8 @@ export class TableauCandidatures {
     this.message = decision === 'entretien' ? (c?.status === 'entretien' ? c.message_entreprise ?? '' : '') : '';
     this.dateEntretien = c?.date_entretien ? c.date_entretien.replace(' ', 'T').slice(0, 16) : '';
     this.lieuEntretien = c?.lieu_entretien ?? '';
+    this.modeleChoisi = '';
+    if (decision && decision !== 'annuler') this.chargerModeles();
   }
 
   /** Une acceptation ne se refuse plus : on l'annule (motif obligatoire) ; une annulation est définitive */
@@ -176,7 +203,7 @@ export class TableauCandidatures {
           acceptee: reponse.stage_id
             ? `${reponse.message} (${this.nomCandidat(c)})`
             : `Candidature de ${this.nomCandidat(c)} acceptée.`,
-          refusee: 'Candidature refusée. Le candidat est informé dans son espace.',
+          refusee: 'Candidature refusée. Le candidat est prévenu par email.',
         };
         this.notifications.succes(textes[decision]);
         this.actionEnCours.set(null);
@@ -223,6 +250,151 @@ export class TableauCandidatures {
         this.actionEnCours.set(null);
       },
     });
+  }
+
+  // ---------- Lot 6.1 : notes internes ----------
+  readonly notes = signal<NoteInterne[] | null>(null);
+  readonly noteEnEdition = signal<number | null>(null);
+  nouvelleNote = '';
+  texteEdition = '';
+
+  peutNoter(): boolean {
+    return this.estEntreprise() && this.auth.peut('candidatures');
+  }
+
+  private chargerNotes(c: CandidatureModel): void {
+    this.notes.set(null);
+    if (!this.peutNoter()) return;
+    this.recrutement.notes(c.id).subscribe({
+      next: (r) => { if (this.dossier()?.id === c.id) this.notes.set(r.notes); },
+      error: () => this.notes.set([]),
+    });
+  }
+
+  ajouterNote(): void {
+    const c = this.dossier();
+    const texte = this.nouvelleNote.trim();
+    if (!c || !texte || this.actionEnCours()) return;
+    this.actionEnCours.set('note');
+    this.recrutement.ajouterNote(c.id, texte).subscribe({
+      next: (r) => {
+        this.notes.update((n) => [...(n ?? []), r.note]);
+        this.remplacer(c.id, { notes_count: (c.notes_count ?? 0) + 1 });
+        this.nouvelleNote = '';
+        this.actionEnCours.set(null);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, "La note n'a pas pu être ajoutée."));
+        this.actionEnCours.set(null);
+      },
+    });
+  }
+
+  modifierNote(n: NoteInterne): void {
+    this.noteEnEdition.set(n.id);
+    this.texteEdition = n.texte;
+  }
+
+  enregistrerNote(n: NoteInterne): void {
+    const texte = this.texteEdition.trim();
+    if (!texte || this.actionEnCours()) return;
+    this.actionEnCours.set('note');
+    this.recrutement.modifierNote(n.id, texte).subscribe({
+      next: (r) => {
+        this.notes.update((liste) => (liste ?? []).map((x) => (x.id === n.id ? r.note : x)));
+        this.noteEnEdition.set(null);
+        this.actionEnCours.set(null);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, "La note n'a pas pu être modifiée."));
+        this.actionEnCours.set(null);
+      },
+    });
+  }
+
+  supprimerNote(n: NoteInterne): void {
+    const c = this.dossier();
+    if (!c || this.actionEnCours()) return;
+    this.actionEnCours.set('note');
+    this.recrutement.supprimerNote(n.id).subscribe({
+      next: () => {
+        this.notes.update((liste) => (liste ?? []).filter((x) => x.id !== n.id));
+        this.remplacer(c.id, { notes_count: Math.max(0, (c.notes_count ?? 1) - 1) });
+        this.actionEnCours.set(null);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, "La note n'a pas pu être retirée."));
+        this.actionEnCours.set(null);
+      },
+    });
+  }
+
+  // ---------- Lot 6.1 : modèles de messages ----------
+  readonly modeles = signal<ListeModeles | null>(null);
+  modeleChoisi = '';
+
+  private chargerModeles(): void {
+    if (this.modeles() || !this.estEntreprise() || !this.auth.peutAgir('decider')) return;
+    this.recrutement.modeles().subscribe({ next: (m) => this.modeles.set(m), error: () => {} });
+  }
+
+  modelesPour(d: Decision) {
+    return (this.modeles()?.modeles ?? []).filter((m) => m.statut === d);
+  }
+
+  appliquerModele(id: string): void {
+    const c = this.dossier();
+    const m = this.modeles()?.modeles.find((x) => String(x.id) === id);
+    if (!c || !m) return;
+    this.message = remplirModele(m.texte, {
+      prenom: c.anonyme ? '' : c.user?.profile?.prenom,
+      offre: c.offre?.titre,
+      entreprise: this.modeles()?.entreprise,
+    });
+  }
+
+  // ---------- Lot 6.1 : vue « Tableau » ----------
+  readonly glissee = signal<string | null>(null);
+  readonly survol = signal<CleColonne | null>(null);
+
+  dansColonne(cle: CleColonne): CandidatureModel[] {
+    const col = COLONNES.find((x) => x.cle === cle)!;
+    return this.candidatures().filter((c) => (col.statuts as readonly string[]).includes(c.status));
+  }
+
+  colonneDe(c: CandidatureModel): CleColonne | null {
+    return COLONNES.find((x) => (x.statuts as readonly string[]).includes(c.status))?.cle ?? null;
+  }
+
+  deposer(cle: CleColonne): void {
+    const c = this.candidatures().find((x) => x.id === this.glissee());
+    this.glissee.set(null);
+    this.survol.set(null);
+    if (c) this.deplacer(c, cle);
+  }
+
+  /**
+   * Déplacer une carte = la même décision que dans la liste, avec les mêmes règles
+   * (entretien obligatoire avant d'accepter, pas de retour à « Nouvelle »…).
+   */
+  deplacer(c: CandidatureModel, cible: string): void {
+    if (!cible || this.colonneDe(c) === cible || !this.auth.peutAgir('decider')) return;
+    const refus = (texte: string) => this.notifications.erreur(texte);
+    switch (cible) {
+      case 'en_attente':
+        return refus('Une candidature ne revient jamais à « Nouvelle ».');
+      case 'vue':
+        return c.status === 'en_attente' ? this.ouvrirDossier(c) : refus('Une candidature déjà traitée ne revient pas à « Vue ».');
+      case 'entretien':
+        return this.estEnCours(c.status) ? this.ouvrirDossier(c, 'entretien') : refus('Cette candidature est déjà décidée.');
+      case 'acceptee':
+        if (c.status === 'annulee' || c.status === 'cloturee') return refus('Cette candidature est close : la décision est définitive.');
+        if (!this.entretienPasse(c)) return refus(c.date_entretien ? 'Vous pourrez accepter après l\'entretien.' : 'Programmez d\'abord un entretien.');
+        return this.ouvrirDossier(c, 'acceptee');
+      case 'refusee':
+        if (c.status === 'acceptee') return this.ouvrirDossier(c, 'annuler');
+        return this.peutRefuser(c) ? this.ouvrirDossier(c, 'refusee') : refus('Cette candidature est close : la décision est définitive.');
+    }
   }
 
   /** Met à jour une candidature dans la liste ET dans le dossier ouvert. */

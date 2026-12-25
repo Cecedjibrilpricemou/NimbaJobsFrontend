@@ -200,6 +200,7 @@ export class Tarifs implements OnInit {
     { libelle: 'Offres ouvertes en même temps', valeur: (f) => f.offres_ouvertes === null ? { texte: 'Sans limite' } : { texte: '{n}', valeurs: { n: f.offres_ouvertes } } },
     { libelle: 'Membres invités dans l\'équipe', valeur: (f) => ({ texte: '{n}', valeurs: { n: f.membres } }) },
     { libelle: 'Rôles personnalisés', valeur: (f) => ({ texte: f.roles_personnalises ? 'Oui' : 'Non' }) },
+    { libelle: 'Modèles de messages', valeur: (f) => ({ texte: '{n}', valeurs: { n: f.modeles_messages ?? 0 } }) },
     { libelle: 'Historique des activités', valeur: (f) => f.historique_jours === null ? { texte: 'Complet' } : { texte: '{n} derniers jours', valeurs: { n: f.historique_jours } } },
     { libelle: 'Export de l\'historique', valeur: (f) => ({ texte: f.export_historique ? 'Oui' : 'Non' }) },
     { libelle: 'Crédits inclus par mois', valeur: (f) => ({ texte: '{n}', valeurs: { n: f.credits_par_mois } }) },
