@@ -198,6 +198,7 @@
         @switch (c.mode_entretien) {
           @case ('lien') { {{ 'En ligne :' | t }} <a [href]="c.lien_entretien" target="_blank" rel="noopener noreferrer" class="lien-entretien">{{ c.lien_entretien }}</a> }
           @case ('telephone') { {{ 'Par téléphone :' | t }} <a [href]="'tel:' + c.lieu_entretien">{{ c.lieu_entretien }}</a> }
+          @case ('visio') { {{ 'En visio sur NimbaJobs' | t }} <a [routerLink]="['/visio', c.id]" class="btn btn-sm btn-primary ms-2" data-test="lien-visio"><i class="ri-vidicon-line me-1" aria-hidden="true"></i>{{ 'Rejoindre la visio' | t }}</a> }
           @default { {{ c.lieu_entretien }} }
         }
         @if (c.message_entreprise) { <br><span class="meta">{{ c.message_entreprise }}</span> }
@@ -310,6 +311,9 @@
           <label for="tel-entretien" class="form-label small fw-semibold">{{ 'Numéro à appeler' | t }} <span class="text-danger">*</span></label>
           <input id="tel-entretien" type="tel" class="form-control" name="tel" [(ngModel)]="telEntretien" maxlength="30"
             [placeholder]="'Ex : +224 620 00 00 00' | t" autocomplete="tel" required>
+          }
+          @case ('visio') {
+          <p class="small mb-0" data-test="info-visio"><i class="ri-vidicon-line me-1" aria-hidden="true"></i>{{ 'La salle de visio s\'ouvre sur NimbaJobs 15 minutes avant l\'entretien, pour vous et la personne candidate. Gratuit, sans enregistrement.' | t }}</p>
           }
           @case ('lien') {
           <label for="lien-entretien" class="form-label small fw-semibold">{{ 'Lien de la réunion' | t }} <span class="text-danger">*</span></label>

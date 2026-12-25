@@ -1,0 +1,147 @@
+<main class="visio" id="contenu">
+  <header class="visio-entete">
+    <a [routerLink]="lienRetour()" class="retour"><i class="ri-arrow-left-line" aria-hidden="true"></i> {{ 'Retour' | t }}</a>
+    @if (infos(); as i) {
+    <div>
+      <h1>{{ 'Entretien en visio' | t }}</h1>
+      <p class="sous-titre">{{ i.offre.titre }} · {{ recruteur() ? i.candidat : i.entreprise }} ·
+        {{ i.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }} ({{ '{n} minutes' | t: { n: i.duree_entretien } }})</p>
+    </div>
+    }
+    <p class="sans-enregistrement" data-test="sans-enregistrement"><i class="ri-forbid-line" aria-hidden="true"></i> {{ 'Aucun enregistrement' | t }}</p>
+  </header>
+
+  @switch (etape()) {
+    @case ('chargement') { <p class="etat">{{ 'Chargement…' | t }}</p> }
+    @case ('erreur') {
+    <div class="etat"><i class="ri-error-warning-line" aria-hidden="true"></i><p>{{ erreur() ?? '' | t }}</p></div>
+    }
+    @case ('trop_tot') {
+    <div class="etat" data-test="trop-tot">
+      <i class="ri-time-line" aria-hidden="true"></i>
+      <p><strong>{{ 'La salle ouvre à' | t }} {{ infos()?.ouvre_le | date: 'HH:mm' }}</strong>, {{ '15 minutes avant l\'entretien.' | t }}</p>
+      <p class="meta">{{ 'Cette page s\'ouvrira toute seule. Gardez-la ouverte.' | t }}</p>
+    </div>
+    }
+    @case ('terminee') {
+    <div class="etat"><i class="ri-checkbox-circle-line" aria-hidden="true"></i><p>{{ 'Cet entretien est terminé : la salle est fermée.' | t }}</p></div>
+    }
+    @case ('quittee') {
+    <div class="etat" data-test="quittee">
+      <i class="ri-phone-line" aria-hidden="true"></i><p>{{ 'Vous avez quitté l\'entretien.' | t }}</p>
+      @if (infos()?.etat === 'ouverte') { <button type="button" class="btn btn-primary" (click)="revenir()">{{ 'Revenir dans la salle' | t }}</button> }
+    </div>
+    }
+  }
+
+  <!-- Scène : aperçu personnel (préparation) puis vidéos de l'appel. Toujours présente pour garder les vidéos. -->
+  <div class="cadre" [hidden]="etape() !== 'preparation' && etape() !== 'connexion' && etape() !== 'appel'">
+    <div class="scene-et-panneau">
+      <div #scene class="scene" [class.en-appel]="etape() === 'appel'">
+        @if (etape() === 'appel' && enAttente()) {
+        <div class="attente" data-test="salle-attente">
+          <i class="ri-hourglass-line" aria-hidden="true"></i>
+          <p>{{ (recruteur() ? 'En attente de la personne candidate…' : 'En attente du recruteur…') | t }}</p>
+          <p class="meta">{{ 'Vous êtes dans la salle. L\'entretien commence dès son arrivée.' | t }}</p>
+        </div>
+        }
+        @if (etape() === 'appel') {
+        @for (p of presents(); track p.identite) {
+          @if (!p.video) { <div class="sans-video"><i class="ri-user-voice-line" aria-hidden="true"></i> {{ p.nom }}</div> }
+        }
+        }
+        <video #apercu class="apercu" [class.eteint]="etape() === 'appel' ? !cameraActive() : !(appareilsPrets() && cameraVoulue())"
+          autoplay muted playsinline [attr.aria-label]="'Votre caméra' | t"></video>
+        @if (etape() !== 'appel' && !(appareilsPrets() && cameraVoulue())) {
+        <div class="apercu-vide"><i class="ri-camera-off-line" aria-hidden="true"></i> {{ (cameraVoulue() ? 'Testez votre caméra' : 'Caméra désactivée') | t }}</div>
+        }
+      </div>
+
+      @if (etape() === 'appel' && panneau(); as pan) {
+      <aside class="panneau" [attr.aria-label]="(pan === 'chat' ? 'Messages' : pan === 'notes' ? 'Notes internes' : 'Passer au téléphone') | t">
+        @switch (pan) {
+          @case ('chat') {
+          <h2>{{ 'Messages' | t }}</h2>
+          <ul class="messages" aria-live="polite">
+            @for (m of messages(); track $index) {
+            <li [class.moi]="m.moi"><span class="de">{{ m.de | t }} · {{ m.heure | date: 'HH:mm' }}</span>{{ m.texte }}</li>
+            } @empty { <li class="meta">{{ 'Les messages ne sont pas gardés après l\'entretien.' | t }}</li> }
+          </ul>
+          <form class="d-flex gap-2" (submit)="$event.preventDefault(); envoyerChat()">
+            <label for="texte-chat" class="visually-hidden">{{ 'Votre message' | t }}</label>
+            <input id="texte-chat" class="form-control form-control-sm" maxlength="500" autocomplete="off"
+              [value]="texteChat()" (input)="texteChat.set($any($event.target).value)" [placeholder]="'Votre message' | t">
+            <button type="submit" class="btn btn-sm btn-primary" [disabled]="!texteChat().trim()" [attr.aria-label]="'Envoyer' | t"><i class="ri-send-plane-2-line" aria-hidden="true"></i></button>
+          </form>
+          }
+          @case ('notes') {
+          <h2>{{ 'Notes internes' | t }}</h2>
+          <p class="meta small">{{ 'Jamais montrées à la personne candidate.' | t }}</p>
+          <form (submit)="$event.preventDefault(); ajouterNote()">
+            <label for="texte-note" class="visually-hidden">{{ 'Nouvelle note' | t }}</label>
+            <textarea id="texte-note" class="form-control form-control-sm" rows="3" maxlength="2000"
+              [value]="texteNote()" (input)="texteNote.set($any($event.target).value)" [placeholder]="'Ex : bonne maîtrise d\'Excel.' | t"></textarea>
+            <button type="submit" class="btn btn-sm btn-primary mt-2" [disabled]="!texteNote().trim() || envoiNote()">{{ 'Ajouter la note' | t }}</button>
+          </form>
+          <ul class="notes">
+            @for (n of notes() ?? []; track n.id) { <li><span class="de">{{ n.auteur ?? '' }} · {{ n.cree_le | date: 'dd/MM HH:mm' }}</span>{{ n.texte }}</li> }
+          </ul>
+          }
+          @case ('telephone') {
+          <h2>{{ 'Passer au téléphone' | t }}</h2>
+          @if (infos()?.telephone; as tel) {
+          <p>{{ 'Appelez la personne candidate :' | t }}</p>
+          <a class="btn btn-success" [href]="lienTel(tel)" data-test="tel-candidat"><i class="ri-phone-line me-1" aria-hidden="true"></i>{{ tel }}</a>
+          <p class="meta small mt-2">{{ 'Elle est prévenue que vous allez l\'appeler.' | t }}</p>
+          } @else {
+          <p>{{ 'Aucun numéro dans le profil de la personne candidate. Demandez-le dans les messages.' | t }}</p>
+          }
+          }
+        }
+      </aside>
+      }
+    </div>
+
+    @if (avis()) { <p class="avis" role="status" data-test="avis-visio">{{ avis() ?? '' | t }}</p> }
+    @if (erreur() && etape() === 'preparation') { <p class="avis erreur" role="alert">{{ erreur() ?? '' | t }}</p> }
+
+    @if (etape() === 'preparation' || etape() === 'connexion') {
+    <div class="preparation" data-test="preparation">
+      <h2>{{ 'Avant d\'entrer, vérifiez votre micro' | t }}</h2>
+      <div class="jauge" [attr.aria-label]="'Niveau du micro' | t" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="niveauMicro() * 100 | number: '1.0-0'">
+        <span [style.width.%]="niveauMicro() * 100"></span>
+      </div>
+      <p class="meta small">{{ (appareilsPrets() ? 'Parlez : la barre doit bouger.' : 'La caméra est facultative. Sans réseau suffisant, l\'entretien passe en audio seul.') | t }}</p>
+      @if (erreurAppareils()) { <p class="avis erreur" role="alert">{{ erreurAppareils() ?? '' | t }}</p> }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-light border" (click)="testerAppareils()">
+          <i class="ri-mic-line me-1" aria-hidden="true"></i>{{ (appareilsPrets() ? 'Tester à nouveau' : 'Tester mon micro et ma caméra') | t }}</button>
+        <button type="button" class="btn btn-light border" (click)="basculerCameraPreparation()" [attr.aria-pressed]="cameraVoulue()">
+          <i [class]="cameraVoulue() ? 'ri-camera-line me-1' : 'ri-camera-off-line me-1'" aria-hidden="true"></i>{{ (cameraVoulue() ? 'Caméra activée' : 'Caméra désactivée') | t }}</button>
+        <button type="button" class="btn btn-primary" (click)="rejoindre()" [disabled]="etape() === 'connexion'" data-test="rejoindre">
+          <i class="ri-login-box-line me-1" aria-hidden="true"></i>{{ (etape() === 'connexion' ? 'Connexion…' : 'Entrer dans la salle') | t }}</button>
+      </div>
+      <p class="meta small mt-2">{{ 'L\'entretien n\'est ni enregistré ni filmé par NimbaJobs. Seules l\'heure de début, l\'heure de fin et la durée sont gardées.' | t }}</p>
+    </div>
+    }
+
+    @if (etape() === 'appel') {
+    <nav class="commandes" [attr.aria-label]="'Commandes de l\'appel' | t">
+      <button type="button" class="rond" (click)="basculerMicro()" [class.coupe]="!micro()" [attr.aria-pressed]="!micro()"
+        [attr.aria-label]="(micro() ? 'Couper le micro' : 'Rallumer le micro') | t"><i [class]="micro() ? 'ri-mic-line' : 'ri-mic-off-line'" aria-hidden="true"></i></button>
+      <button type="button" class="rond" (click)="basculerCamera()" [class.coupe]="!cameraActive()" [attr.aria-pressed]="!cameraActive()"
+        [attr.aria-label]="(cameraActive() ? 'Couper la caméra' : 'Allumer la caméra') | t"><i [class]="cameraActive() ? 'ri-camera-line' : 'ri-camera-off-line'" aria-hidden="true"></i></button>
+      <button type="button" class="rond" (click)="ouvrir('chat')" [class.actif]="panneau() === 'chat'" [attr.aria-label]="'Messages' | t">
+        <i class="ri-chat-3-line" aria-hidden="true"></i>@if (nonLus()) { <span class="pastille">{{ nonLus() }}</span> }</button>
+      @if (recruteur()) {
+      <button type="button" class="rond" (click)="ouvrir('notes')" [class.actif]="panneau() === 'notes'" [attr.aria-label]="'Notes internes' | t">
+        <i class="ri-sticky-note-line" aria-hidden="true"></i></button>
+      }
+      <button type="button" class="btn btn-light border" (click)="passerAuTelephone()">
+        <i class="ri-phone-line me-1" aria-hidden="true"></i>{{ (recruteur() ? 'Passer au téléphone' : 'Demander un appel') | t }}</button>
+      <button type="button" class="btn btn-danger" (click)="quitter()"><i class="ri-logout-box-r-line me-1" aria-hidden="true"></i>{{ 'Quitter' | t }}</button>
+    </nav>
+    }
+  </div>
+  <div #sons hidden></div>
+</main>
