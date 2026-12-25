@@ -37,7 +37,9 @@ test.describe('Nos formules', () => {
     await simuler(page, { 'GET /api/public/tarifs': { ...TARIFS, pass: [], packs: [] } });
     await page.goto('/tarifs');
     await expect(page.locator('.carte-formule')).toHaveCount(3);
-    await expect(page.locator('main')).not.toContainText('GNF');
+    // Aucun prix de pass ni de pack (la carte Gratuit garde « 0 GNF »)
+    await expect(page.locator('.prix-pass')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('000 GNF');
     await expect(page.getByRole('heading', { name: 'Prix' })).toHaveCount(0);
   });
 
