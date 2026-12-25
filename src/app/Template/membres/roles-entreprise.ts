@@ -65,12 +65,15 @@ export class RolesEntreprise {
     if (coche) liste.push(cle);
     // « Décider » entraîne « Voir les candidatures »
     if (liste.includes('decider') && !liste.includes('candidatures')) liste.push('candidatures');
+    // Lot 8.1 : « Bureau : gérer » entraîne « Bureau : voir »
+    if (liste.includes('bureau_gerer') && !liste.includes('bureau')) liste.push('bureau');
     this.cochees.set(liste);
   }
 
-  /** « Voir les candidatures » reste cochée tant que « Décider » l'est */
+  /** « Voir les candidatures » reste cochée tant que « Décider » l'est (de même pour le Bureau) */
   verrouillee(cle: string): boolean {
-    return cle === 'candidatures' && this.cochees().includes('decider');
+    return (cle === 'candidatures' && this.cochees().includes('decider'))
+      || (cle === 'bureau' && this.cochees().includes('bureau_gerer'));
   }
 
   enregistrer(): void {
