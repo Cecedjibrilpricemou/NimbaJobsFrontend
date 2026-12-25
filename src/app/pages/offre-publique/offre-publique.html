@@ -21,6 +21,7 @@
   <section class="bandeau">
     <div class="container">
       <div class="d-flex flex-wrap gap-2 mb-3">
+        @if (o.a_la_une) { <span class="badge-une"><i class="ri-star-s-fill" aria-hidden="true"></i>{{ 'À la une' | t }}</span> }
         <span [class]="type().badge"><i [class]="type().icone"></i>{{ type().libelle | t }}</span>
         @if (o.mode_travail && o.mode_travail !== 'sur_site') {
         <span class="badge-type badge-type-stage"><i [class]="infoMode(o.mode_travail).icone"></i>{{ infoMode(o.mode_travail).libelle | t }}</span>

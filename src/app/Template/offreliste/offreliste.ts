@@ -10,6 +10,7 @@ import { infoStatutOffre } from '../../shared/statut-offre';
 import { infoModeration } from '../../shared/signalement';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { LieuOffrePipe } from '../../shared/lieu-offre';
+import { AbonnementService } from '../../services/abonnement/abonnement-service';
 
 /**
  * Toutes les offres (admin) — lot 4.
@@ -25,6 +26,7 @@ import { LieuOffrePipe } from '../../shared/lieu-offre';
 export class Offreliste implements OnInit {
   private offreService = inject(OffreService);
   private notifications = inject(NotificationService);
+  private abonnements = inject(AbonnementService);
 
   readonly offres = signal<OffreModel[]>([]);
   readonly chargement = signal(true);
@@ -36,24 +38,30 @@ export class Offreliste implements OnInit {
   readonly infoStatutOffre = infoStatutOffre;
   /** Lot Confiance : offre en vérification ou retirée par l'équipe */
   readonly infoModeration = infoModeration;
+  /** Lot 3.2 : retirer une offre de la une (motif envoyé, crédits rendus) */
+  readonly aRetirerDeLaUne = signal<OffreModel | null>(null);
+  readonly motifUne = signal('');
+  readonly retraitUne = signal(false);
 
   readonly filtres = [
     { valeur: '', libelle: 'Toutes' },
     { valeur: 'en_cours', libelle: 'En cours' },
     { valeur: 'en_attente', libelle: 'À venir' },
     { valeur: 'expire', libelle: 'Expirées' },
+    { valeur: 'une', libelle: 'À la une' },
   ];
 
   readonly affichees = computed(() => {
     const terme = this.recherche().trim().toLowerCase();
     return this.offres().filter(
       (o) =>
-        (!this.filtre() || o.statut === this.filtre()) &&
+        (!this.filtre() || o.statut === this.filtre() || (this.filtre() === 'une' && !!o.a_la_une)) &&
         (!terme || `${o.titre} ${o.location} ${o.entreprise_nom}`.toLowerCase().includes(terme))
     );
   });
 
   compter(statut: string): number {
+    if (statut === 'une') return this.offres().filter((o) => o.a_la_une).length;
     return statut ? this.offres().filter((o) => o.statut === statut).length : this.offres().length;
   }
 
@@ -72,6 +80,33 @@ export class Offreliste implements OnInit {
       error: () => {
         this.erreur.set(true);
         this.chargement.set(false);
+      },
+    });
+  }
+
+  ouvrirRetraitUne(o: OffreModel): void {
+    this.motifUne.set('');
+    this.aRetirerDeLaUne.set(o);
+  }
+
+  retirerDeLaUne(): void {
+    const o = this.aRetirerDeLaUne();
+    const motif = this.motifUne().trim();
+    if (!o || motif.length < 5) {
+      this.notifications.erreur('Indiquez un motif d’au moins 5 caractères : il est envoyé à l’entreprise.');
+      return;
+    }
+    this.retraitUne.set(true);
+    this.abonnements.retirerDeLaUne(o.id, motif).subscribe({
+      next: (r) => {
+        this.offres.update((l) => l.map((x) => (x.id === o.id ? { ...x, a_la_une: false, a_la_une_jusqu_au: null } : x)));
+        this.notifications.succes(r.message);
+        this.aRetirerDeLaUne.set(null);
+        this.retraitUne.set(false);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, 'Le retrait de la une a échoué.'));
+        this.retraitUne.set(false);
       },
     });
   }

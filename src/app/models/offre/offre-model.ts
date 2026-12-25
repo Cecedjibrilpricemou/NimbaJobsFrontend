@@ -49,6 +49,9 @@ export interface OffreModel {
     candidatures_closes?: boolean;
     /** Fin des candidatures (fin de journée de la date limite) ; null pour un petit boulot */
     limite_candidature?: string | null;
+    /** Lot 3.2 : offre « À la une » (mise en avant de 7 jours) */
+    a_la_une?: boolean;
+    a_la_une_jusqu_au?: string | null;
     /** Clôture manuelle par l'entreprise (définitive) */
     cloturee_le?: string | null;
     created_at: string;

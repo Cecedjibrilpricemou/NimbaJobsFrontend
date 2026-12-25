@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { OffreModel } from '../../models/offre/offre-model';
 
 export type Formule = 'gratuit' | 'pro' | 'entreprise';
 export type StatutDemande = 'a_payer' | 'a_verifier' | 'validee' | 'refusee' | 'annulee';
@@ -55,7 +56,7 @@ export interface EtatPremium {
   formule: Formule;
   abonnement: ResumeAbonnement | null;
   prochain: ResumeAbonnement | null;
-  credits: { solde: number; lots: { restant: number; expire_le: string; origine: 'achat' | 'offert' | 'pass' }[] };
+  credits: { solde: number; lots: { restant: number; expire_le: string; origine: 'achat' | 'offert' | 'pass' | 'rendu' }[] };
   offres_ouvertes: number;
   limite_gratuite: number;
   demandes: DemandePaiement[];
@@ -83,6 +84,16 @@ export interface EntreeJournal {
 }
 
 export type OngletAdmin = 'demandes' | 'actifs' | 'bientot' | 'termines';
+
+/** Lot 3.2 : places « À la une » sur le site et solde de l'entreprise */
+export interface PlacesALaUne {
+  places_max: number;
+  places_prises: number;
+  prochaine_place_le: string | null;
+  credits: number;
+  jours: number;
+  solde_credits: number;
+}
 
 /** Libellé lisible d'un achat : « Pass Pro, 12 mois » ou « 5 crédits » */
 export function libelleAchat(d: { objet: string; formule: string | null; duree_mois: number | null; credits: number | null }): string {
@@ -122,6 +133,19 @@ export class AbonnementService {
 
   annuler(id: number): Observable<{ message: string; demande: DemandePaiement }> {
     return this.http.post<{ message: string; demande: DemandePaiement }>(`${this.urlbase}/entreprise/me/demandes/${id}/annuler`, {});
+  }
+
+  /* ----- Lot 3.2 : mise en avant « À la une » ----- */
+  placesALaUne(): Observable<PlacesALaUne> {
+    return this.http.get<PlacesALaUne>(`${this.urlbase}/entreprise/me/a-la-une`);
+  }
+
+  mettreALaUne(offreId: number | string): Observable<{ message: string; offre: OffreModel; places_prises: number; prochaine_place_le: string | null; solde_credits: number }> {
+    return this.http.post<{ message: string; offre: OffreModel; places_prises: number; prochaine_place_le: string | null; solde_credits: number }>(`${this.urlbase}/entreprise/me/offres/${offreId}/a-la-une`, {});
+  }
+
+  retirerDeLaUne(offreId: number | string, motif: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.urlbase}/admin/offres/${offreId}/retirer-une`, { motif });
   }
 
   /* ----- Admin ----- */
