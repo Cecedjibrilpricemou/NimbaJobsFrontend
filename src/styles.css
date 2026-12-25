@@ -211,6 +211,9 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .alerte-retard { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .9rem 1.1rem; border-radius: 12px;
                  background: var(--nj-danger-fond); color: var(--gs-texte); }
 .alerte-retard > i { font-size: 1.4rem; color: var(--nj-danger); }
+/* Lot 3.1 premium : limite des 3 offres gratuites (formulaire d'offre) */
+.blocage-offres { padding: .9rem 1.1rem; border-radius: 12px; background: var(--nj-info-fond); color: var(--gs-texte); }
+.blocage-offres i { color: var(--nj-info); }
 /* Lot 2.2 premium : réactivité des entreprises (badge « Répond à ses candidats » et phrase) */
 .reactivite { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: .92rem; }
 .reactivite.compacte { font-size: .8rem; gap: .25rem .5rem; }

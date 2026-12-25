@@ -29,6 +29,7 @@ export class EntrepriseDashboard {
     { route: 'listecandidature', libelle: 'Candidatures reçues', icone: 'ri-team-line' },
     { route: 'petits-boulots', libelle: 'Petits boulots', icone: 'ri-hand-heart-line' },
     { route: 'stages', libelle: 'Recrues', icone: 'ri-folder-user-line' },
+    { route: 'abonnement', libelle: 'Mon abonnement', icone: 'ri-vip-crown-line' },
     { route: 'parametre', libelle: 'Paramètres', icone: 'ri-settings-3-line' },
     this.dossier,
   ] : [this.dossier]);

@@ -46,6 +46,18 @@ export interface ParametresSite {
   cta_titre: string;
   cta_texte: string | null;
   faq: QuestionFaq[];
+  /** Lot 3.1 premium : tarifs et numéros de paiement (null = pas encore en vente) */
+  prix_pro_6?: number | string | null;
+  prix_pro_12?: number | string | null;
+  prix_entreprise_6?: number | string | null;
+  prix_entreprise_12?: number | string | null;
+  packs_credits?: { credits: number; prix: number }[];
+  credits_par_mois_pro?: number | string;
+  credits_par_mois_entreprise?: number | string;
+  devise_tarifs?: string;
+  paiement_orange_money?: string | null;
+  paiement_mtn?: string | null;
+  paiement_titulaire?: string | null;
 }
 
 /**

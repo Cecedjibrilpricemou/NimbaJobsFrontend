@@ -86,6 +86,8 @@ export class Ajouteroffre implements OnInit {
   offreId: number | null = null;
   readonly chargement = signal(false);
   readonly enregistrement = signal(false);
+  /** Lot 3.1 premium : limite des 3 offres gratuites atteinte, ou crédit à confirmer */
+  readonly blocage = signal<{ code: 'limite_offres' | 'credit_a_confirmer'; message: string } | null>(null);
   /** Formulaire ouvert depuis l'espace admin */
   readonly espaceAdmin = this.route.snapshot.data['espace'] === 'admin';
   /** Offre d'un organisme sans compte (admin) : nom et lien obligatoires */
@@ -282,7 +284,7 @@ export class Ajouteroffre implements OnInit {
     return !!champ && champ.touched && champ.invalid;
   }
 
-  onsubmit(): void {
+  onsubmit(utiliserCredit = false): void {
     this.formajoutoffre.markAllAsTouched();
     if (this.enregistrement()) return;
     if (this.formajoutoffre.invalid) {
@@ -324,6 +326,8 @@ export class Ajouteroffre implements OnInit {
     if (this.pourOrganisme()) valeurs.organisme = valeurs.organisme.trim();
     else delete valeurs.organisme;
 
+    if (utiliserCredit) valeurs.utiliser_credit = true;
+    this.blocage.set(null);
     this.enregistrement.set(true);
     const requete = this.modeEdition
       ? this.offreservice.updateOffre(this.offreId!, valeurs)
@@ -338,6 +342,12 @@ export class Ajouteroffre implements OnInit {
       },
       error: (err) => {
         this.enregistrement.set(false);
+        const code = err?.error?.code;
+        if (err?.status === 422 && (code === 'limite_offres' || code === 'credit_a_confirmer')) {
+          this.blocage.set({ code, message: err.error.message });
+          setTimeout(() => this.hote.nativeElement.querySelector('#blocage-offres')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+          return;
+        }
         this.notifications.erreur(messageErreurApi(err, "L'enregistrement de l'offre a échoué."));
       },
     });

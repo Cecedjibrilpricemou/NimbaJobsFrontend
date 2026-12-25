@@ -1,0 +1,164 @@
+<h2 class="gs-titre-page">{{ 'Abonnements' | t }}</h2>
+<p class="gs-sous-titre">{{ 'Vérifiez les paiements Orange Money et MTN sur votre téléphone, puis activez-les. Chaque action est notée dans le journal de l\'entreprise.' | t }}</p>
+
+<div class="gs-filtres mb-3" role="tablist" [aria-label]="'Abonnements' | t">
+  <button type="button" role="tab" [class.actif]="onglet() === 'demandes'" [attr.aria-selected]="onglet() === 'demandes'" (click)="ouvrir('demandes')">
+    {{ 'Demandes' | t }} @if (compteurs()) { <span class="compteur">{{ compteurs()!.demandes }}</span> }
+  </button>
+  <button type="button" role="tab" [class.actif]="onglet() === 'actifs'" [attr.aria-selected]="onglet() === 'actifs'" (click)="ouvrir('actifs')">
+    {{ 'Actifs' | t }} @if (compteurs()) { <span class="compteur">{{ compteurs()!.actifs }}</span> }
+  </button>
+  <button type="button" role="tab" [class.actif]="onglet() === 'bientot'" [attr.aria-selected]="onglet() === 'bientot'" (click)="ouvrir('bientot')">
+    {{ 'Expirent bientôt' | t }} @if (compteurs()) { <span class="compteur">{{ compteurs()!.bientot }}</span> }
+  </button>
+  <button type="button" role="tab" [class.actif]="onglet() === 'termines'" [attr.aria-selected]="onglet() === 'termines'" (click)="ouvrir('termines')">{{ 'Terminés' | t }}</button>
+  <button type="button" role="tab" [class.actif]="onglet() === 'tarifs'" [attr.aria-selected]="onglet() === 'tarifs'" (click)="ouvrir('tarifs')">{{ 'Tarifs' | t }}</button>
+</div>
+
+@if (chargement()) {
+<div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+} @else if (onglet() === 'tarifs') {
+
+@if (tarifs(); as t) {
+<section class="gs-carte p-3 p-md-4 mb-3">
+  <h3 class="h6 fw-bold mb-1">{{ 'Pass' | t }}</h3>
+  <p class="petit mb-3">{{ 'Laissez un prix vide pour ne pas vendre cette durée. Rien n\'est en vente tant qu\'aucun prix n\'est saisi.' | t }}</p>
+  <div class="row g-3">
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_pro_6">{{ 'Pass Pro, 6 mois' | t }}</label>
+      <input id="prix_pro_6" class="form-control" inputmode="numeric" [value]="t.prix_pro_6" (input)="champ('prix_pro_6', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_pro_12">{{ 'Pass Pro, 12 mois' | t }}</label>
+      <input id="prix_pro_12" class="form-control" inputmode="numeric" [value]="t.prix_pro_12" (input)="champ('prix_pro_12', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_entreprise_6">{{ 'Pass Entreprise, 6 mois' | t }}</label>
+      <input id="prix_entreprise_6" class="form-control" inputmode="numeric" [value]="t.prix_entreprise_6" (input)="champ('prix_entreprise_6', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_entreprise_12">{{ 'Pass Entreprise, 12 mois' | t }}</label>
+      <input id="prix_entreprise_12" class="form-control" inputmode="numeric" [value]="t.prix_entreprise_12" (input)="champ('prix_entreprise_12', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="cpm_pro">{{ 'Crédits inclus par mois, Pro' | t }}</label>
+      <input id="cpm_pro" class="form-control" inputmode="numeric" [value]="t.credits_par_mois_pro" (input)="champ('credits_par_mois_pro', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="cpm_ent">{{ 'Crédits inclus par mois, Entreprise' | t }}</label>
+      <input id="cpm_ent" class="form-control" inputmode="numeric" [value]="t.credits_par_mois_entreprise" (input)="champ('credits_par_mois_entreprise', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="devise">{{ 'Devise' | t }}</label>
+      <input id="devise" class="form-control" maxlength="3" [value]="t.devise_tarifs" (input)="champ('devise_tarifs', $any($event.target).value)"></div>
+  </div>
+</section>
+
+<section class="gs-carte p-3 p-md-4 mb-3">
+  <h3 class="h6 fw-bold mb-1">{{ 'Packs de crédits' | t }}</h3>
+  <p class="petit mb-3">{{ '1 crédit = 1 offre en plus des 3 gratuites. Les crédits sont valables 12 mois. 6 packs au plus.' | t }}</p>
+  @for (k of packs(); track $index; let i = $index) {
+  <div class="d-flex flex-wrap align-items-end gap-2 mb-2">
+    <div><label class="form-label petit mb-1" [for]="'pack-c-' + i">{{ 'Crédits' | t }}</label>
+      <input [id]="'pack-c-' + i" class="form-control" inputmode="numeric" [value]="k.credits" (input)="champPack(i, 'credits', $any($event.target).value)"></div>
+    <div><label class="form-label petit mb-1" [for]="'pack-p-' + i">{{ 'Prix' | t }}</label>
+      <input [id]="'pack-p-' + i" class="form-control" inputmode="numeric" [value]="k.prix" (input)="champPack(i, 'prix', $any($event.target).value)"></div>
+    <button type="button" class="btn btn-light border" (click)="retirerPack(i)" [attr.aria-label]="'Retirer ce pack' | t"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>
+  </div>
+  }
+  @if (packs().length < 6) {
+  <button type="button" class="btn btn-light border btn-sm" (click)="ajouterPack()"><i class="ri-add-line me-1" aria-hidden="true"></i>{{ 'Ajouter un pack' | t }}</button>
+  }
+</section>
+
+<section class="gs-carte p-3 p-md-4 mb-3">
+  <h3 class="h6 fw-bold mb-1">{{ 'Numéros de paiement' | t }}</h3>
+  <p class="petit mb-3">{{ 'Affichés à l\'entreprise avec le montant et la référence à indiquer.' | t }}</p>
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label fw-semibold" for="om">Orange Money</label>
+      <input id="om" class="form-control" inputmode="tel" [value]="t.paiement_orange_money" (input)="champ('paiement_orange_money', $any($event.target).value)"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold" for="mtn">MTN Mobile Money</label>
+      <input id="mtn" class="form-control" inputmode="tel" [value]="t.paiement_mtn" (input)="champ('paiement_mtn', $any($event.target).value)"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold" for="titulaire">{{ 'Au nom de' | t }}</label>
+      <input id="titulaire" class="form-control" maxlength="120" [value]="t.paiement_titulaire" (input)="champ('paiement_titulaire', $any($event.target).value)"></div>
+  </div>
+</section>
+
+<div class="d-flex justify-content-end">
+  <button type="button" class="btn btn-primary" [disabled]="enCours() === 'tarifs'" (click)="enregistrerTarifs()">
+    @if (enCours() === 'tarifs') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+    {{ 'Enregistrer les tarifs' | t }}
+  </button>
+</div>
+}
+
+} @else if (onglet() === 'demandes') {
+
+@if (!demandes().length) {
+<div class="gs-carte gs-vide"><i class="ri-wallet-3-line"></i><p class="mb-0">{{ 'Aucune demande en cours.' | t }}</p></div>
+}
+@for (d of demandes(); track d.id) {
+<article class="gs-carte p-3 p-md-4 mb-3" data-test="demande-admin">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+    @if (d.entreprise) { <a class="fw-bold" [routerLink]="['/admin/entreprises', d.entreprise.user_id]">{{ d.nom_entreprise }}</a> }
+    @else { <strong>{{ d.nom_entreprise }}</strong> }
+    <span class="petit">· {{ libelleAchat(d) | t }} · <strong>{{ montant(d.montant, d.devise) }}</strong></span>
+    @if (d.statut === 'a_verifier') { <span class="badge-statut badge-vue ms-auto"><i class="ri-time-line" aria-hidden="true"></i> {{ 'À vérifier' | t }}</span> }
+    @else { <span class="badge-statut badge-attente ms-auto"><i class="ri-wallet-3-line" aria-hidden="true"></i> {{ 'Pas encore payée' | t }}</span> }
+  </div>
+  <p class="petit mb-0">{{ 'Référence' | t }} <strong class="reference">{{ d.reference }}</strong> · {{ 'demandée le' | t }} {{ d.created_at | date: 'd MMM yyyy, HH:mm' }}</p>
+  @if (d.statut === 'a_verifier') {
+  <p class="mb-0 mt-2">{{ (d.operateur === 'orange' ? 'Orange Money' : 'MTN Mobile Money') }} · {{ 'transaction' | t }} <strong class="reference">{{ d.numero_transaction }}</strong>
+    @if (d.declaree_le) { <span class="petit"> · {{ 'déclarée le' | t }} {{ d.declaree_le | date: 'd MMM yyyy, HH:mm' }}</span> }</p>
+
+  @if (formulaireOuvert('refuser', d.id)) {
+  <div class="encadre mt-3">
+    <label class="form-label fw-semibold" [for]="'motif-' + d.id">{{ 'Motif du refus (envoyé à l\'entreprise)' | t }} <span class="text-danger">*</span></label>
+    <textarea [id]="'motif-' + d.id" class="form-control mb-2" rows="2" maxlength="500" [value]="motif()" (input)="motif.set($any($event.target).value)"></textarea>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-danger btn-sm" [disabled]="!motifValide() || enCours() === 'refuser-' + d.id" (click)="refuser(d)">{{ 'Confirmer le refus' | t }}</button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="formulaire.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  </div>
+  } @else {
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="button" class="btn btn-success btn-sm" [disabled]="enCours() === 'valider-' + d.id" (click)="valider(d)">
+      @if (enCours() === 'valider-' + d.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-check-line me-1" aria-hidden="true"></i> }
+      {{ 'Paiement reçu : activer' | t }}
+    </button>
+    <button type="button" class="btn btn-light border btn-sm" (click)="ouvrirFormulaire('refuser', d.id)"><i class="ri-close-line me-1" aria-hidden="true"></i>{{ 'Refuser' | t }}…</button>
+  </div>
+  }
+  }
+</article>
+}
+
+} @else {
+
+@if (!pass().length) {
+<div class="gs-carte gs-vide"><i class="ri-vip-crown-line"></i><p class="mb-0">{{ 'Aucun pass dans cette liste.' | t }}</p></div>
+}
+@for (a of pass(); track a.id) {
+<article class="gs-carte p-3 p-md-4 mb-3" data-test="pass-admin">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+    @if (a.entreprise) { <a class="fw-bold" [routerLink]="['/admin/entreprises', a.entreprise.user_id]">{{ a.entreprise.nom_entreprise }}</a> }
+    <span class="petit">· {{ libelleFormule(a.formule) | t }} · {{ a.debut_le | date: 'd MMM yyyy' }} → {{ a.fin_le | date: 'd MMM yyyy' }}</span>
+    <span [class]="etatPass(a).badge + ' ms-auto'">{{ etatPass(a).libelle | t }}</span>
+  </div>
+  <p class="petit mb-0">{{ (a.origine === 'offert' ? 'Offert' : 'Payé') | t }}@if (a.motif) { · {{ a.motif }} }@if (a.motif_arret) { · {{ 'arrêté' | t }} : {{ a.motif_arret }} }</p>
+
+  @if (a.statut === 'actif' && onglet() !== 'termines') {
+  @if (formulaireOuvert('prolonger', a.id) || formulaireOuvert('arreter', a.id)) {
+  <div class="encadre mt-3">
+    @if (formulaireOuvert('prolonger', a.id)) {
+    <label class="form-label fw-semibold" [for]="'jours-' + a.id">{{ 'Nombre de jours en plus' | t }}</label>
+    <input [id]="'jours-' + a.id" type="number" min="1" max="366" class="form-control mb-2 jours" [value]="jours()" (input)="jours.set(+$any($event.target).value)">
+    }
+    <label class="form-label fw-semibold" [for]="'motif-p-' + a.id">{{ 'Motif (noté au journal)' | t }} <span class="text-danger">*</span></label>
+    <textarea [id]="'motif-p-' + a.id" class="form-control mb-2" rows="2" maxlength="500" [value]="motif()" (input)="motif.set($any($event.target).value)"></textarea>
+    <div class="d-flex flex-wrap gap-2">
+      @if (formulaireOuvert('prolonger', a.id)) {
+      <button type="button" class="btn btn-primary btn-sm" [disabled]="!motifValide() || enCours() === 'prolonger-' + a.id" (click)="prolonger(a)">{{ 'Confirmer la prolongation' | t }}</button>
+      } @else {
+      <button type="button" class="btn btn-danger btn-sm" [disabled]="!motifValide() || enCours() === 'arreter-' + a.id" (click)="arreter(a)">{{ 'Confirmer l\'arrêt' | t }}</button>
+      }
+      <button type="button" class="btn btn-light border btn-sm" (click)="formulaire.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  </div>
+  } @else {
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="button" class="btn btn-light border btn-sm" (click)="ouvrirFormulaire('prolonger', a.id)"><i class="ri-calendar-event-line me-1" aria-hidden="true"></i>{{ 'Prolonger' | t }}…</button>
+    <button type="button" class="btn btn-light border btn-sm" (click)="ouvrirFormulaire('arreter', a.id)"><i class="ri-stop-circle-line me-1" aria-hidden="true"></i>{{ 'Arrêter' | t }}…</button>
+  </div>
+  }
+  }
+</article>
+}
+}
