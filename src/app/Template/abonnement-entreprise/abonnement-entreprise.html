@@ -146,7 +146,8 @@
 
   @if (tarifs()!.packs.length) {
   <h4 class="h6 fw-bold mb-1">{{ 'Crédits' | t }}</h4>
-  <p class="petit mb-3">{{ '1 crédit = 1 offre en plus des 3 gratuites. Valables' | t }} {{ tarifs()!.validite_credits_mois }} {{ 'mois' | t }}.</p>
+  <p class="petit mb-1">{{ '1 crédit = 1 offre en plus des 3 gratuites. Valables' | t }} {{ tarifs()!.validite_credits_mois }} {{ 'mois' | t }}.</p>
+  <p class="petit mb-3"><span class="badge-une me-1"><i class="ri-star-s-fill" aria-hidden="true"></i>{{ 'À la une' | t }}</span>{{ '2 crédits = 1 offre en tête de la liste pendant 7 jours.' | t }}</p>
   <div class="d-flex flex-wrap gap-2">
     @for (k of tarifs()!.packs; track k.credits) {
     <button type="button" class="btn btn-light border pack" [disabled]="enCours() !== null" (click)="choisirPack(k.credits)" [attr.data-test]="'pack-' + k.credits">

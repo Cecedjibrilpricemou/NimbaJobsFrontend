@@ -45,7 +45,7 @@ export class FiltresOffres {
     this.limite.update((n) => n + OFFRES_PAR_PAGE);
   }
 
-  /** Offres filtrées : ouvertes (en cours, à venir) d'abord */
+  /** Offres filtrées : « À la une » d'abord (lot 3.2), puis ouvertes (en cours, à venir) */
   filtrer(offres: OffreModel[]): OffreModel[] {
     const terme = this.recherche().trim().toLowerCase();
     const ordre: Record<string, number> = { en_cours: 0, en_attente: 1, expire: 2 };
@@ -56,7 +56,7 @@ export class FiltresOffres {
       .filter((o) => !this.experience() || o.experience === this.experience())
       .filter((o) => !this.type() || (o.type ?? 'stage') === this.type())
       .filter((o) => !terme || `${o.titre} ${o.description} ${o.entreprise_nom} ${o.domaine ?? ''} ${o.location ?? ''}`.toLowerCase().includes(terme))
-      .sort((a, b) => (ordre[a.statut] ?? 3) - (ordre[b.statut] ?? 3));
+      .sort((a, b) => (a.a_la_une ? -1 : ordre[a.statut] ?? 3) - (b.a_la_une ? -1 : ordre[b.statut] ?? 3));
   }
 }
 

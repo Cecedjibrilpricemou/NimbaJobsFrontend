@@ -211,6 +211,9 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .alerte-retard { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .9rem 1.1rem; border-radius: 12px;
                  background: var(--nj-danger-fond); color: var(--gs-texte); }
 .alerte-retard > i { font-size: 1.4rem; color: var(--nj-danger); }
+/* Lot 3.2 premium : badge « À la une » (offre mise en avant 7 jours) */
+.badge-une { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem; border-radius: 6px; font-size: .82rem;
+             font-weight: 700; background: var(--nj-or); color: var(--nj-sur-or); white-space: nowrap; }
 /* Lot 3.1 premium : limite des 3 offres gratuites (formulaire d'offre) */
 .blocage-offres { padding: .9rem 1.1rem; border-radius: 12px; background: var(--nj-info-fond); color: var(--gs-texte); }
 .blocage-offres i { color: var(--nj-info); }

@@ -20,6 +20,15 @@
   </div>
 </div>
 
+<!-- Lot 3.2 : places « À la une » sur le site -->
+@if (places(); as p) {
+<p class="places-une mb-3" data-test="places-une">
+  <span class="badge-une"><i class="ri-star-s-fill" aria-hidden="true"></i>{{ 'À la une' | t }}</span>
+  <span>{{ p.places_prises }} / {{ p.places_max }} {{ 'places prises sur le site' | t }} · {{ p.solde_credits }} {{ 'crédit(s)' | t }}</span>
+  @if (placesPleines() && p.prochaine_place_le) { <span>· {{ 'Places pleines, prochaine place libre le' | t }} {{ p.prochaine_place_le | date: 'dd/MM/yyyy' }}</span> }
+</p>
+}
+
 <div class="gs-carte">
   @if (chargement()) {
   <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
@@ -56,6 +65,10 @@
         <tr>
           <td>
             <a [routerLink]="['../afficher', o.id]" class="titre text-decoration-none">{{ o.titre }}</a>
+            @if (o.a_la_une) {
+            <div class="mt-1"><span class="badge-une"><i class="ri-star-s-fill" aria-hidden="true"></i>{{ 'À la une' | t }}</span>
+              @if (o.a_la_une_jusqu_au) { <small class="meta ms-1">{{ 'jusqu\'au' | t }} {{ o.a_la_une_jusqu_au | date: 'dd/MM/yyyy' }}</small> }</div>
+            }
             <div class="meta">
               <span [class]="infoTypeOffre(o.type).badge + ' me-1'">{{ infoTypeOffre(o.type).libelle | t }}</span>
               <i class="ri-map-pin-line"></i> {{ o | lieuOffre }} · {{ o.duree }}
@@ -95,6 +108,11 @@
               <i class="ri-share-line"></i></a>
             <a class="gs-btn-action" [routerLink]="['../modification', o.id]" [title]="'Modifier' | t" [aria-label]="'Modifier l\'offre' | t">
               <i class="ri-edit-line"></i></a>
+            @if (peutMettreALaUne(o) && places()) {
+            <button type="button" class="gs-btn-action une" [disabled]="placesPleines()"
+              [title]="(placesPleines() ? 'Places pleines' : 'Mettre à la une (2 crédits)') | t" [aria-label]="'Mettre à la une (2 crédits)' | t" (click)="aMettreALaUne.set(o)">
+              <i class="ri-star-line"></i></button>
+            }
             @if (peutCloturer(o)) {
             <button type="button" class="gs-btn-action" [title]="'Clôturer les candidatures' | t" [aria-label]="'Clôturer les candidatures' | t" (click)="aCloturer.set(o)">
               <i class="ri-lock-line"></i></button>
@@ -114,6 +132,11 @@
   [message]="'« ' + (aSupprimer()?.titre ?? '') + ' » et toutes ses candidatures (CV compris) seront définitivement supprimées. Les candidats qui attendent une réponse seront prévenus par email.'"
   libelleConfirmer="Supprimer" [danger]="true" [enCours]="suppression()"
   (confirmer)="supprimer()" (annuler)="aSupprimer.set(null)" />
+
+<!-- Lot 3.2 : mise à la une (2 crédits, 7 jours) -->
+<app-confirmation [ouvert]="!!aMettreALaUne()" titre="Mettre cette offre à la une ?" [message]="messageALaUne()"
+  [libelleConfirmer]="assezDeCredits() ? 'Mettre à la une' : 'Voir les crédits'" [enCours]="miseALaUne()"
+  (confirmer)="mettreALaUne()" (annuler)="aMettreALaUne.set(null)" />
 
 <!-- Lot 2 premium : clôture définitive ; 7 jours pour répondre, puis réponse automatique -->
 <app-confirmation [ouvert]="!!aCloturer()" titre="Clôturer les candidatures ?"

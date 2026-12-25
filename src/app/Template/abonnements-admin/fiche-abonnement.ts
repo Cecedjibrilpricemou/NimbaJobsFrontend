@@ -16,6 +16,9 @@ const ACTIONS: Partial<Record<string, string>> = {
   pass_prolonge: 'Pass prolongé',
   pass_arrete: 'Pass arrêté',
   pass_termine: 'Pass terminé',
+  mise_en_avant: 'Mise à la une',
+  mise_en_avant_retiree: 'Retirée de la une',
+  mise_en_avant_terminee: 'Fin de la une',
 };
 
 /**
@@ -137,7 +140,7 @@ export class FicheAbonnement implements OnInit {
   /** Détail lisible d'une ligne du journal */
   detail(j: EntreeJournal): string {
     const d = (j.details ?? {}) as Record<string, string | number>;
-    return [d['objet'] ?? '', d['demande'] ?? '', d['mois'] ? `${d['mois']} mois` : '', d['credits'] ? `${d['credits']} crédits` : '',
+    return [d['offre'] ?? '', d['objet'] ?? '', d['demande'] ?? '', d['mois'] ? `${d['mois']} mois` : '', d['credits'] ? `${d['credits']} crédits` : '',
       d['jours'] ? `+${d['jours']} jours` : '', d['motif'] ?? ''].filter(Boolean).join(' · ');
   }
 
