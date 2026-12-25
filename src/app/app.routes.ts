@@ -127,6 +127,8 @@ export const routes: Routes = [
             { path: 'bureau/clients', loadComponent: () => import('./Template/bureau/clients-bureau').then(m => m.ClientsBureau) },
             { path: 'bureau/clients/:id', loadComponent: () => import('./Template/bureau/client-bureau').then(m => m.ClientBureauPage) },
             { path: 'bureau/corbeille', loadComponent: () => import('./Template/bureau/corbeille-bureau').then(m => m.CorbeilleBureau) },
+            { path: 'bureau/taches', loadComponent: () => import('./Template/bureau/taches-bureau').then(m => m.TachesBureau) },
+            { path: 'bureau/modeles', loadComponent: () => import('./Template/bureau/modeles-bureau').then(m => m.ModelesBureau) },
             // Lot 5.1 premium : historique d'activité (lecture seule)
             { path: 'historique', loadComponent: () => import('./Template/historique/historique').then(m => m.Historique) },
             // Lot 4.1 premium : membres et rôles

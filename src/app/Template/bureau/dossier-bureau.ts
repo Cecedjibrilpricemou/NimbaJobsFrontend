@@ -9,6 +9,7 @@ import { messageErreurApi } from '../../shared/statut-candidature';
 import { BureauService, ClientBureau, ContexteDossiers, DossierBureau, StatutDossier } from '../../services/bureau/bureau-service';
 import { OngletsBureau, StatutDossierBadge } from './bureau-commun';
 import { DocumentsDossier } from './documents-dossier';
+import { TachesDossier } from './taches-bureau';
 
 /** Actions de statut proposées selon le statut actuel */
 const ACTIONS: Record<StatutDossier, { statut: StatutDossier; libelle: string; icone: string }[]> = {
@@ -24,7 +25,7 @@ const ACTIONS: Record<StatutDossier, { statut: StatutDossier; libelle: string; i
 /** Lot 8.1 « NimbaJobs Bureau » : fiche d'un dossier (un dossier s'archive, il ne se supprime pas) */
 @Component({
   selector: 'app-dossier-bureau',
-  imports: [TPipe, FormsModule, RouterLink, OngletsBureau, StatutDossierBadge, DocumentsDossier],
+  imports: [TPipe, FormsModule, RouterLink, OngletsBureau, StatutDossierBadge, DocumentsDossier, TachesDossier],
   template: `
     <h2 class="gs-titre-page">{{ 'Bureau' | t }}</h2>
     <app-onglets-bureau [dossiers]="true" />
@@ -100,6 +101,7 @@ const ACTIONS: Record<StatutDossier, { statut: StatutDossier; libelle: string; i
           </form>
         }
       </article>
+      <app-taches-dossier [dossierId]="d.id" [archive]="d.statut === 'archive'" />
       <app-documents-dossier [dossierId]="d.id" [archive]="d.statut === 'archive'" />
     } @else {
       <div class="gs-carte gs-vide"><i class="ri-folder-unknow-line" aria-hidden="true"></i><p class="mb-0">{{ 'Ce dossier n\\'existe pas.' | t }}</p></div>
