@@ -26,6 +26,8 @@ export interface EntrepriseModel {
     statut: 'valider' | 'en_cours' | 'annuler' | 'bloque' | 'brouillon' | 'a_completer';
 } */
 /** Compte entreprise tel que renvoyé par /entrepriseliste (vue admin, lot 4). */
+import { Reactivite } from '../../shared/reactivite/reactivite';
+
 export type mesentreprise = {
     id: string; // id du user
     email: string;
@@ -41,6 +43,8 @@ export type mesentreprise = {
         /** en_cours = en attente de validation, valider = validée, annuler = refusée */
         statut: 'valider' | 'en_cours' | 'annuler' | 'bloque' | 'brouillon' | 'a_completer';
     } | null;
+    /** Lot 2.2 premium : taux et délai de réponse (null sous 5 candidatures) */
+    reactivite?: Reactivite | null;
 };
 
 export type ListeEntreprise = {

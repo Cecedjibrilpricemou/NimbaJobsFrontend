@@ -4,11 +4,21 @@ import { inject, Injectable } from '@angular/core';
 import { AddOfferResponse, EntrepriseModel, OffreModel, OffreModels, OffreResponse } from '../../models/offre/offre-model';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Reactivite } from '../../shared/reactivite/reactivite';
 
 export interface OffreRecommandee {
   offre: OffreModel & { entreprise_nom?: string | null };
   score: number;
   raisons: string[];
+}
+
+export interface DetailReactivite {
+  score: Reactivite | null;
+  candidatures_comptees: number;
+  minimum: number;
+  badge_taux: number;
+  badge_jours: number;
+  mois: number;
 }
 
 export interface ReponseRecommandations {
@@ -63,6 +73,10 @@ export class OffreService {
   deleteOffre(id: string) {
     return this.httpclient.delete(`${this.urlbase}/offre/${id}`)
   }
+  /** Lot 2.2 premium : réactivité de l'entreprise connectée (score, ou candidatures qui manquent) */
+  maReactivite(): Observable<DetailReactivite> {
+    return this.httpclient.get<DetailReactivite>(`${this.urlbase}/entreprise/me/reactivite`);
+  }
   /** Lot 2 premium : clôture manuelle et définitive des candidatures */
   cloturerCandidatures(id: string): Observable<{ message: string; offre: OffreModel; en_attente: number }> {
     return this.httpclient.post<{ message: string; offre: OffreModel; en_attente: number }>(`${this.urlbase}/offre/${id}/cloturer`, {});
@@ -84,8 +98,8 @@ export class OffreService {
   }
 
   /** Priorité 2 — page publique d'une entreprise validée et de ses offres. */
-  getEntreprisePublique(id: number): Observable<{ entreprise: EntrepriseModel; offres: OffreModel[]; avis?: SyntheseAvis }> {
-    return this.httpclient.get<{ entreprise: EntrepriseModel; offres: OffreModel[]; avis?: SyntheseAvis }>(`${this.urlbase}/public/entreprises/${id}`);
+  getEntreprisePublique(id: number): Observable<{ entreprise: EntrepriseModel; offres: OffreModel[]; avis?: SyntheseAvis; reactivite?: Reactivite | null }> {
+    return this.httpclient.get<{ entreprise: EntrepriseModel; offres: OffreModel[]; avis?: SyntheseAvis; reactivite?: Reactivite | null }>(`${this.urlbase}/public/entreprises/${id}`);
   }
 
   getOffreById(id: number): Observable<OffreModel> {
