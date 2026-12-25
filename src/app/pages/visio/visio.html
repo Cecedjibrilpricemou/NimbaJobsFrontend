@@ -53,7 +53,8 @@
         <video #apercu class="apercu" [class.eteint]="etape() === 'appel' ? !cameraActive() : !(appareilsPrets() && cameraVoulue())"
           autoplay muted playsinline [attr.aria-label]="'Votre caméra' | t"></video>
         @if (etape() !== 'appel' && !(appareilsPrets() && cameraVoulue())) {
-        <div class="apercu-vide"><i class="ri-camera-off-line" aria-hidden="true"></i> {{ (cameraVoulue() ? 'Testez votre caméra' : 'Caméra désactivée') | t }}</div>
+        <div class="apercu-vide"><i class="ri-camera-off-line" aria-hidden="true"></i> {{ (cameraVoulue() ? 'Testez votre caméra' : 'Caméra désactivée') | t }}
+          @if (economie && !cameraVoulue()) { <small class="d-block" data-test="visio-economie">{{ 'Économie de données : la caméra est coupée au départ. Vous pouvez l\'allumer.' | t }}</small> }</div>
         }
       </div>
 
