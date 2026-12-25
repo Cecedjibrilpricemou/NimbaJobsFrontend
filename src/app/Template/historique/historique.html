@@ -1,5 +1,40 @@
-<h2 class="gs-titre-page">{{ 'Historique' | t }}</h2>
-<p class="gs-sous-titre">{{ 'Qui a fait quoi dans votre espace. Ces lignes ne peuvent être ni modifiées ni supprimées, par personne.' | t }}</p>
+@if (compte()) {
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <h5 class="text-primary fw-semibold mb-0"><i class="ri-history-line me-1" style="color:var(--gs-icone)"></i> {{ 'Historique' | t }}</h5>
+  <button type="button" class="btn btn-light border btn-sm ms-auto" [disabled]="verificationEnCours()" (click)="verifier()" data-test="verifier">
+    @if (verificationEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+    <i class="ri-shield-check-line me-1" aria-hidden="true"></i>{{ 'Vérifier l\'intégrité' | t }}</button>
+</div>
+@if (verification(); as v) {
+<p class="verif" [class.ko]="!v.intacte" role="status" data-test="resultat-verification">
+  <i [class]="v.intacte ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'" aria-hidden="true"></i>
+  @if (v.intacte) {
+  <span>{{ 'Chaîne intacte' | t }} : {{ v.lignes_verifiees }} {{ 'ligne(s) vérifiée(s), aucune modification ni suppression.' | t }}</span>
+  } @else {
+  <span>{{ 'Chaîne cassée' | t }} : {{ v.premiere_erreur?.raison | t }} ({{ 'ligne' | t }} n° {{ v.premiere_erreur?.id }}, {{ v.premiere_erreur?.cree_le | date: 'dd/MM/yyyy HH:mm' }})</span>
+  }
+</p>
+}
+} @else {
+<div class="d-flex flex-wrap align-items-start gap-2">
+  <div class="me-auto">
+    <h2 class="gs-titre-page">{{ 'Historique' | t }}</h2>
+    <p class="gs-sous-titre">{{ 'Qui a fait quoi dans votre espace. Ces lignes ne peuvent être ni modifiées ni supprimées, par personne.' | t }}</p>
+  </div>
+  @if (donnees()?.export_possible) {
+  <button type="button" class="btn btn-outline-primary" [disabled]="exportEnCours()" (click)="exporter()" data-test="exporter">
+    @if (exportEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+    <i class="ri-file-download-line me-1" aria-hidden="true"></i>{{ 'Exporter (CSV)' | t }}</button>
+  }
+</div>
+@if (donnees()?.limite_jours; as jours) {
+<p class="info mb-3" data-test="limite-historique"><i class="ri-information-line" aria-hidden="true"></i>
+  <span>{{ 'Formule Gratuit : vous voyez les' | t }} {{ jours }} {{ 'derniers jours. Tout reste enregistré' | t }}@if (donnees()?.lignes_masquees) { ({{ donnees()?.lignes_masquees }} {{ 'action(s) plus ancienne(s)' | t }}) }.
+  {{ 'Avec un Pass, vous voyez tout l\'historique et pouvez l\'exporter.' | t }}</span>
+  @if (auth.peut('abonnement')) { <a routerLink="/entreprisedashboard/abonnement">{{ 'Voir les pass' | t }}</a> }
+</p>
+}
+}
 
 <form class="gs-carte p-3 mb-3" (submit)="$event.preventDefault(); charger()" novalidate>
   <div class="row g-2 align-items-end">
@@ -32,7 +67,7 @@
 @if (chargement() && !donnees()) {
 <div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else if (donnees(); as d) {
-<p class="petit mb-2" data-test="total-historique" aria-live="polite">{{ d.total }} {{ 'action(s)' | t }}</p>
+<p class="petit mb-2" data-test="total-historique" aria-live="polite">{{ d.total }} {{ 'action(s)' | t }}@if (!compte() && d.export_possible) { · {{ 'l\'export reprend ces filtres (un an au plus)' | t }} }</p>
 @if (!d.lignes.length) {
 <div class="gs-vide gs-carte py-5">
   <i class="ri-history-line"></i>

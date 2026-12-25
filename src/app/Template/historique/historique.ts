@@ -1,7 +1,10 @@
 import { TPipe } from '../../shared/preferences/traduction';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FiltresHistorique, HistoriqueService, LigneHistorique, PageHistorique } from '../../services/historique/historique-service';
+import { RouterLink } from '@angular/router';
+import { FiltresHistorique, HistoriqueService, LigneHistorique, PageHistorique, Verification } from '../../services/historique/historique-service';
+import { AuthService } from '../../services/Auth/auth-service';
+import { enregistrerFichier } from '../../services/candidature/candidature-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ParametresService } from '../../services/parametres/parametres-service';
@@ -9,10 +12,13 @@ import { ParametresService } from '../../services/parametres/parametres-service'
 /**
  * Lot 5.1 premium — page « Historique » : qui a fait quoi dans l'espace de
  * l'entreprise. Lecture seule : aucune ligne ne peut être modifiée ni supprimée.
+ * Lot 5.2 — Gratuit : 90 derniers jours ; Pass : tout l'historique et export CSV.
+ * Avec [compte] (fiche entreprise du back-office) : tout l'historique et
+ * « Vérifier l'intégrité » de la chaîne d'empreintes.
  */
 @Component({
   selector: 'app-historique',
-  imports: [TPipe, DatePipe],
+  imports: [TPipe, DatePipe, RouterLink],
   templateUrl: './historique.html',
   styleUrl: './historique.css',
 })
@@ -20,6 +26,14 @@ export class Historique implements OnInit {
   private service = inject(HistoriqueService);
   private notifications = inject(NotificationService);
   readonly parametres = inject(ParametresService);
+  readonly auth = inject(AuthService);
+
+  /** Id du compte entreprise : mode back-office */
+  readonly compte = input<number | null>(null);
+
+  readonly exportEnCours = signal(false);
+  readonly verification = signal<Verification | null>(null);
+  readonly verificationEnCours = signal(false);
 
   readonly chargement = signal(true);
   readonly donnees = signal<PageHistorique | null>(null);
@@ -39,7 +53,8 @@ export class Historique implements OnInit {
     this.page.set(page);
     this.chargement.set(true);
     const filtres: FiltresHistorique = { personne: this.personne(), type: this.type(), du: this.du(), au: this.au(), recherche: this.recherche().trim(), page };
-    this.service.liste(filtres).subscribe({
+    const id = this.compte();
+    (id ? this.service.admin(id, filtres) : this.service.liste(filtres)).subscribe({
       next: (d) => { this.donnees.set(d); this.chargement.set(false); },
       error: (e) => { this.chargement.set(false); this.notifications.erreur(messageErreurApi(e, 'L’historique n’a pas pu être chargé.')); },
     });
@@ -48,6 +63,39 @@ export class Historique implements OnInit {
   effacer(): void {
     this.personne.set(''); this.type.set(''); this.du.set(''); this.au.set(''); this.recherche.set('');
     this.charger();
+  }
+
+  /** Export CSV des lignes filtrées (un an au plus) */
+  exporter(): void {
+    if (this.exportEnCours()) return;
+    this.exportEnCours.set(true);
+    const filtres: FiltresHistorique = { personne: this.personne(), type: this.type(), du: this.du(), au: this.au(), recherche: this.recherche().trim() };
+    this.service.exporter(filtres).subscribe({
+      next: (r) => {
+        this.exportEnCours.set(false);
+        const nom = /filename="?([^";]+)"?/.exec(r.headers.get('Content-Disposition') ?? '')?.[1] ?? 'historique.csv';
+        if (r.body) enregistrerFichier(r.body, nom);
+      },
+      error: async (e) => {
+        this.exportEnCours.set(false);
+        // Réponse d'erreur reçue comme fichier : on lit le message JSON
+        let corps = e?.error;
+        if (corps instanceof Blob) {
+          try { corps = JSON.parse(await corps.text()); } catch { corps = null; }
+        }
+        this.notifications.erreur(messageErreurApi({ ...e, error: corps }, 'L’export n’a pas pu être préparé.'));
+      },
+    });
+  }
+
+  verifier(): void {
+    const id = this.compte();
+    if (!id || this.verificationEnCours()) return;
+    this.verificationEnCours.set(true);
+    this.service.verifier(id).subscribe({
+      next: (v) => { this.verificationEnCours.set(false); this.verification.set(v); },
+      error: (e) => { this.verificationEnCours.set(false); this.notifications.erreur(messageErreurApi(e, 'La vérification n’a pas pu être faite.')); },
+    });
   }
 
   filtresActifs(): boolean {
