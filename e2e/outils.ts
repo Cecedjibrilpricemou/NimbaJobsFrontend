@@ -47,7 +47,24 @@ export const PARAMETRES = {
   environnement: 'testing',
 };
 
+/** « Nos formules » : tarifs publics (prix du back-office, jamais de numéro de paiement) */
+export const TARIFS = {
+  formules: [
+    { formule: 'gratuit', offres_ouvertes: 3, membres: 1, historique_jours: 90, export_historique: false, credits_par_mois: 0, roles_personnalises: true },
+    { formule: 'pro', offres_ouvertes: null, membres: 5, historique_jours: null, export_historique: true, credits_par_mois: 2, roles_personnalises: true },
+    { formule: 'entreprise', offres_ouvertes: null, membres: 20, historique_jours: null, export_historique: true, credits_par_mois: 6, roles_personnalises: true },
+  ],
+  pass: [
+    { formule: 'pro', mois: 6, prix: 300000, credits_inclus: 12 },
+    { formule: 'pro', mois: 12, prix: 540000, credits_inclus: 24 },
+    { formule: 'entreprise', mois: 12, prix: 1200000, credits_inclus: 72 },
+  ],
+  packs: [{ credits: 5, prix: 50000 }],
+  devise: 'GNF', validite_credits_mois: 12, operateurs: { orange_money: true, mtn: false },
+};
+
 const PAR_DEFAUT: Simulations = {
+  'GET /api/public/tarifs': TARIFS,
   'GET /api/parametres': PARAMETRES,
   'GET /api/offre': OFFRES,
   'GET /api/nombre-etudiants': { nombre_etudiants: 12 },

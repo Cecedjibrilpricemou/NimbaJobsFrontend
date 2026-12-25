@@ -11,5 +11,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'entreprises/:id', renderMode: RenderMode.Server },
   { path: 'conditions', renderMode: RenderMode.Server },
   { path: 'confidentialite', renderMode: RenderMode.Server },
+  { path: 'tarifs', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Client },
 ];
