@@ -18,6 +18,7 @@ import { OffreModel } from '../../models/offre/offre-model';
 import { MessageModel } from '../../models/message-model/message-model';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ParametresService } from '../../services/parametres/parametres-service';
+import { EconomieDonnees } from '../../shared/preferences/economie';
 import { Logo } from '../../shared/logo/logo';
 import { comportementMenuMobile } from '../../shared/menu-mobile';
 import { REGLE_OR } from '../../shared/signalement';
@@ -72,6 +73,8 @@ export class Acceuil implements OnInit, AfterViewInit {
   private etudiantService = inject(EtudiantService);
   private entrepriseService = inject(EntrepriseService);
   private auth = inject(AuthService);
+  /** Lot 10 : sans photos en mode économie de données */
+  readonly economie = inject(EconomieDonnees);
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);

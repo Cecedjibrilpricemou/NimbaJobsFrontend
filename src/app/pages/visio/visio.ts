@@ -6,6 +6,7 @@ import { TPipe } from '../../shared/preferences/traduction';
 import { InfosVisio, VisioService } from '../../services/visio/visio-service';
 import { NoteInterne, RecrutementService } from '../../services/recrutement/recrutement-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
+import { EconomieDonnees } from '../../shared/preferences/economie';
 
 type Etape = 'chargement' | 'erreur' | 'trop_tot' | 'terminee' | 'preparation' | 'connexion' | 'appel' | 'quittee';
 interface Present { identite: string; nom: string; role: 'candidat' | 'recruteur'; video: boolean }
@@ -38,7 +39,9 @@ export class Visio implements OnInit, OnDestroy {
   readonly erreur = signal<string | null>(null);
 
   // ---------- Préparation (test du micro et de la caméra) ----------
-  readonly cameraVoulue = signal(true);
+  /** Lot 10 : caméra coupée au départ en mode économie de données (on peut l'allumer) */
+  readonly economie = inject(EconomieDonnees).actif();
+  readonly cameraVoulue = signal(!this.economie);
   readonly micro = signal(true);
   readonly niveauMicro = signal(0);
   readonly appareilsPrets = signal(false);
