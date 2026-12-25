@@ -11,6 +11,7 @@ import { ETAPES_DOSSIER, etapeDuStatut, ouvrirFichier } from '../../shared/kyc/k
 import { infoStatutEntreprise } from '../../shared/statut-entreprise';
 import { Confirmation } from '../../shared/confirmation/confirmation';
 import { FicheAbonnement } from '../abonnements-admin/fiche-abonnement';
+import { FicheMembres } from '../abonnements-admin/fiche-membres';
 
 type Decision = 'valider' | 'completer' | 'refuser' | 'bloquer' | 'debloquer';
 
@@ -23,7 +24,7 @@ type Decision = 'valider' | 'completer' | 'refuser' | 'bloquer' | 'debloquer';
  */
 @Component({
   selector: 'app-kyc-entreprise',
-  imports: [TPipe, DatePipe, FormsModule, RouterLink, Confirmation, FicheAbonnement],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, Confirmation, FicheAbonnement, FicheMembres],
   templateUrl: './kyc-entreprise.html',
   styleUrl: '../../shared/kyc/kyc.css',
 })

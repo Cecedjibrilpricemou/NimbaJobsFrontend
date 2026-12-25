@@ -122,4 +122,18 @@ export type TokenUser = {
     /** Entreprise non validée : le code a seulement vérifié l'email, pas de connexion */
     verification_entreprise?: boolean;
     message?: string;
+    /** Lot 4.1 : rôle et permissions dans l'entreprise (propriétaire ou membre) */
+    droits?: DroitsEntreprise | null;
+}
+
+/** Lot 4.1 : permissions d'un membre d'entreprise (mêmes clés que l'API) */
+export type PermissionEntreprise = 'offres' | 'candidatures' | 'decider' | 'stages' | 'profil' | 'membres' | 'abonnement';
+
+export interface DroitsEntreprise {
+    proprietaire: boolean;
+    role: string;
+    libelle_role: string;
+    permissions: PermissionEntreprise[];
+    lecture_seule: boolean;
+    entreprise: string | null;
 }

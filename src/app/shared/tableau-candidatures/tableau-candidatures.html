@@ -59,6 +59,7 @@
             <button type="button" class="gs-btn-action" [title]="'Télécharger le CV' | t" [aria-label]="'Télécharger le CV' | t"
               [disabled]="actionEnCours() === 'cv-' + c.id" (click)="telechargerCv(c)"><i class="ri-file-download-line"></i></button>
             }
+            @if (auth.peutAgir('decider')) {
             @if (estEnCours(c.status)) {
             <button type="button" class="gs-btn-action" [title]="'Programmer un entretien' | t" [aria-label]="'Programmer un entretien' | t"
               (click)="ouvrirDossier(c, 'entretien')"><i class="ri-calendar-event-line"></i></button>
@@ -79,6 +80,7 @@
             @if (peutRefuser(c)) {
             <button type="button" class="gs-btn-action danger" [title]="'Refuser' | t" [aria-label]="'Refuser la candidature' | t"
               (click)="ouvrirDossier(c, 'refusee')"><i class="ri-close-line"></i></button>
+            }
             }
           </td>
         </tr>
@@ -201,6 +203,7 @@
     @if (c.cv_est_fichier) {
     <button type="button" class="btn btn-outline-primary me-auto" (click)="telechargerCv(c)"><i class="ri-file-download-line me-1"></i> {{ 'CV' | t }}</button>
     }
+    @if (auth.peutAgir('decider')) {
     @if (estEnCours(c.status)) {
     <button type="button" class="btn btn-light border" (click)="choisirDecision('entretien')">
       <i class="ri-calendar-event-line me-1"></i>{{ c.status === 'entretien' ? 'Modifier l’entretien' : 'Entretien' }}
@@ -222,6 +225,7 @@
         @else { {{ 'Programmez d\'abord un entretien' | t }} }
       </small>
     </span>
+    }
     }
     }
     @if (c.stage && c.stage.statut !== 'annule' && !afficherEntreprise()) {

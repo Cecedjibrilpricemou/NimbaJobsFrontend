@@ -6,6 +6,7 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { DetailReactivite, OffreService } from '../../services/offre/offre-service';
 import { ReactiviteEntreprise } from '../../shared/reactivite/reactivite';
 import { CandidatureService } from '../../services/candidature/candidature-service';
+import { AuthService } from '../../services/Auth/auth-service';
 import { OffreModel } from '../../models/offre/offre-model';
 import { CandidatureModel } from '../../models/candidature/candidature-model';
 import { infoStatut } from '../../shared/statut-candidature';
@@ -24,6 +25,7 @@ import { infoStatutOffre } from '../../shared/statut-offre';
   templateUrl: './entreprise-accueil.html',
 })
 export class EntrepriseAccueil implements OnInit {
+  readonly auth = inject(AuthService);
   private offreService = inject(OffreService);
   private candidatureService = inject(CandidatureService);
 

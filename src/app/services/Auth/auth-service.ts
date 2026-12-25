@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { DemandeOtp, LoginUser, TokenUser } from '../../models/user/user-model';
+import { DemandeOtp, DroitsEntreprise, LoginUser, PermissionEntreprise, TokenUser } from '../../models/user/user-model';
 import { pageConnexionDuRole } from '../../shared/connexion';
 import { stockage } from '../../shared/stockage';
 
@@ -15,6 +15,7 @@ const CLES = {
   expiration: 'token_expires_at',
   statutEntreprise: 'statut_entreprise',
   cguAAccepter: 'cgu_a_accepter',
+  droits: 'droits_entreprise',
 } as const;
 
 /** Informations de session conservées côté navigateur. */
@@ -83,7 +84,46 @@ export class AuthService {
     stockage.setItem(CLES.expiration, String(Date.now() + dureeMs));
     this.majStatutEntreprise(reponse.statut_entreprise ?? null);
     this.majConditions(!!reponse.cgu_a_accepter);
+    this.majDroits(reponse.droits ?? null);
     this._session.set({ email: reponse.email, role: reponse.role });
+  }
+
+  /**
+   * Lot 4.1 : rôle et permissions dans l'entreprise. Sert au menu et aux
+   * boutons ; l'API vérifie de toute façon chaque action.
+   */
+  private readonly _droits = signal<DroitsEntreprise | null>(this.lireDroits());
+  readonly droits = this._droits.asReadonly();
+  readonly lectureSeule = computed(() => !!this._droits()?.lecture_seule);
+
+  /** Sans droits connus (ancienne session), tout est affiché comme avant */
+  peut(permission: PermissionEntreprise): boolean {
+    const d = this._droits();
+    return !d || d.permissions.includes(permission);
+  }
+
+  /** Peut agir (permission et pas en lecture seule) */
+  peutAgir(permission: PermissionEntreprise): boolean {
+    return this.peut(permission) && !this.lectureSeule();
+  }
+
+  majDroits(droits: DroitsEntreprise | null): void {
+    if (droits) stockage.setItem(CLES.droits, JSON.stringify(droits));
+    else stockage.removeItem(CLES.droits);
+    this._droits.set(droits);
+  }
+
+  chargerDroits(): void {
+    this.httpClient.get<DroitsEntreprise>(`${this.apiUrl}/entreprise/me/droits`).subscribe({ next: (d) => this.majDroits(d), error: () => {} });
+  }
+
+  private lireDroits(): DroitsEntreprise | null {
+    try {
+      const brut = stockage.getItem(CLES.droits);
+      return brut ? (JSON.parse(brut) as DroitsEntreprise) : null;
+    } catch {
+      return null;
+    }
   }
 
   /**
@@ -195,6 +235,7 @@ export class AuthService {
     this._session.set(null);
     this._statutEntreprise.set(null);
     this._conditions.set(false);
+    this._droits.set(null);
   }
 
   changerMotDePasse(data: { ancien_mot_de_passe: string; nouveau_mot_de_passe: string }) {

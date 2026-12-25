@@ -3,7 +3,7 @@
     <h2 class="gs-titre-page">{{ 'Mes offres' | t }}</h2>
     <p class="gs-sous-titre">{{ 'Gérez vos offres (stages, emplois, alternances, missions) et partagez-les.' | t }}</p>
   </div>
-  <a routerLink="../ajoutoffre" class="btn btn-success align-self-md-center"><i class="ri-add-line me-1"></i> {{ 'Publier une offre' | t }}</a>
+  @if (auth.peutAgir('offres')) { <a routerLink="../ajoutoffre" class="btn btn-success align-self-md-center"><i class="ri-add-line me-1"></i> {{ 'Publier une offre' | t }}</a> }
 </div>
 
 <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
@@ -43,7 +43,7 @@
     <i class="ri-briefcase-4-line"></i>
     @if (offres().length === 0) {
     <p class="mb-3">{{ 'Vous n\'avez encore publié aucune offre.' | t }}</p>
-    <a routerLink="../ajoutoffre" class="btn btn-success">{{ 'Publier ma première offre' | t }}</a>
+    @if (auth.peutAgir('offres')) { <a routerLink="../ajoutoffre" class="btn btn-success">{{ 'Publier ma première offre' | t }}</a> }
     } @else {
     <p class="mb-0">{{ 'Aucune offre ne correspond à votre recherche.' | t }}</p>
     }
@@ -106,6 +106,7 @@
             <!-- Priorité 2 : page publique, à partager sur WhatsApp / LinkedIn -->
             <a class="gs-btn-action" [routerLink]="['/offres', o.id]" target="_blank" [title]="'Page publique (à partager)' | t" [aria-label]="'Ouvrir la page publique à partager' | t">
               <i class="ri-share-line"></i></a>
+            @if (auth.peutAgir('offres')) {
             <a class="gs-btn-action" [routerLink]="['../modification', o.id]" [title]="'Modifier' | t" [aria-label]="'Modifier l\'offre' | t">
               <i class="ri-edit-line"></i></a>
             @if (peutMettreALaUne(o) && places()) {
@@ -119,6 +120,7 @@
             }
             <button type="button" class="gs-btn-action danger" [title]="'Supprimer' | t" [aria-label]="'Supprimer l\'offre' | t" (click)="aSupprimer.set(o)">
               <i class="ri-delete-bin-6-line"></i></button>
+            }
           </td>
         </tr>
         }

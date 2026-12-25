@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { CandidatureModel } from '../../models/candidature/candidature-model';
 import { CandidatureService, enregistrerFichier } from '../../services/candidature/candidature-service';
 import { NotificationService } from '../../services/notification/notification-service';
+import { AuthService } from '../../services/Auth/auth-service';
 import { estEnCours, infoStatut, messageErreurApi } from '../statut-candidature';
 import { libelleTypeProfil } from '../type-offre';
 import { resumeProfil } from '../profil-candidat';
@@ -37,6 +38,7 @@ type Decision = 'entretien' | 'acceptee' | 'refusee' | 'annuler';
 export class TableauCandidatures {
   private candidatureService = inject(CandidatureService);
   private notifications = inject(NotificationService);
+  readonly auth = inject(AuthService);
 
   readonly candidatures = model.required<CandidatureModel[]>();
   /** Afficher la colonne "Offre" (inutile sur la page d'une offre) */

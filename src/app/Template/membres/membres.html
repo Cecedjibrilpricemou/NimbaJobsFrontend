@@ -1,0 +1,120 @@
+<h2 class="gs-titre-page">{{ 'Membres' | t }}</h2>
+<p class="gs-sous-titre">{{ 'Invitez vos collègues : chacun a son propre compte et un rôle qui fixe ce qu\'il peut faire.' | t }}</p>
+
+@if (chargement()) {
+<div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+} @else if (donnees(); as d) {
+
+<!-- Invitation -->
+<section class="gs-carte p-3 p-md-4 mb-4">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h3 class="h6 fw-bold mb-0">{{ 'Inviter un membre' | t }}</h3>
+    <span class="petit ms-auto" data-test="places-membres">{{ d.places_utilisees }} / {{ d.limite }} {{ 'place(s) utilisée(s), en plus du propriétaire' | t }}</span>
+  </div>
+  @if (placesPleines()) {
+  <p class="info mb-0"><i class="ri-information-line" aria-hidden="true"></i>
+    {{ 'Toutes les places de votre formule sont prises.' | t }}
+    @if (auth.peut('abonnement')) { <a routerLink="/entreprisedashboard/abonnement">{{ 'Prendre un pass pour inviter plus de personnes' | t }}</a> }
+  </p>
+  } @else {
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label petit mb-1" for="m-prenom">{{ 'Prénom' | t }}</label>
+      <input id="m-prenom" class="form-control" maxlength="80" autocomplete="off" [value]="prenom()" (input)="prenom.set($any($event.target).value)"></div>
+    <div class="col-md-3"><label class="form-label petit mb-1" for="m-nom">{{ 'Nom' | t }}</label>
+      <input id="m-nom" class="form-control" maxlength="80" autocomplete="off" [value]="nom()" (input)="nom.set($any($event.target).value)"></div>
+    <div class="col-md-3"><label class="form-label petit mb-1" for="m-email">{{ 'Email' | t }}</label>
+      <input id="m-email" type="email" class="form-control" maxlength="255" autocomplete="off" [value]="email()" (input)="email.set($any($event.target).value)"></div>
+    <div class="col-md-3"><label class="form-label petit mb-1" for="m-role">{{ 'Rôle' | t }}</label>
+      <select id="m-role" class="form-select" [value]="role()" (change)="role.set($any($event.target).value)">
+        @for (r of d.roles; track r.valeur) { <option [value]="r.valeur">{{ r.libelle | t }}</option> }
+      </select></div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+    <button type="button" class="btn btn-primary" [disabled]="!formulaireValide() || envoi()" (click)="inviter()">
+      @if (envoi()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+      <i class="ri-mail-send-line me-1" aria-hidden="true"></i>{{ 'Envoyer l\'invitation' | t }}
+    </button>
+    <small class="petit">{{ 'La personne reçoit un lien valable 7 jours pour choisir son mot de passe.' | t }}</small>
+  </div>
+  }
+</section>
+
+<!-- Rôles -->
+<details class="gs-carte p-3 p-md-4 mb-4 roles">
+  <summary>{{ 'Ce que permet chaque rôle' | t }}</summary>
+  <ul class="mt-3 mb-0">
+    <li><strong>{{ 'Propriétaire' | t }}</strong> : {{ 'tout, y compris l\'abonnement et les paiements.' | t }}</li>
+    @for (r of d.roles; track r.valeur) {
+    <li><strong>{{ r.libelle | t }}</strong> :
+      @for (p of r.permissions; track p; let dernier = $last) { {{ libellePermission(p) | t }}{{ dernier ? '.' : ', ' }} }</li>
+    }
+  </ul>
+</details>
+
+<!-- Liste -->
+<section class="gs-carte p-0 mb-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'Personne' | t }}</th>
+          <th scope="col">{{ 'Rôle' | t }}</th>
+          <th scope="col">{{ 'Statut' | t }}</th>
+          <th scope="col">{{ 'Dernier accès' | t }}</th>
+          <th scope="col" class="text-end">{{ 'Actions' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="fw-semibold">{{ d.proprietaire.email }}</div></td>
+          <td>{{ 'Propriétaire' | t }}</td>
+          <td><span class="badge-statut badge-acceptee">{{ 'Actif' | t }}</span></td>
+          <td class="petit">—</td>
+          <td></td>
+        </tr>
+        @for (m of visibles(); track m.id) {
+        <tr data-test="membre">
+          <td><div class="fw-semibold">{{ m.prenom }} {{ m.nom }}</div><div class="petit">{{ m.email }}</div></td>
+          <td>
+            @if ((m.statut === 'actif' || m.statut === 'invite') && !estMoi(m)) {
+            <select class="form-select form-select-sm role" [attr.aria-label]="('Rôle de' | t) + ' ' + m.prenom + ' ' + m.nom" [value]="m.role"
+              [disabled]="enCours() === m.id" (change)="changerRole(m, $any($event.target).value)">
+              @for (r of d.roles; track r.valeur) { <option [value]="r.valeur" [selected]="r.valeur === m.role">{{ r.libelle | t }}</option> }
+            </select>
+            } @else { {{ m.libelle_role | t }} }
+          </td>
+          <td>
+            <span [class]="STATUTS[m.statut].badge">{{ STATUTS[m.statut].libelle | t }}</span>
+            @if (m.lecture_seule) { <div><span class="badge-statut badge-vue mt-1"><i class="ri-eye-line" aria-hidden="true"></i> {{ 'Lecture seule' | t }}</span></div> }
+          </td>
+          <td class="petit">{{ m.dernier_acces_le ? (m.dernier_acces_le | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+          <td class="text-end text-nowrap">
+            @if (!estMoi(m)) {
+            @if (m.statut === 'invite' || m.statut === 'invitation_expiree') {
+            <button type="button" class="btn btn-light border btn-sm" [disabled]="enCours() === m.id" (click)="renvoyer(m)">{{ 'Renvoyer l\'invitation' | t }}</button>
+            }
+            @if (m.statut === 'actif') {
+            <button type="button" class="btn btn-light border btn-sm" [disabled]="enCours() === m.id" (click)="basculerLecture(m)">
+              {{ (m.lecture_seule ? 'Rendre les droits' : 'Passer en lecture seule') | t }}</button>
+            }
+            @if (m.statut !== 'retire') {
+            <button type="button" class="btn btn-light border btn-sm text-danger" [disabled]="enCours() === m.id" (click)="aRetirer.set(m)">
+              {{ (m.statut === 'actif' ? 'Retirer' : 'Annuler l\'invitation') | t }}</button>
+            }
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+@if (nombreRetires()) {
+<button type="button" class="btn btn-link btn-sm p-0" (click)="afficherRetires.set(!afficherRetires())">
+  {{ (afficherRetires() ? 'Masquer les membres retirés' : 'Voir les membres retirés') | t }} ({{ nombreRetires() }})</button>
+}
+}
+
+<app-confirmation [ouvert]="!!aRetirer()" [titre]="aRetirer()?.statut === 'actif' ? 'Retirer ce membre ?' : 'Annuler l\'invitation ?'"
+  [message]="messageRetrait()" [libelleConfirmer]="aRetirer()?.statut === 'actif' ? 'Retirer' : 'Annuler l\'invitation'" [danger]="true"
+  [enCours]="enCours() === aRetirer()?.id" (confirmer)="retirer()" (annuler)="aRetirer.set(null)" />
