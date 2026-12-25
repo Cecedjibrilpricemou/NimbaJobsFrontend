@@ -1,3 +1,4 @@
+import { MonEtablissement } from '../../shared/mon-etablissement/mon-etablissement';
 import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -39,7 +40,7 @@ const PRESENTATION_COURTE_MAX = 300;
  */
 @Component({
   selector: 'app-profil',
-  imports: [TPipe, ReactiveFormsModule, MesDonnees, RouterLink, ExperiencesVerifiees],
+  imports: [TPipe, ReactiveFormsModule, MesDonnees, RouterLink, ExperiencesVerifiees, MonEtablissement],
   templateUrl: './profil.html',
   styleUrl: './profil.css'
 })

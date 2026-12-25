@@ -54,6 +54,8 @@ export interface ParametresSite {
   /** Lot 11.2 : formule candidat Plus */
   prix_plus_3?: number | string | null;
   prix_plus_12?: number | string | null;
+  /** Lot 12 : rapport d'impact public (page /impact) */
+  impact_public?: boolean;
   packs_credits?: { credits: number; prix: number }[];
   credits_par_mois_pro?: number | string;
   credits_par_mois_entreprise?: number | string;

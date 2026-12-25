@@ -14,5 +14,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'tarifs', renderMode: RenderMode.Server },
   // Lot 7.2 : aperçus de partage du passeport (la page reste non indexée)
   { path: 'passeport/:code', renderMode: RenderMode.Server },
+  // Lot 12 : rapport d'impact public
+  { path: 'impact', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Client },
 ];

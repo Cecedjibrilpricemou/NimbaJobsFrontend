@@ -57,6 +57,9 @@ export const routes: Routes = [
     { path: 'passeport/:code', loadComponent: () => import('./pages/passeport/passeport').then(m => m.Passeport) },
     // Lot 11.2 : suivi d'un parrainage Plus (lien secret remis à l'organisation)
     { path: 'parrainage/:jeton', loadComponent: () => import('./pages/parrainage/parrainage').then(m => m.ParrainagePage) },
+    // Lot 12 : rapport d'impact public et espace d'un établissement (lien secret)
+    { path: 'impact', loadComponent: () => import('./pages/impact/impact').then(m => m.ImpactPage) },
+    { path: 'etablissement/:jeton', loadComponent: () => import('./pages/etablissement/etablissement').then(m => m.EtablissementPage) },
     { path: 'unauthorized', loadComponent: () => import('./pages/unauthorized/unauthorized').then(m => m.Unauthorized) },
 
     // Lot 6.3 : entretien en visio (personne candidate ou recruteur connecté)
@@ -170,6 +173,8 @@ export const routes: Routes = [
             { path: 'abonnements', loadComponent: () => import('./Template/abonnements-admin/abonnements-admin').then(m => m.AbonnementsAdmin) },
             // Lot 11.2 : Plus et parrainages
             { path: 'plus', loadComponent: () => import('./Template/plus-admin/plus-admin').then(m => m.PlusAdmin) },
+            // Lot 12 : établissements
+            { path: 'etablissements', loadComponent: () => import('./Template/etablissements-admin/etablissements-admin').then(m => m.EtablissementsAdmin) },
             // Point 15 : modération des avis sur les entreprises
             { path: 'avis', loadComponent: () => import('./Template/avis-admin/avis-admin').then(m => m.AvisAdmin) },
             // Lot Confiance : offres signalées ou bloquées par la détection des arnaques
