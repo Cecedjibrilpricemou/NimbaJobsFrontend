@@ -3,12 +3,24 @@
     <h2 class="gs-titre-page">{{ 'Tableau de bord' | t }}</h2>
     <p class="gs-sous-titre">{{ 'Vos offres et les candidatures reçues en un coup d\'œil.' | t }}</p>
   </div>
-  <a routerLink="../ajoutoffre" class="btn btn-success align-self-md-center"><i class="ri-add-line me-1"></i> {{ 'Publier une offre' | t }}</a>
+  @if (auth.peutAgir('offres')) { <a routerLink="../ajoutoffre" class="btn btn-success align-self-md-center"><i class="ri-add-line me-1"></i> {{ 'Publier une offre' | t }}</a> }
 </div>
 
 @if (chargement()) {
 <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else {
+
+<!-- Lot 2 premium : rappel des candidatures restées sans réponse -->
+@if (stats().enRetard > 0) {
+<div class="alerte-retard mb-4" role="status">
+  <i class="ri-hourglass-line" aria-hidden="true"></i>
+  <div>
+    <strong>{{ stats().enRetard }} {{ (stats().enRetard > 1 ? 'candidatures attendent depuis plus de 10 jours' : 'candidature attend depuis plus de 10 jours') | t }}</strong>
+    <div>{{ 'Les candidats comptent sur une réponse, même négative.' | t }}</div>
+  </div>
+  <a routerLink="../listecandidature" class="btn btn-primary btn-sm ms-md-auto">{{ 'Répondre aux candidats' | t }}</a>
+</div>
+}
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl-3">
@@ -28,6 +40,22 @@
       <div><div class="valeur">{{ stats().acceptees }}</div><div class="libelle">{{ 'Acceptées' | t }}</div></div></div>
   </div>
 </div>
+
+<!-- Lot 2.2 premium : réactivité, affichée sur la page publique et les offres -->
+@if (reactivite(); as r) {
+<section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-reactivite">
+  <h5 id="titre-reactivite" class="mb-2 text-primary fw-semibold">{{ 'Votre réactivité' | t }}</h5>
+  @if (r.score; as s) {
+  <app-reactivite [reactivite]="s" />
+  @if (!s.badge) {
+  <p class="small mb-0 mt-2">{{ 'Badge « Répond à ses candidats » : au moins {taux} % de réponses, en {jours} jours au plus.' | t: { taux: r.badge_taux, jours: r.badge_jours } }}</p>
+  }
+  } @else {
+  <p class="mb-0">{{ 'Votre taux de réponse s\'affichera à partir de {min} candidatures ({n} pour le moment).' | t: { min: r.minimum, n: r.candidatures_comptees } }}</p>
+  }
+  <p class="small mb-0 mt-2" style="color: var(--gs-texte-doux)">{{ 'Calculé sur les {mois} derniers mois et affiché aux candidats sur votre page et vos offres. Un entretien ou un refus compte comme une réponse.' | t: { mois: r.mois } }}</p>
+</section>
+}
 
 <div class="row g-4">
   <!-- Candidatures à traiter -->
@@ -51,6 +79,9 @@
           <div class="overflow-hidden">
             <div class="fw-semibold text-truncate" style="color: var(--gs-texte)">{{ nomCandidat(c) }}</div>
             <div class="small" style="color: var(--gs-texte-doux)">{{ c.offre?.titre }} {{ '· le' | t }} {{ c.created_at | date: 'dd/MM/yyyy' }}</div>
+            @if ((c.en_attente_depuis ?? 0) >= 10) {
+            <span class="badge-statut badge-retard mt-1"><i class="ri-hourglass-line" aria-hidden="true"></i> {{ 'En attente depuis' | t }} {{ c.en_attente_depuis }} {{ 'jours' | t }}</span>
+            }
           </div>
           <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle | t }}</span>
         </li>
@@ -73,7 +104,7 @@
       <div class="gs-vide py-4">
         <i class="ri-briefcase-4-line"></i>
         <p class="mb-3">{{ 'Vous n\'avez publié aucune offre.' | t }}</p>
-        <a routerLink="../ajoutoffre" class="btn btn-success">{{ 'Publier ma première offre' | t }}</a>
+        @if (auth.peutAgir('offres')) { <a routerLink="../ajoutoffre" class="btn btn-success">{{ 'Publier ma première offre' | t }}</a> }
       </div>
       } @else {
       <ul class="list-unstyled mb-0">

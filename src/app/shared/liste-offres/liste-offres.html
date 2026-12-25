@@ -80,7 +80,7 @@
 <div class="grille-offres">
   @for (offre of offresAffichees(); track offre.id) {
   <div>
-    <article class="carte-offre h-100" [class.expiree]="offre.statut === 'expire'">
+    <article class="carte-offre h-100" [class.expiree]="offre.statut === 'expire'" [class.a-la-une]="offre.a_la_une">
       <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
         <span class="avatar-entreprise" aria-hidden="true">{{ (offre.entreprise_nom || '?').charAt(0) }}</span>
         <span [class]="infoStatutOffre(offre.statut).badge">
@@ -88,6 +88,7 @@
         </span>
       </div>
       <div class="d-flex flex-wrap gap-1 mb-2">
+        @if (offre.a_la_une) { <span class="badge-une"><i class="ri-star-s-fill" aria-hidden="true"></i>{{ 'À la une' | t }}</span> }
         <span [class]="infoTypeOffre(offre.type).badge">
           <i [class]="infoTypeOffre(offre.type).icone"></i>{{ infoTypeOffre(offre.type).libelle | t }}
         </span>
@@ -128,7 +129,7 @@
         }
       </ul>
       <p class="description-offre">{{ offre.description }}</p>
-      @if (offre.statut === 'expire') {
+      @if (offre.statut === 'expire' || offre.candidatures_closes) {
       <span class="btn btn-ferme w-100 mt-auto" aria-disabled="true">{{ 'Candidatures closes' | t }}</span>
       } @else {
       <span class="btn btn-foret w-100 mt-auto" aria-hidden="true">{{ 'Voir l\'offre' | t }}</span>

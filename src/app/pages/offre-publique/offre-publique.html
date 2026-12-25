@@ -21,6 +21,7 @@
   <section class="bandeau">
     <div class="container">
       <div class="d-flex flex-wrap gap-2 mb-3">
+        @if (o.a_la_une) { <span class="badge-une"><i class="ri-star-s-fill" aria-hidden="true"></i>{{ 'À la une' | t }}</span> }
         <span [class]="type().badge"><i [class]="type().icone"></i>{{ type().libelle | t }}</span>
         @if (o.mode_travail && o.mode_travail !== 'sur_site') {
         <span class="badge-type badge-type-stage"><i [class]="infoMode(o.mode_travail).icone"></i>{{ infoMode(o.mode_travail).libelle | t }}</span>
@@ -93,7 +94,7 @@
             <a routerLink="/dashboardetudiant/candidature" class="btn btn-success w-100 fw-semibold">{{ (petitBoulot() ? 'Voir ma réponse' : 'Voir ma candidature') | t }}</a>
             } @else if (!ouverte()) {
             <p class="mb-2 fw-semibold"><i class="ri-calendar-close-line text-warning me-1"></i> {{ 'Candidatures closes' | t }}</p>
-            <p class="petit mb-3">{{ 'Cette offre est expirée. D\'autres opportunités vous attendent.' | t }}</p>
+            <p class="petit mb-3">{{ (expiree() ? 'Cette offre est expirée. D\'autres opportunités vous attendent.' : 'La date limite de candidature est passée. D\'autres opportunités vous attendent.') | t }}</p>
             <a [routerLink]="lienListe" [fragment]="fragmentListe" class="btn btn-primary w-100">{{ 'Voir les offres ouvertes' | t }}</a>
             } @else if (petitBoulot() && peutPostuler()) {
             <!-- Lot A3.3 : répondre avec un court message (CV facultatif) -->
@@ -159,6 +160,8 @@
               <strong class="d-block text-truncate">{{ o.entreprise.nom_entreprise }}</strong>
               <small class="d-block gs-verifiee-texte"><i class="ri-shield-check-fill"></i> {{ 'Entreprise vérifiée' | t }}</small>
               <small>{{ o.entreprise.secteur_activite }}@if (o.entreprise.localisation) { · {{ o.entreprise.localisation }} }</small>
+              <!-- Lot 2.2 premium : taux et délai de réponse de l'entreprise -->
+              <app-reactivite class="d-block mt-1" [reactivite]="o.reactivite" [compacte]="true" />
             </span>
             <i class="ri-arrow-right-s-line"></i>
           </a>

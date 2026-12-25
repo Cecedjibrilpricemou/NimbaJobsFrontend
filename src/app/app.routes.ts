@@ -26,6 +26,8 @@ export const routes: Routes = [
     { path: 'pro/dossier', redirectTo: 'entreprisedashboard/dossier' },
     // Lien personnel envoy� par email pour compl�ter le dossier, sans connexion (7 jours)
     { path: 'pro/completer/:jeton', loadComponent: () => import('./pages/completer-dossier/completer-dossier').then(m => m.CompleterDossier) },
+    // Lot 4.1 premium : lien d'invitation d'un membre (valable 7 jours)
+    { path: 'invitation/:jeton', loadComponent: () => import('./pages/invitation/invitation').then(m => m.InvitationPage) },
     // Double authentification : saisie du code reçu par email après la connexion
     { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
@@ -100,6 +102,12 @@ export const routes: Routes = [
             // Point 5 : stagiaires (convention, suivi, évaluation, attestation)
             { path: 'stages', data: { espace: 'entreprise' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
+            // Lot 3.1 premium : formule, crédits, pass et paiement
+            { path: 'abonnement', loadComponent: () => import('./Template/abonnement-entreprise/abonnement-entreprise').then(m => m.AbonnementEntreprise) },
+            // Lot 5.1 premium : historique d'activité (lecture seule)
+            { path: 'historique', loadComponent: () => import('./Template/historique/historique').then(m => m.Historique) },
+            // Lot 4.1 premium : membres et rôles
+            { path: 'membres', loadComponent: () => import('./Template/membres/membres').then(m => m.Membres) },
             { path: 'parametre', loadComponent: () => import('./Template/parametreentreprise/parametreentreprise').then(m => m.Parametreentreprise) },
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]
@@ -123,6 +131,8 @@ export const routes: Routes = [
             { path: 'candidature', loadComponent: () => import('./Template/candidatureliste/candidatureliste').then(m => m.Candidatureliste) },
             { path: 'message', loadComponent: () => import('./messagecomponent/messagecomponent').then(m => m.Messagecomponent) },
             { path: 'parametre', loadComponent: () => import('./Template/parametreadmin/parametreadmin').then(m => m.Parametreadmin) },
+            // Lot 3.1 premium : demandes de paiement, pass en cours et tarifs
+            { path: 'abonnements', loadComponent: () => import('./Template/abonnements-admin/abonnements-admin').then(m => m.AbonnementsAdmin) },
             // Point 15 : modération des avis sur les entreprises
             { path: 'avis', loadComponent: () => import('./Template/avis-admin/avis-admin').then(m => m.AvisAdmin) },
             // Lot Confiance : offres signalées ou bloquées par la détection des arnaques

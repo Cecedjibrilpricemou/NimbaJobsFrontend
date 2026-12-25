@@ -143,6 +143,12 @@
         }
       </ul>
     </section>
+
+    <!-- Lot 3.1 premium : formule, crédits, offrir un pass ou des crédits, journal -->
+    <app-fiche-abonnement [userId]="idCompte" />
+    <app-fiche-membres [userId]="idCompte" />
+    <!-- Lot 5.2 : historique de l'entreprise (lecture seule) et contrôle de la chaîne -->
+    <div class="mb-4" data-test="fiche-historique"><app-historique [compte]="idCompte" /></div>
   </div>
 </div>
 

@@ -17,6 +17,12 @@ describe('FiltresOffres', () => {
     expect(f.filtrer(offres).map((o) => Number(o.id))).toEqual([2, 3, 1]);
   });
 
+  it('met les offres « À la une » en tête (lot 3.2)', () => {
+    const f = new FiltresOffres();
+    const avecUne = [...offres, offre({ id: '4', titre: 'Assistant RH', statut: 'en_attente', a_la_une: true })];
+    expect(f.filtrer(avecUne).map((o) => Number(o.id))).toEqual([4, 2, 3]);
+  });
+
   it('filtre par type, pays, mode et mot-clé', () => {
     const f = new FiltresOffres();
     f.type.set('bourse');

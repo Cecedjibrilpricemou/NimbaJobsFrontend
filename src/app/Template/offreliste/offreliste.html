@@ -39,6 +39,7 @@
           <th scope="col">{{ 'Entreprise' | t }}</th>
           <th scope="col">{{ 'Période' | t }}</th>
           <th scope="col">{{ 'Statut' | t }}</th>
+          <th scope="col">{{ 'À la une' | t }}</th>
           <th scope="col" class="text-end">{{ 'Actions' | t }}</th>
         </tr>
       </thead>
@@ -54,6 +55,13 @@
           <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</td>
           <td><span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle | t }}</span>
             @if (infoModeration(o.moderation); as m) { <span [class]="m.badge + ' mt-1'"><i [class]="m.icone" aria-hidden="true"></i> {{ m.libelle | t }}</span> }</td>
+          <td class="text-nowrap">
+            @if (o.a_la_une) {
+            <span class="badge-une"><i class="ri-star-s-fill" aria-hidden="true"></i>{{ 'À la une' | t }}</span>
+            @if (o.a_la_une_jusqu_au) { <div class="meta">{{ 'jusqu\'au' | t }} {{ o.a_la_une_jusqu_au | date: 'dd/MM/yyyy' }}</div> }
+            <button type="button" class="btn btn-link btn-sm p-0" (click)="ouvrirRetraitUne(o)">{{ 'Retirer de la une' | t }}</button>
+            } @else { <span class="meta">—</span> }
+          </td>
           <td class="text-end actions">
             @if (!o.entreprise_id) {
             <a [routerLink]="['/admin/offre/modifier', o.id]" class="gs-btn-action" [title]="'Modifier l\'offre' | t" [aria-label]="'Modifier l\'offre' | t"><i class="ri-edit-line"></i></a>
@@ -68,6 +76,14 @@
   </div>
   }
 </div>
+
+<!-- Lot 3.2 : retrait de la une par l'équipe, les 2 crédits sont rendus -->
+<app-confirmation [ouvert]="!!aRetirerDeLaUne()" titre="Retirer cette offre de la une ?"
+  [message]="'« ' + (aRetirerDeLaUne()?.titre ?? '') + ' » quitte la une. L\'entreprise reçoit le motif par email et ses crédits lui sont rendus.'"
+  libelleConfirmer="Retirer de la une" [danger]="true" [enCours]="retraitUne()" (confirmer)="retirerDeLaUne()" (annuler)="aRetirerDeLaUne.set(null)">
+  <label for="motif-une" class="form-label small fw-semibold">{{ 'Motif (envoyé à l\'entreprise)' | t }} <span class="text-danger">*</span></label>
+  <textarea id="motif-une" class="form-control mb-4" rows="2" maxlength="500" [value]="motifUne()" (input)="motifUne.set($any($event.target).value)"></textarea>
+</app-confirmation>
 
 <app-confirmation [ouvert]="!!aSupprimer()" titre="Supprimer cette offre ?"
   [message]="'« ' + (aSupprimer()?.titre ?? '') + ' » et ses candidatures (CV compris) seront définitivement supprimées.'"

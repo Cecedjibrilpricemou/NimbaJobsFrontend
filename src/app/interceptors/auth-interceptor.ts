@@ -37,6 +37,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         // Lot A2 : entreprise bloquée par l'admin -> la session se ferme avec le motif
         notifications.erreur(erreur.error.message ?? 'Votre compte entreprise est bloqué.');
         authService.terminerSession();
+      } else if (erreur.status === 403 && erreur.error?.acces_retire && authService.getToken().token_key) {
+        // Lot 4.1 : membre retiré par l'entreprise -> la session se ferme tout de suite
+        notifications.erreur(erreur.error.message ?? "Votre accès à l'espace de cette entreprise a été retiré.");
+        authService.terminerSession();
       } else if (erreur.status === 403 && erreur.error?.compte_bloque && authService.getToken().token_key) {
         // Lot A3.2 : compte candidat bloqué par l'admin -> même chose
         notifications.erreur(erreur.error.message ?? 'Votre compte est bloqué.');

@@ -1,0 +1,104 @@
+@if (compte()) {
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <h5 class="text-primary fw-semibold mb-0"><i class="ri-history-line me-1" style="color:var(--gs-icone)"></i> {{ 'Historique' | t }}</h5>
+  <button type="button" class="btn btn-light border btn-sm ms-auto" [disabled]="verificationEnCours()" (click)="verifier()" data-test="verifier">
+    @if (verificationEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+    <i class="ri-shield-check-line me-1" aria-hidden="true"></i>{{ 'Vérifier l\'intégrité' | t }}</button>
+</div>
+@if (verification(); as v) {
+<p class="verif" [class.ko]="!v.intacte" role="status" data-test="resultat-verification">
+  <i [class]="v.intacte ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'" aria-hidden="true"></i>
+  @if (v.intacte) {
+  <span>{{ 'Chaîne intacte' | t }} : {{ v.lignes_verifiees }} {{ 'ligne(s) vérifiée(s), aucune modification ni suppression.' | t }}</span>
+  } @else {
+  <span>{{ 'Chaîne cassée' | t }} : {{ v.premiere_erreur?.raison | t }} ({{ 'ligne' | t }} n° {{ v.premiere_erreur?.id }}, {{ v.premiere_erreur?.cree_le | date: 'dd/MM/yyyy HH:mm' }})</span>
+  }
+</p>
+}
+} @else {
+<div class="d-flex flex-wrap align-items-start gap-2">
+  <div class="me-auto">
+    <h2 class="gs-titre-page">{{ 'Historique' | t }}</h2>
+    <p class="gs-sous-titre">{{ 'Qui a fait quoi dans votre espace. Ces lignes ne peuvent être ni modifiées ni supprimées, par personne.' | t }}</p>
+  </div>
+  @if (donnees()?.export_possible) {
+  <button type="button" class="btn btn-outline-primary" [disabled]="exportEnCours()" (click)="exporter()" data-test="exporter">
+    @if (exportEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+    <i class="ri-file-download-line me-1" aria-hidden="true"></i>{{ 'Exporter (CSV)' | t }}</button>
+  }
+</div>
+@if (donnees()?.limite_jours; as jours) {
+<p class="info mb-3" data-test="limite-historique"><i class="ri-information-line" aria-hidden="true"></i>
+  <span>{{ 'Formule Gratuit : vous voyez les' | t }} {{ jours }} {{ 'derniers jours. Tout reste enregistré' | t }}@if (donnees()?.lignes_masquees) { ({{ donnees()?.lignes_masquees }} {{ 'action(s) plus ancienne(s)' | t }}) }.
+  {{ 'Avec un Pass, vous voyez tout l\'historique et pouvez l\'exporter.' | t }}</span>
+  @if (auth.peut('abonnement')) { <a routerLink="/entreprisedashboard/abonnement">{{ 'Voir les pass' | t }}</a> }
+</p>
+}
+}
+
+<form class="gs-carte p-3 mb-3" (submit)="$event.preventDefault(); charger()" novalidate>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label petit mb-1" for="h-recherche">{{ 'Rechercher' | t }}</label>
+      <input id="h-recherche" class="form-control" maxlength="100" [placeholder]="'Offre, candidat, personne…' | t" [value]="recherche()" (input)="recherche.set($any($event.target).value)"></div>
+    <div class="col-md-2"><label class="form-label petit mb-1" for="h-personne">{{ 'Personne' | t }}</label>
+      <select id="h-personne" class="form-select" (change)="personne.set($any($event.target).value); charger()">
+        <option value="" [selected]="!personne()">{{ 'Tout le monde' | t }}</option>
+        @for (p of donnees()?.personnes ?? []; track p.valeur) { <option [value]="p.valeur" [selected]="p.valeur === personne()">{{ p.libelle }}</option> }
+        <option value="equipe-plateforme" [selected]="personne() === 'equipe-plateforme'">{{ 'Équipe' | t }} {{ parametres.p().nom_plateforme }}</option>
+      </select></div>
+    <div class="col-md-2"><label class="form-label petit mb-1" for="h-type">{{ 'Type d\'action' | t }}</label>
+      <select id="h-type" class="form-select" (change)="type.set($any($event.target).value); charger()">
+        <option value="" [selected]="!type()">{{ 'Tous' | t }}</option>
+        @for (ty of donnees()?.types ?? []; track ty.valeur) { <option [value]="ty.valeur" [selected]="ty.valeur === type()">{{ ty.libelle | t }}</option> }
+      </select></div>
+    <div class="col-6 col-md-2"><label class="form-label petit mb-1" for="h-du">{{ 'Du' | t }}</label>
+      <input id="h-du" type="date" class="form-control" [value]="du()" (change)="du.set($any($event.target).value); charger()"></div>
+    <div class="col-6 col-md-2"><label class="form-label petit mb-1" for="h-au">{{ 'Au' | t }}</label>
+      <input id="h-au" type="date" class="form-control" [value]="au()" (change)="au.set($any($event.target).value); charger()"></div>
+    <div class="col-md-1 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100" [attr.aria-label]="'Lancer la recherche' | t"><i class="ri-search-line" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  @if (filtresActifs()) {
+  <button type="button" class="btn btn-link btn-sm p-0 mt-2" (click)="effacer()">{{ 'Effacer les filtres' | t }}</button>
+  }
+</form>
+
+@if (chargement() && !donnees()) {
+<div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+} @else if (donnees(); as d) {
+<p class="petit mb-2" data-test="total-historique" aria-live="polite">{{ d.total }} {{ 'action(s)' | t }}@if (!compte() && d.export_possible) { · {{ 'l\'export reprend ces filtres (un an au plus)' | t }} }</p>
+@if (!d.lignes.length) {
+<div class="gs-vide gs-carte py-5">
+  <i class="ri-history-line"></i>
+  <p class="mb-0">{{ (filtresActifs() ? 'Aucune action ne correspond à ces filtres.' : 'Aucune action enregistrée pour le moment.') | t }}</p>
+</div>
+} @else {
+<ol class="gs-carte p-0 lignes" [class.estompe]="chargement()">
+  @for (l of d.lignes; track l.id) {
+  <li data-test="ligne-historique">
+    <time class="quand" [attr.datetime]="l.cree_le">{{ l.cree_le | date: 'dd/MM/yyyy' }}<span>{{ l.cree_le | date: 'HH:mm' }}</span></time>
+    <div class="quoi">
+      <div><strong>{{ l.libelle | t }}</strong>@if (l.objet) { <span class="objet"> · {{ l.objet }}</span> }</div>
+      @for (x of details(l); track $index) { <div class="petit">{{ x }}</div> }
+    </div>
+    <div class="qui">
+      @if (l.auteur.type === 'admin' || l.auteur.type === 'systeme') {
+      <span class="badge-statut badge-neutre"><i class="ri-shield-check-line" aria-hidden="true"></i> {{ qui(l) }}</span>
+      } @else {
+      <span class="fw-semibold">{{ qui(l) }}</span>
+      <small class="petit d-block">{{ l.auteur.role | t }}@if (l.auteur.nom && l.auteur.email) { · {{ l.auteur.email }} }</small>
+      }
+    </div>
+  </li>
+  }
+</ol>
+@if (d.pages > 1) {
+<nav class="d-flex align-items-center justify-content-center gap-2 mt-3" [attr.aria-label]="'Pages' | t">
+  <button type="button" class="btn btn-light border btn-sm" [disabled]="d.page <= 1 || chargement()" (click)="charger(d.page - 1)">{{ 'Précédent' | t }}</button>
+  <span class="petit">{{ 'Page' | t }} {{ d.page }} / {{ d.pages }}</span>
+  <button type="button" class="btn btn-light border btn-sm" [disabled]="d.page >= d.pages || chargement()" (click)="charger(d.page + 1)">{{ 'Suivant' | t }}</button>
+</nav>
+}
+}
+}

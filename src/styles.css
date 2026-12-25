@@ -203,6 +203,26 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .badge-refusee   { background: var(--nj-danger-fond); color: var(--nj-danger); }
 .badge-vue       { background: var(--nj-info-fond); color: var(--nj-info); }
 .badge-entretien { background: var(--gs-teinte); color: var(--gs-primaire-texte); }
+/* Lot 2 premium : candidature sans réponse depuis plus de 10 jours */
+.badge-retard    { background: var(--nj-danger-fond); color: var(--nj-danger); white-space: normal; }
+/* Lot 2 premium : fin des candidatures d'une offre (« Mes offres ») */
+.limite-candidature { font-size: .8rem; margin-top: .2rem; }
+/* Lot 2 premium : bandeau du tableau de bord entreprise */
+.alerte-retard { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .9rem 1.1rem; border-radius: 12px;
+                 background: var(--nj-danger-fond); color: var(--gs-texte); }
+.alerte-retard > i { font-size: 1.4rem; color: var(--nj-danger); }
+/* Lot 3.2 premium : badge « À la une » (offre mise en avant 7 jours) */
+.badge-une { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem; border-radius: 6px; font-size: .82rem;
+             font-weight: 700; background: var(--nj-or); color: var(--nj-sur-or); white-space: nowrap; }
+/* Lot 3.1 premium : limite des 3 offres gratuites (formulaire d'offre) */
+.blocage-offres { padding: .9rem 1.1rem; border-radius: 12px; background: var(--nj-info-fond); color: var(--gs-texte); }
+.blocage-offres i { color: var(--nj-info); }
+/* Lot 2.2 premium : réactivité des entreprises (badge « Répond à ses candidats » et phrase) */
+.reactivite { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: .92rem; }
+.reactivite.compacte { font-size: .8rem; gap: .25rem .5rem; }
+.badge-reactivite { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem; border-radius: 50rem;
+                    background: var(--nj-succes-fond); color: var(--nj-succes); font-weight: 700; white-space: nowrap; }
+.phrase-reactivite { color: var(--gs-texte-doux); }
 
 /* État vide (aucune donnée) */
 .gs-vide { text-align: center; padding: 2.5rem 1rem; color: var(--gs-texte-doux); }

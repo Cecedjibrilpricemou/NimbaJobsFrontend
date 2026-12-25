@@ -1,0 +1,8 @@
+.petit { color: var(--gs-texte-doux); font-size: .9rem; }
+.info { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: .6rem .8rem; border-radius: 10px; background: var(--nj-attente-fond); }
+.info i { color: var(--nj-attente); }
+.role { min-width: 9.5rem; }
+.liste-roles { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; }
+.liste-roles li { padding-bottom: .7rem; border-bottom: 1px solid var(--gs-bordure); }
+.liste-roles li:last-child { border-bottom: 0; padding-bottom: 0; }
+.encadre { padding: .8rem; border: 1px solid var(--gs-bordure); border-radius: 10px; }

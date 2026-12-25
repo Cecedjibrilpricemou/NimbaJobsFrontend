@@ -1,0 +1,50 @@
+<app-auth-layout accroche="Rejoignez l'équipe de recrutement de votre entreprise." theme="pro">
+  @if (chargement()) {
+  <div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+  } @else if (invalide()) {
+  <h2 class="auth-titre">{{ 'Invitation plus valable' | t }}</h2>
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i>
+    <span>{{ 'Ce lien a expiré, a déjà servi ou a été annulé. Demandez à votre entreprise de vous inviter à nouveau.' | t }}</span></div>
+  <a routerLink="/pro/connexion" class="auth-bouton d-inline-flex justify-content-center text-decoration-none mt-2">{{ 'Se connecter à l\'espace pro' | t }}</a>
+  } @else if (invitation(); as inv) {
+  <h2 class="auth-titre">{{ 'Invitation de' | t }} {{ inv.entreprise }}</h2>
+  <p class="auth-sous-titre">{{ inv.prenom }} {{ inv.nom }}, {{ 'votre rôle sera' | t }} : <strong>{{ inv.libelle_role | t }}</strong>.</p>
+  <div class="auth-alerte info mb-3" role="status"><i class="ri-information-line"></i>
+    <span>{{ 'Lien valable jusqu\'au' | t }} {{ inv.expire_le | date: 'dd/MM/yyyy HH:mm' }}. {{ 'Compte' | t }} : {{ inv.email }}</span></div>
+
+  @if (erreur()) {
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
+  }
+
+  <form (submit)="$event.preventDefault(); accepter()" novalidate>
+    @if (inv.compte_existant) {
+    <p>{{ 'Votre compte existe déjà : acceptez, puis connectez-vous avec votre mot de passe habituel.' | t }}</p>
+    } @else {
+    <div class="auth-champ">
+      <label for="inv-mdp">{{ 'Choisissez un mot de passe' | t }}</label>
+      <div class="auth-saisie" [class.invalide]="essaye() && motDePasse().length < 8">
+        <i class="ri-lock-password-line" aria-hidden="true"></i>
+        <input id="inv-mdp" type="password" autocomplete="new-password" [value]="motDePasse()" (input)="motDePasse.set($any($event.target).value)">
+      </div>
+    </div>
+    <div class="auth-champ">
+      <label for="inv-confirmation">{{ 'Confirmation' | t }}</label>
+      <div class="auth-saisie" [class.invalide]="essaye() && !!erreurMotDePasse()">
+        <i class="ri-lock-password-line" aria-hidden="true"></i>
+        <input id="inv-confirmation" type="password" autocomplete="new-password" [value]="confirmation()" (input)="confirmation.set($any($event.target).value)">
+      </div>
+      @if (essaye() && erreurMotDePasse()) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ erreurMotDePasse() | t }}</div> }
+    </div>
+    <label class="auth-case" [class.invalide]="essaye() && !cgu()">
+      <input type="checkbox" [checked]="cgu()" (change)="cgu.set($any($event.target).checked)">
+      <span>{{ 'J\'accepte les' | t }} <a routerLink="/conditions" target="_blank">{{ 'conditions d\'utilisation' | t }}</a></span>
+    </label>
+    @if (essaye() && !cgu()) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> {{ 'Cochez la case pour créer votre compte.' | t }}</div> }
+    }
+    <button type="submit" class="auth-bouton mt-2" [disabled]="envoi()">
+      @if (envoi()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+      {{ 'Accepter l\'invitation' | t }}
+    </button>
+  </form>
+  }
+</app-auth-layout>

@@ -1,6 +1,6 @@
 import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { EntrepriseService } from '../../services/Inscription/entreprise-service';
 import { UserService } from '../../services/user/user-service';
@@ -23,7 +23,7 @@ type Action = { type: TypeAction; compte: mesentreprise };
  */
 @Component({
   selector: 'app-entrepriseliste',
-  imports: [TPipe, DatePipe, FormsModule, Confirmation, RouterLink],
+  imports: [TPipe, DatePipe, DecimalPipe, FormsModule, Confirmation, RouterLink],
   templateUrl: './entrepriseliste.html',
 })
 export class Entrepriseliste implements OnInit {
@@ -57,19 +57,28 @@ export class Entrepriseliste implements OnInit {
     { valeur: 'valider', libelle: 'Validées' },
     { valeur: 'annuler', libelle: 'Refusées' },
     { valeur: 'bloque', libelle: 'Bloquées' },
+    // Lot 2.2 premium : moins de 50 % de réponses (sur au moins 5 candidatures)
+    { valeur: 'ne_repond_pas', libelle: 'Ne répond pas' },
   ];
+
+  /** Statut, ou filtre « Ne répond pas » (réactivité calculée par l'API) */
+  private correspond(c: mesentreprise, filtre: string): boolean {
+    if (!filtre) return true;
+    if (filtre === 'ne_repond_pas') return !!c.reactivite?.ne_repond_pas;
+    return c.entreprise?.statut === filtre;
+  }
 
   readonly affichees = computed(() => {
     const terme = this.recherche().trim().toLowerCase();
     return this.comptes().filter(
       (c) =>
-        (!this.filtre() || c.entreprise?.statut === this.filtre()) &&
+        this.correspond(c, this.filtre()) &&
         (!terme || `${c.entreprise?.nom_entreprise} ${c.email} ${c.entreprise?.secteur_activite}`.toLowerCase().includes(terme))
     );
   });
 
   compter(statut: string): number {
-    return statut ? this.comptes().filter((c) => c.entreprise?.statut === statut).length : this.comptes().length;
+    return this.comptes().filter((c) => this.correspond(c, statut)).length;
   }
 
   ngOnInit(): void {

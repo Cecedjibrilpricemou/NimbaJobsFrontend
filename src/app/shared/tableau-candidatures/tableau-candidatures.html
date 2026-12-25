@@ -46,6 +46,11 @@
             @if (c.status === 'entretien' && c.date_entretien) {
             <div class="meta mt-1 text-nowrap"><i class="ri-calendar-event-line"></i> {{ c.date_entretien | date: 'dd/MM à HH:mm' }}</div>
             }
+            <!-- Lot 2 premium : depuis quand le candidat attend une réponse (rouge à partir de 10 jours) -->
+            @if (c.en_attente_depuis) {
+            <div class="mt-1"><span [class]="'badge-statut ' + (c.en_attente_depuis >= 10 ? 'badge-retard' : 'badge-attente')">
+              <i class="ri-hourglass-line" aria-hidden="true"></i> {{ 'En attente depuis' | t }} {{ c.en_attente_depuis }} {{ (c.en_attente_depuis > 1 ? 'jours' : 'jour') | t }}</span></div>
+            }
           </td>
           <td class="text-end text-nowrap actions">
             <button type="button" class="gs-btn-action" [title]="'Ouvrir le dossier' | t" [aria-label]="'Ouvrir le dossier du candidat' | t"
@@ -54,6 +59,7 @@
             <button type="button" class="gs-btn-action" [title]="'Télécharger le CV' | t" [aria-label]="'Télécharger le CV' | t"
               [disabled]="actionEnCours() === 'cv-' + c.id" (click)="telechargerCv(c)"><i class="ri-file-download-line"></i></button>
             }
+            @if (auth.peutAgir('decider')) {
             @if (estEnCours(c.status)) {
             <button type="button" class="gs-btn-action" [title]="'Programmer un entretien' | t" [aria-label]="'Programmer un entretien' | t"
               (click)="ouvrirDossier(c, 'entretien')"><i class="ri-calendar-event-line"></i></button>
@@ -61,7 +67,7 @@
             @if (c.status === 'acceptee') {
             <button type="button" class="gs-btn-action danger" [title]="'Annuler l\'acceptation' | t" [aria-label]="'Annuler l\'acceptation' | t"
               (click)="ouvrirDossier(c, 'annuler')"><i class="ri-arrow-go-back-line"></i></button>
-            } @else if (c.status !== 'annulee') {
+            } @else if (c.status !== 'annulee' && c.status !== 'cloturee') {
             @if (entretienPasse(c)) {
             <button type="button" class="gs-btn-action succes" [title]="'Accepter' | t" [aria-label]="'Accepter la candidature' | t"
               (click)="ouvrirDossier(c, 'acceptee')"><i class="ri-check-line"></i></button>
@@ -74,6 +80,7 @@
             @if (peutRefuser(c)) {
             <button type="button" class="gs-btn-action danger" [title]="'Refuser' | t" [aria-label]="'Refuser la candidature' | t"
               (click)="ouvrirDossier(c, 'refusee')"><i class="ri-close-line"></i></button>
+            }
             }
           </td>
         </tr>
@@ -196,6 +203,7 @@
     @if (c.cv_est_fichier) {
     <button type="button" class="btn btn-outline-primary me-auto" (click)="telechargerCv(c)"><i class="ri-file-download-line me-1"></i> {{ 'CV' | t }}</button>
     }
+    @if (auth.peutAgir('decider')) {
     @if (estEnCours(c.status)) {
     <button type="button" class="btn btn-light border" (click)="choisirDecision('entretien')">
       <i class="ri-calendar-event-line me-1"></i>{{ c.status === 'entretien' ? 'Modifier l’entretien' : 'Entretien' }}
@@ -206,7 +214,7 @@
     }
     @if (c.status === 'acceptee') {
     <button type="button" class="btn btn-outline-danger" (click)="choisirDecision('annuler')"><i class="ri-arrow-go-back-line me-1"></i>{{ 'Annuler l\'acceptation' | t }}</button>
-    } @else if (c.status !== 'annulee') {
+    } @else if (c.status !== 'annulee' && c.status !== 'cloturee') {
     @if (entretienPasse(c)) {
     <button type="button" class="btn btn-success" (click)="choisirDecision('acceptee')"><i class="ri-check-line me-1"></i>{{ 'Accepter' | t }}</button>
     } @else {
@@ -217,6 +225,7 @@
         @else { {{ 'Programmez d\'abord un entretien' | t }} }
       </small>
     </span>
+    }
     }
     }
     @if (c.stage && c.stage.statut !== 'annule' && !afficherEntreprise()) {
