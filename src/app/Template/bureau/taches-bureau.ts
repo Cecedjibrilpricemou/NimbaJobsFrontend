@@ -1,5 +1,5 @@
 import { Component, inject, input, LOCALE_ID, OnInit, output, signal } from '@angular/core';
-import { formatDate } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TPipe } from '../../shared/preferences/traduction';
@@ -76,7 +76,7 @@ export class ListeTaches {
 /** Lot 8.3 : ajout rapide d'une tâche */
 @Component({
   selector: 'app-formulaire-tache',
-  imports: [TPipe, FormsModule],
+  imports: [TPipe, FormsModule, DatePipe],
   template: `
     <form class="ajout" (ngSubmit)="valider()" data-test="formulaire-tache">
       <div class="champ titre">
@@ -87,7 +87,7 @@ export class ListeTaches {
         <label class="visually-hidden" [for]="prefixe() + '-assigne'">{{ 'Pour qui' | t }}</label>
         <select [id]="prefixe() + '-assigne'" name="assigne" class="form-select" [(ngModel)]="assigneId">
           <option [ngValue]="null">{{ 'Personne pour le moment' | t }}</option>
-          @for (m of equipe(); track m.id) { <option [ngValue]="m.id">{{ m.nom }}</option> }
+          @for (m of equipe(); track m.id) { <option [ngValue]="m.id">{{ m.nom }} @if (m.absent_jusqu_au) { ({{ 'en absence jusqu\\'au {d}' | t: { d: (m.absent_jusqu_au | date: 'd MMM') } }}) }</option> }
         </select>
       </div>
       <div class="champ">

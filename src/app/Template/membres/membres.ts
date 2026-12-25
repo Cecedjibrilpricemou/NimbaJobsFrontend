@@ -2,7 +2,7 @@ import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ListeMembres, Membre, MembreService, RoleMembre } from '../../services/membre/membre-service';
+import { ListeMembres, Membre, MembreService, Passation, RoleMembre } from '../../services/membre/membre-service';
 import { RolesEntreprise } from './roles-entreprise';
 import { NotificationService } from '../../services/notification/notification-service';
 import { AuthService } from '../../services/Auth/auth-service';
@@ -38,6 +38,12 @@ export class Membres implements OnInit {
   readonly envoi = signal(false);
   readonly enCours = signal<number | null>(null);
   readonly aRetirer = signal<Membre | null>(null);
+  /** Lot 9 : passation des dossiers en cours et des tâches à faire avant le retrait */
+  readonly passation = signal<Passation | null>(null);
+  readonly chargementPassation = signal(false);
+  readonly reprendrePar = signal<number | null>(null);
+  readonly erreurPassation = signal<string | null>(null);
+  readonly aReprendre = computed(() => { const p = this.passation()?.a_reprendre; return p ? p.dossiers + p.taches : 0; });
   readonly afficherRetires = signal(false);
 
   readonly email = signal('');
@@ -101,10 +107,45 @@ export class Membres implements OnInit {
     this.executer(m.id, this.service.lectureSeule(m.id, !m.lecture_seule));
   }
 
+  demanderRetrait(m: Membre): void {
+    this.aRetirer.set(m);
+    this.passation.set(null);
+    this.reprendrePar.set(null);
+    this.erreurPassation.set(null);
+    if (m.statut === 'actif') this.chargerPassation(m.id);
+  }
+
+  private chargerPassation(id: number): void {
+    this.chargementPassation.set(true);
+    this.service.passation(id).subscribe({
+      next: (p) => { this.chargementPassation.set(false); this.passation.set(p); },
+      error: () => this.chargementPassation.set(false),
+    });
+  }
+
+  fermerRetrait(): void {
+    this.aRetirer.set(null);
+    this.passation.set(null);
+  }
+
   retirer(): void {
     const m = this.aRetirer();
-    if (!m) return;
-    this.executer(m.id, this.service.retirer(m.id), () => this.aRetirer.set(null));
+    if (!m || this.chargementPassation()) return;
+    if (this.aReprendre() > 0 && !this.reprendrePar()) {
+      this.erreurPassation.set('Choisissez qui reprend ses dossiers et ses tâches.');
+      return;
+    }
+    this.enCours.set(m.id);
+    this.service.retirer(m.id, this.reprendrePar()).subscribe({
+      next: (r) => { this.enCours.set(null); this.donnees.set(r); this.notifications.succes(r.message); this.fermerRetrait(); },
+      error: (e) => {
+        this.enCours.set(null);
+        // Du travail lui a été confié entre-temps : on recharge et on demande qui reprend
+        if (e?.error?.code === 'passation_requise') { this.erreurPassation.set(messageErreurApi(e, '')); this.chargerPassation(m.id); return; }
+        this.notifications.erreur(messageErreurApi(e, 'L’action n’a pas pu être enregistrée.'));
+        this.fermerRetrait();
+      },
+    });
   }
 
   messageRetrait(): string {

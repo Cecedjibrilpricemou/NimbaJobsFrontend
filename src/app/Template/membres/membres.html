@@ -89,7 +89,7 @@
               {{ (m.lecture_seule ? 'Rendre les droits' : 'Passer en lecture seule') | t }}</button>
             }
             @if (m.statut !== 'retire') {
-            <button type="button" class="btn btn-light border btn-sm text-danger" [disabled]="enCours() === m.id" (click)="aRetirer.set(m)">
+            <button type="button" class="btn btn-light border btn-sm text-danger" [disabled]="enCours() === m.id" (click)="demanderRetrait(m)">
               {{ (m.statut === 'actif' ? 'Retirer' : 'Annuler l\'invitation') | t }}</button>
             }
             }
@@ -108,4 +108,19 @@
 
 <app-confirmation [ouvert]="!!aRetirer()" [titre]="aRetirer()?.statut === 'actif' ? 'Retirer ce membre ?' : 'Annuler l\'invitation ?'"
   [message]="messageRetrait()" [libelleConfirmer]="aRetirer()?.statut === 'actif' ? 'Retirer' : 'Annuler l\'invitation'" [danger]="true"
-  [enCours]="enCours() === aRetirer()?.id" (confirmer)="retirer()" (annuler)="aRetirer.set(null)" />
+  [enCours]="enCours() === aRetirer()?.id || chargementPassation()" (confirmer)="retirer()" (annuler)="fermerRetrait()">
+  @if (aReprendre() > 0) {
+  <div class="passation mb-4" data-test="passation">
+    <p class="mb-2">{{ 'Encore en charge : {d} dossiers en cours et {n} tâches à faire.' | t: { d: passation()!.a_reprendre.dossiers, n: passation()!.a_reprendre.taches } }}</p>
+    <label for="reprendre-par" class="form-label fw-semibold">{{ 'Qui reprend ses dossiers et ses tâches ?' | t }}</label>
+    <select id="reprendre-par" class="form-select" [value]="reprendrePar() ?? ''" (change)="reprendrePar.set(+$any($event.target).value || null); erreurPassation.set(null)"
+      [attr.aria-invalid]="erreurPassation() ? true : null" [attr.aria-describedby]="erreurPassation() ? 'erreur-passation' : null">
+      <option value="">{{ 'Choisir une personne' | t }}</option>
+      @for (p of passation()!.equipe; track p.id) {
+      <option [value]="p.id">{{ p.nom }} ({{ p.role | t }})@if (p.absent_jusqu_au) { {{ 'en absence jusqu\'au {d}' | t: { d: (p.absent_jusqu_au | date: 'd MMM') } }} }</option>
+      }
+    </select>
+    @if (erreurPassation()) { <p id="erreur-passation" class="text-danger small mt-1 mb-0" role="alert">{{ erreurPassation()! | t }}</p> }
+  </div>
+  }
+</app-confirmation>

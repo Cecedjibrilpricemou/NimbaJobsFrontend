@@ -20,7 +20,61 @@ export interface ClientBureau {
   created_at?: string;
 }
 
-export interface MembreEquipe { id: number; nom: string; role: string }
+/** absent_jusqu_au : lot 9, date de retour quand la personne est absente aujourd'hui */
+export interface MembreEquipe { id: number; nom: string; role: string; absent_jusqu_au?: string | null }
+
+/** Lot 9 : absences et tableau du patron */
+export interface AbsenceBureau {
+  id: number;
+  personne: { id: number; nom: string };
+  du: string;
+  au: string;
+  motif: string;
+  note: string | null;
+  remplacant: { id: number; nom: string } | null;
+  en_cours: boolean;
+  passee: boolean;
+}
+
+export interface ReponseAbsences {
+  absences: AbsenceBureau[];
+  motifs: Record<string, string>;
+  equipe: MembreEquipe[];
+  moi: number;
+  pour_tous: boolean;
+}
+
+export interface SaisieAbsence {
+  user_id?: number;
+  du: string;
+  au: string;
+  motif: string;
+  note?: string | null;
+  remplacant_id?: number | null;
+}
+
+export interface PersonneTableau {
+  id: number;
+  nom: string;
+  role: string;
+  dossiers_en_cours: number;
+  dossiers_en_retard: number;
+  taches_a_faire: number;
+  taches_en_retard: number;
+  clients_seul: number;
+  part: number;
+  absence: { du: string; au: string; remplacant: string | null } | null;
+}
+
+export interface TableauBureau {
+  totaux: {
+    dossiers_en_cours: number; dossiers_en_retard: number; dossiers_sans_responsable: number;
+    taches_a_faire: number; taches_en_retard: number; taches_sans_personne: number;
+    clients: number; absents_aujourdhui: number;
+  };
+  personnes: PersonneTableau[];
+  dependance: { score: number | null; niveau: 'seul' | 'peu' | 'faible' | 'moyen' | 'fort'; personne: { id: number; nom: string } | null; clients_seul: number };
+}
 
 export interface DossierBureau {
   id: number;
@@ -284,6 +338,23 @@ export class BureauService {
 
   supprimerModele(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.api}/modeles/${id}`);
+  }
+
+  // Lot 9 : absences et tableau du patron
+  absences(): Observable<ReponseAbsences> {
+    return this.http.get<ReponseAbsences>(`${this.api}/absences`);
+  }
+
+  declarerAbsence(saisie: SaisieAbsence): Observable<{ message: string; absence: AbsenceBureau }> {
+    return this.http.post<{ message: string; absence: AbsenceBureau }>(`${this.api}/absences`, saisie);
+  }
+
+  annulerAbsence(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.api}/absences/${id}`);
+  }
+
+  tableau(): Observable<TableauBureau> {
+    return this.http.get<TableauBureau>(`${this.api}/tableau`);
   }
 
   // Page publique du client (sans connexion)
