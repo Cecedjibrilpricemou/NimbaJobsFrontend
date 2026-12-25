@@ -67,7 +67,9 @@ export class OffrePublique implements OnInit {
   readonly petitBoulot = computed(() => this.offre()?.type === 'petit_boulot');
   readonly categorie = computed(() => infoCategorie(this.offre()?.categorie));
   readonly couverture = computed(() => libellesCouverture(this.offre()?.couverture));
-  readonly ouverte = computed(() => !!this.offre() && this.offre()!.statut !== 'expire');
+  /** Lot 2 premium : fermée si l'offre est expirée ou si les candidatures sont closes (date limite, clôture) */
+  readonly ouverte = computed(() => !!this.offre() && this.offre()!.statut !== 'expire' && !this.offre()!.candidatures_closes);
+  readonly expiree = computed(() => this.offre()?.statut === 'expire');
   /** Seuls les candidats (ou visiteurs) postulent ; une entreprise ou l'admin consulte. */
   readonly peutPostuler = computed(() => !['entreprise', 'admin'].includes(this.auth.session()?.role ?? ''));
   /** Lot 2 : offre qui se postule sur le site de l'organisme (lien externe en https) */
@@ -180,7 +182,7 @@ export class OffrePublique implements OnInit {
   private referencer(offre: OffreModel): void {
     const entreprise = offre.entreprise_nom || offre.entreprise?.nom_entreprise || '';
     const lieu = lieuOffre(offre);
-    const ouverte = offre.statut !== 'expire';
+    const ouverte = offre.statut !== 'expire' && !offre.candidatures_closes;
     this.seo.definir(
       {
         titre: `${offre.titre} — ${entreprise}`,

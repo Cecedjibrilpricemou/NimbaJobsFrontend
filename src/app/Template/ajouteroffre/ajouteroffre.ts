@@ -15,6 +15,14 @@ function datesCoherentes(groupe: AbstractControl): ValidationErrors | null {
   return debut && fin && fin < debut ? { datesIncoherentes: true } : null;
 }
 
+/** Lot 2 premium : la date limite de candidature ne peut pas dépasser la date de fin (même règle que l'API). */
+function limiteCoherente(groupe: AbstractControl): ValidationErrors | null {
+  if (groupe.get('type')?.value === 'bourse') return null;
+  const limite = groupe.get('date_limite_candidature')?.value;
+  const fin = groupe.get('date_fin')?.value;
+  return limite && fin && limite > fin ? { limiteApresFin: true } : null;
+}
+
 /** Lot Confiance : le haut de la fourchette ne peut pas être inférieur au bas (même règle que l'API). */
 function fourchetteCoherente(groupe: AbstractControl): ValidationErrors | null {
   if (groupe.get('remuneration')?.value !== 'montant') return null;
@@ -104,13 +112,15 @@ export class Ajouteroffre implements OnInit {
       salaire_periode: ['mois'],
       date_debut: ['', Validators.required],
       date_fin: ['', Validators.required],
+      /** Lot 2 premium : facultative ; à défaut, la date de début */
+      date_limite_candidature: [''],
       description: ['', [Validators.required, Validators.minLength(this.DESCRIPTION_MIN)]],
       organisme: ['', Validators.maxLength(150)],
       /** nimba = postuler sur la plateforme ; lien = sur le site de l'organisme */
       mode_candidature: ['nimba' as 'nimba' | 'lien'],
       lien_candidature: ['', [Validators.maxLength(500), Validators.pattern(MOTIF_LIEN_HTTPS)]],
     },
-    { validators: [datesCoherentes, fourchetteCoherente] }
+    { validators: [datesCoherentes, fourchetteCoherente, limiteCoherente] }
   );
 
   /** Un stage parle de "gratification", les autres offres de "salaire". */
@@ -173,7 +183,7 @@ export class Ajouteroffre implements OnInit {
 
   /** Les candidats postulent via un lien externe */
   get parLien(): boolean {
-    // Valeur du champ lui-m�me : celle du formulaire n'est pas encore � jour pendant valueChanges
+    // Valeur du champ lui-même : celle du formulaire n'est pas encore à jour pendant valueChanges
     return this.pourOrganisme() || this.formajoutoffre.controls.mode_candidature.value === 'lien';
   }
 
@@ -236,6 +246,7 @@ export class Ajouteroffre implements OnInit {
           organisme: offre.organisme ?? '',
           lien_candidature: offre.lien_candidature ?? '',
           mode_candidature: offre.lien_candidature ? 'lien' : 'nimba',
+          date_limite_candidature: offre.type === 'bourse' ? '' : (offre.date_limite_candidature ?? '').slice(0, 10),
         } as any, { emitEvent: false });
         // L'admin peut aussi corriger l'offre d'une entreprise : pas d'organisme alors
         this.pourOrganisme.set(this.espaceAdmin && !offre.entreprise_id);
@@ -294,6 +305,8 @@ export class Ajouteroffre implements OnInit {
     valeurs.domaine = valeurs.domaine?.trim() || null;
     valeurs.niveau_requis = valeurs.niveau_requis || null;
     valeurs.experience = valeurs.experience || null;
+    // Lot 2 premium : date limite vide = la date de début ; une bourse utilise sa date de fin
+    valeurs.date_limite_candidature = valeurs.type === 'bourse' ? null : valeurs.date_limite_candidature || null;
     // Lot 2 : lien externe seulement si choisi ; organisme seulement pour l'admin
     valeurs.lien_candidature = this.parLien ? valeurs.lien_candidature.trim() : null;
     delete valeurs.mode_candidature;

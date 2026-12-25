@@ -41,6 +41,14 @@ export interface OffreModel {
     moderation?: 'publiee' | 'en_verification' | 'retiree';
     date_debut: string;
     date_fin: string;
+    /** Lot 2 premium : date limite choisie (null = la date de début) */
+    date_limite_candidature?: string | null;
+    /** Calculé par l'API : date limite passée, clôture manuelle ou offre terminée */
+    candidatures_closes?: boolean;
+    /** Fin des candidatures (fin de journée de la date limite) ; null pour un petit boulot */
+    limite_candidature?: string | null;
+    /** Clôture manuelle par l'entreprise (définitive) */
+    cloturee_le?: string | null;
     created_at: string;
     updated_at: string;
     /** null pour une offre d'organisme */
@@ -49,6 +57,8 @@ export interface OffreModel {
     /** Présents dans "Mes offres" (espace entreprise) — lot 4 */
     candidatures_count?: number;
     candidatures_en_attente_count?: number;
+    /** Lot 2 premium : candidatures sans réponse depuis plus de 10 jours */
+    candidatures_en_retard_count?: number;
 }
 
 export interface EntrepriseModel {

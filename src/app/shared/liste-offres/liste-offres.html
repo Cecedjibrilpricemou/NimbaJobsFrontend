@@ -128,7 +128,7 @@
         }
       </ul>
       <p class="description-offre">{{ offre.description }}</p>
-      @if (offre.statut === 'expire') {
+      @if (offre.statut === 'expire' || offre.candidatures_closes) {
       <span class="btn btn-ferme w-100 mt-auto" aria-disabled="true">{{ 'Candidatures closes' | t }}</span>
       } @else {
       <span class="btn btn-foret w-100 mt-auto" aria-hidden="true">{{ 'Voir l\'offre' | t }}</span>

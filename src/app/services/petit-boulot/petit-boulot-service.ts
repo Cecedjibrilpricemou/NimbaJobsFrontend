@@ -39,7 +39,7 @@ export interface MonPetitBoulot extends Omit<SaisiePetitBoulot, 'salaire'> {
 /** Lot A3.3 : une réponse à mon petit boulot */
 export interface ReponseRecue {
   id: number;
-  status: 'en_attente' | 'vue' | 'retenue' | 'refusee' | 'terminee' | 'annulee';
+  status: 'en_attente' | 'vue' | 'retenue' | 'refusee' | 'terminee' | 'annulee' | 'cloturee';
   message: string;
   a_cv: boolean;
   /** Prénom + initiale avant « Retenir », nom complet ensuite */

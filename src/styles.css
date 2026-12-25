@@ -203,6 +203,14 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .badge-refusee   { background: var(--nj-danger-fond); color: var(--nj-danger); }
 .badge-vue       { background: var(--nj-info-fond); color: var(--nj-info); }
 .badge-entretien { background: var(--gs-teinte); color: var(--gs-primaire-texte); }
+/* Lot 2 premium : candidature sans réponse depuis plus de 10 jours */
+.badge-retard    { background: var(--nj-danger-fond); color: var(--nj-danger); white-space: normal; }
+/* Lot 2 premium : fin des candidatures d'une offre (« Mes offres ») */
+.limite-candidature { font-size: .8rem; margin-top: .2rem; }
+/* Lot 2 premium : bandeau du tableau de bord entreprise */
+.alerte-retard { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .9rem 1.1rem; border-radius: 12px;
+                 background: var(--nj-danger-fond); color: var(--gs-texte); }
+.alerte-retard > i { font-size: 1.4rem; color: var(--nj-danger); }
 
 /* État vide (aucune donnée) */
 .gs-vide { text-align: center; padding: 2.5rem 1rem; color: var(--gs-texte-doux); }

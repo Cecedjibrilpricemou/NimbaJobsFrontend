@@ -37,11 +37,11 @@
           <a [routerLink]="[baseOffre, offre()!.id]" class="lien-detail">{{ 'Relire l\'offre complète' | t }}</a>
         </section>
 
-        @if (offre()!.statut === 'expire') {
-        <!-- Offre expirée : formulaire masqué (l'API refuserait aussi) -->
+        @if (offre()!.statut === 'expire' || offre()!.candidatures_closes) {
+        <!-- Offre expirée ou candidatures closes (lot 2 premium) : formulaire masqué (l'API refuserait aussi) -->
         <div class="gs-carte gs-vide">
           <i class="ri-calendar-close-line" style="color: var(--gs-avertissement)"></i>
-          <p class="mb-3">{{ 'Cette offre est expirée, les candidatures sont closes.' | t }}</p>
+          <p class="mb-3">{{ (offre()!.statut === 'expire' ? 'Cette offre est expirée, les candidatures sont closes.' : 'La date limite est passée, les candidatures sont closes.') | t }}</p>
           <a [routerLink]="lienListe" [fragment]="fragmentListe" class="btn btn-primary">{{ 'Voir d\'autres offres' | t }}</a>
         </div>
         } @else {

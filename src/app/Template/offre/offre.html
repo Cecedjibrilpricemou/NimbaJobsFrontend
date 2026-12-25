@@ -61,7 +61,16 @@
               <i class="ri-map-pin-line"></i> {{ o | lieuOffre }} · {{ o.duree }}
             </div>
           </td>
-          <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</td>
+          <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}
+            <!-- Lot 2 premium : fin des candidatures -->
+            @if (o.cloturee_le) {
+            <div class="limite-candidature"><i class="ri-lock-line" aria-hidden="true"></i> {{ 'Candidatures clôturées le' | t }} {{ o.cloturee_le | date: 'dd/MM/yyyy' }}</div>
+            } @else if (o.candidatures_closes) {
+            <div class="limite-candidature"><i class="ri-lock-line" aria-hidden="true"></i> {{ 'Candidatures closes' | t }}</div>
+            } @else if (o.limite_candidature) {
+            <div class="limite-candidature"><i class="ri-time-line" aria-hidden="true"></i> {{ 'Candidatures jusqu\'au' | t }} {{ o.limite_candidature | date: 'dd/MM/yyyy' }}</div>
+            }
+          </td>
           <td>
             @if (o.lien_candidature) {
             <span class="meta"><i class="ri-external-link-line"></i> {{ 'Sur votre site' | t }}</span>
@@ -70,6 +79,10 @@
             }
             @if (o.candidatures_en_attente_count) {
             <span class="badge-statut badge-attente ms-1">{{ o.candidatures_en_attente_count }} nouvelle{{ o.candidatures_en_attente_count > 1 ? 's' : '' }}</span>
+            }
+            @if (o.candidatures_en_retard_count) {
+            <div><span class="badge-statut badge-retard mt-1"><i class="ri-hourglass-line" aria-hidden="true"></i>
+              {{ o.candidatures_en_retard_count }} {{ (o.candidatures_en_retard_count > 1 ? 'attendent depuis plus de 10 jours' : 'attend depuis plus de 10 jours') | t }}</span></div>
             }
           </td>
           <td><span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle | t }}</span>
@@ -82,6 +95,10 @@
               <i class="ri-share-line"></i></a>
             <a class="gs-btn-action" [routerLink]="['../modification', o.id]" [title]="'Modifier' | t" [aria-label]="'Modifier l\'offre' | t">
               <i class="ri-edit-line"></i></a>
+            @if (peutCloturer(o)) {
+            <button type="button" class="gs-btn-action" [title]="'Clôturer les candidatures' | t" [aria-label]="'Clôturer les candidatures' | t" (click)="aCloturer.set(o)">
+              <i class="ri-lock-line"></i></button>
+            }
             <button type="button" class="gs-btn-action danger" [title]="'Supprimer' | t" [aria-label]="'Supprimer l\'offre' | t" (click)="aSupprimer.set(o)">
               <i class="ri-delete-bin-6-line"></i></button>
           </td>
@@ -94,6 +111,12 @@
 </div>
 
 <app-confirmation [ouvert]="!!aSupprimer()" titre="Supprimer cette offre ?"
-  [message]="'« ' + (aSupprimer()?.titre ?? '') + ' » et toutes ses candidatures (CV compris) seront définitivement supprimées.'"
+  [message]="'« ' + (aSupprimer()?.titre ?? '') + ' » et toutes ses candidatures (CV compris) seront définitivement supprimées. Les candidats qui attendent une réponse seront prévenus par email.'"
   libelleConfirmer="Supprimer" [danger]="true" [enCours]="suppression()"
   (confirmer)="supprimer()" (annuler)="aSupprimer.set(null)" />
+
+<!-- Lot 2 premium : clôture définitive ; 7 jours pour répondre, puis réponse automatique -->
+<app-confirmation [ouvert]="!!aCloturer()" titre="Clôturer les candidatures ?"
+  message="Plus personne ne pourra postuler à cette offre, et vous ne pourrez pas la rouvrir. Vous aurez 7 jours pour répondre aux candidats en attente : ensuite, ils recevront une réponse automatique."
+  libelleConfirmer="Clôturer les candidatures" [enCours]="cloture()"
+  (confirmer)="cloturer()" (annuler)="aCloturer.set(null)" />

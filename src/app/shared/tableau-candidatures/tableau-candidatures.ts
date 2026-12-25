@@ -124,7 +124,7 @@ export class TableauCandidatures {
 
   /** Une acceptation ne se refuse plus : on l'annule (motif obligatoire) ; une annulation est définitive */
   peutRefuser(c: CandidatureModel): boolean {
-    return !['refusee', 'acceptee', 'annulee'].includes(c.status);
+    return !['refusee', 'acceptee', 'annulee', 'cloturee'].includes(c.status);
   }
 
   get decisionValide(): boolean {

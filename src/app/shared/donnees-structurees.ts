@@ -43,7 +43,9 @@ export function jobPosting(o: OffreModel, origine: string): object {
     description: descriptionHtml(o.description),
     identifier: { '@type': 'PropertyValue', name: nom, value: String(o.id) },
     datePosted: (o.created_at ?? '').slice(0, 10) || undefined,
-    validThrough: o.date_fin ? `${o.date_fin}T23:59:59` : undefined,
+    // Lot 2 premium : fin des candidatures (date limite), sinon fin de l'offre
+    validThrough: o.limite_candidature ? `${o.limite_candidature.slice(0, 10)}T23:59:59`
+      : o.date_fin ? `${o.date_fin}T23:59:59` : undefined,
     employmentType: CONTRATS[o.type] ?? 'OTHER',
     // Lot 2 : une offre à lien externe se postule sur le site de l'organisme
     directApply: !o.lien_candidature && !!entreprise,

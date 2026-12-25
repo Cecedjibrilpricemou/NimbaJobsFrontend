@@ -46,6 +46,11 @@
             @if (c.status === 'entretien' && c.date_entretien) {
             <div class="meta mt-1 text-nowrap"><i class="ri-calendar-event-line"></i> {{ c.date_entretien | date: 'dd/MM à HH:mm' }}</div>
             }
+            <!-- Lot 2 premium : depuis quand le candidat attend une réponse (rouge à partir de 10 jours) -->
+            @if (c.en_attente_depuis) {
+            <div class="mt-1"><span [class]="'badge-statut ' + (c.en_attente_depuis >= 10 ? 'badge-retard' : 'badge-attente')">
+              <i class="ri-hourglass-line" aria-hidden="true"></i> {{ 'En attente depuis' | t }} {{ c.en_attente_depuis }} {{ (c.en_attente_depuis > 1 ? 'jours' : 'jour') | t }}</span></div>
+            }
           </td>
           <td class="text-end text-nowrap actions">
             <button type="button" class="gs-btn-action" [title]="'Ouvrir le dossier' | t" [aria-label]="'Ouvrir le dossier du candidat' | t"
@@ -61,7 +66,7 @@
             @if (c.status === 'acceptee') {
             <button type="button" class="gs-btn-action danger" [title]="'Annuler l\'acceptation' | t" [aria-label]="'Annuler l\'acceptation' | t"
               (click)="ouvrirDossier(c, 'annuler')"><i class="ri-arrow-go-back-line"></i></button>
-            } @else if (c.status !== 'annulee') {
+            } @else if (c.status !== 'annulee' && c.status !== 'cloturee') {
             @if (entretienPasse(c)) {
             <button type="button" class="gs-btn-action succes" [title]="'Accepter' | t" [aria-label]="'Accepter la candidature' | t"
               (click)="ouvrirDossier(c, 'acceptee')"><i class="ri-check-line"></i></button>
@@ -206,7 +211,7 @@
     }
     @if (c.status === 'acceptee') {
     <button type="button" class="btn btn-outline-danger" (click)="choisirDecision('annuler')"><i class="ri-arrow-go-back-line me-1"></i>{{ 'Annuler l\'acceptation' | t }}</button>
-    } @else if (c.status !== 'annulee') {
+    } @else if (c.status !== 'annulee' && c.status !== 'cloturee') {
     @if (entretienPasse(c)) {
     <button type="button" class="btn btn-success" (click)="choisirDecision('acceptee')"><i class="ri-check-line me-1"></i>{{ 'Accepter' | t }}</button>
     } @else {

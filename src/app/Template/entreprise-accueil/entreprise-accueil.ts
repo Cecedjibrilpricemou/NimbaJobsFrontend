@@ -41,6 +41,8 @@ export class EntrepriseAccueil implements OnInit {
       // Priorité 2 : "à traiter" = reçue ou seulement consultée (pas encore d'entretien ni de décision)
       enAttente: c.filter((x) => x.status === 'en_attente' || x.status === 'vue').length,
       acceptees: c.filter((x) => x.status === 'acceptee').length,
+      // Lot 2 premium : candidatures sans réponse depuis plus de 10 jours (calculé par l'API, offre par offre)
+      enRetard: this.offres().reduce((total, o) => total + (o.candidatures_en_retard_count ?? 0), 0),
     };
   });
 
