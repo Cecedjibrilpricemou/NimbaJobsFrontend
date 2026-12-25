@@ -2,7 +2,8 @@ import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ListeMembres, Membre, MembreService } from '../../services/membre/membre-service';
+import { ListeMembres, Membre, MembreService, RoleMembre } from '../../services/membre/membre-service';
+import { RolesEntreprise } from './roles-entreprise';
 import { NotificationService } from '../../services/notification/notification-service';
 import { AuthService } from '../../services/Auth/auth-service';
 import { Confirmation } from '../../shared/confirmation/confirmation';
@@ -22,7 +23,7 @@ const STATUTS: Record<string, { libelle: string; badge: string }> = {
  */
 @Component({
   selector: 'app-membres',
-  imports: [TPipe, DatePipe, RouterLink, Confirmation],
+  imports: [TPipe, DatePipe, RouterLink, Confirmation, RolesEntreprise],
   templateUrl: './membres.html',
   styleUrl: './membres.css',
 })
@@ -43,11 +44,16 @@ export class Membres implements OnInit {
   readonly prenom = signal('');
   readonly nom = signal('');
   readonly role = signal('recruteur');
+  /** Rôle envoyé : le choix, ou à défaut le premier rôle que la personne connectée peut donner */
+  readonly roleInvitation = computed(() => {
+    const roles = this.donnees()?.roles ?? [];
+    return (roles.find((r) => r.valeur === this.role() && this.peutDonner(r)) ?? roles.find((r) => this.peutDonner(r)))?.valeur ?? '';
+  });
 
   readonly placesPleines = computed(() => !!this.donnees() && this.donnees()!.places_utilisees >= this.donnees()!.limite);
   readonly visibles = computed(() => (this.donnees()?.membres ?? []).filter((m) => this.afficherRetires() || m.statut !== 'retire'));
   readonly nombreRetires = computed(() => (this.donnees()?.membres ?? []).filter((m) => m.statut === 'retire').length);
-  readonly formulaireValide = computed(() => /^\S+@\S+\.\S+$/.test(this.email().trim()) && !!this.prenom().trim() && !!this.nom().trim());
+  readonly formulaireValide = computed(() => /^\S+@\S+\.\S+$/.test(this.email().trim()) && !!this.prenom().trim() && !!this.nom().trim() && !!this.roleInvitation());
 
   ngOnInit(): void {
     this.service.liste().subscribe({
@@ -56,8 +62,11 @@ export class Membres implements OnInit {
     });
   }
 
-  libellePermission(cle: string): string {
-    return this.donnees()?.permissions.find((p) => p.valeur === cle)?.libelle ?? cle;
+  /** Lot 4.2 : on ne donne pas plus de droits que les siens ; « abonnement » : propriétaire seulement */
+  peutDonner(r: RoleMembre): boolean {
+    const d = this.auth.droits();
+    if (!d || d.proprietaire) return true;
+    return r.permissions.every((p) => p !== 'abonnement' && d.permissions.includes(p as never));
   }
 
   /** Le compte connecté (on ne peut ni changer son propre rôle, ni se retirer) */
@@ -68,7 +77,7 @@ export class Membres implements OnInit {
   inviter(): void {
     if (!this.formulaireValide() || this.envoi()) return;
     this.envoi.set(true);
-    this.service.inviter({ email: this.email().trim(), prenom: this.prenom().trim(), nom: this.nom().trim(), role: this.role() }).subscribe({
+    this.service.inviter({ email: this.email().trim(), prenom: this.prenom().trim(), nom: this.nom().trim(), role: this.roleInvitation() }).subscribe({
       next: (r) => {
         this.envoi.set(false);
         this.donnees.set(r);

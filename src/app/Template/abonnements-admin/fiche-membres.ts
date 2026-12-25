@@ -53,6 +53,17 @@ const STATUTS: Record<string, string> = {
         }
       </ul>
       }
+      @if (rolesPerso(d).length) {
+      <details class="mt-3" data-test="roles-admin">
+        <summary>{{ 'Rôles personnalisés' | t }} ({{ rolesPerso(d).length }})</summary>
+        <ul class="membres mt-2">
+          @for (r of rolesPerso(d); track r.valeur) {
+          <li><div><strong>{{ r.libelle }}</strong> <span class="petit">· {{ r.utilise_par }} {{ 'personne(s)' | t }}</span>
+            <small class="petit d-block">@for (p of r.permissions; track p; let dernier = $last) { {{ libellePermission(d, p) | t }}{{ dernier ? '.' : ', ' }} }</small></div></li>
+          }
+        </ul>
+      </details>
+      }
       } @else if (erreur()) {
       <p class="petit mb-0">{{ 'Les membres n\\'ont pas pu être chargés.' | t }}</p>
       } @else {
@@ -65,6 +76,7 @@ const STATUTS: Record<string, string> = {
     .encadre { padding: .8rem; border: 1px solid var(--gs-bordure); border-radius: 10px; }
     .membres { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
     .membres li { display: flex; gap: .6rem; align-items: flex-start; padding-bottom: .6rem; border-bottom: 1px solid var(--gs-bordure); }
+    details summary { cursor: pointer; color: var(--nj-lien); font-weight: 700; font-size: .92rem; }
     .membres li:last-child { border-bottom: 0; padding-bottom: 0; }
   `,
 })
@@ -86,6 +98,14 @@ export class FicheMembres implements OnInit {
       next: (d) => this.donnees.set(d),
       error: () => this.erreur.set(true),
     });
+  }
+
+  rolesPerso(d: ListeMembres) {
+    return d.roles.filter((r) => r.personnalise);
+  }
+
+  libellePermission(d: ListeMembres, cle: string): string {
+    return d.permissions.find((p) => p.valeur === cle)?.libelle ?? cle;
   }
 
   statut(m: Membre): string {
