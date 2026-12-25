@@ -18,6 +18,10 @@ const COMPETENCES_MAX = 20;
 const PRESENTATION_MAX = 1500;
 
 import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+import { ExperiencesVerifiees } from '../../shared/competences/experiences-verifiees';
+import { ExperiencesService, ExperienceVerifiee } from '../../services/experiences/experiences-service';
+
+const PRESENTATION_COURTE_MAX = 300;
 
 /**
  * Profil du candidat.
@@ -35,7 +39,7 @@ import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
  */
 @Component({
   selector: 'app-profil',
-  imports: [TPipe, ReactiveFormsModule, MesDonnees, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, MesDonnees, RouterLink, ExperiencesVerifiees],
   templateUrl: './profil.html',
   styleUrl: './profil.css'
 })
@@ -43,11 +47,13 @@ export class Profil implements OnInit {
   private userservice = inject(UserService);
   private notifications = inject(NotificationService);
   private fb = inject(FormBuilder);
+  private experiencesService = inject(ExperiencesService);
 
   readonly chargement = signal(true);
   readonly enregistrement = signal(false);
   readonly TYPES_PROFIL = TYPES_PROFIL;
   readonly PRESENTATION_MAX = PRESENTATION_MAX;
+  readonly PRESENTATION_COURTE_MAX = PRESENTATION_COURTE_MAX;
 
   readonly PAYS = PAYS;
   readonly NIVEAUX_ETUDIANT = NIVEAUX_ETUDIANT;
@@ -82,7 +88,16 @@ export class Profil implements OnInit {
     ville: ['', Validators.maxLength(100)],
     disponibilite: ['', Validators.maxLength(100)],
     presentation: ['', Validators.maxLength(PRESENTATION_MAX)],
+    // Lot 7.1 : profil métier, sans CV
+    metier: ['', Validators.maxLength(80)],
+    annees_experience: [null as number | null, [Validators.min(0), Validators.max(60)]],
+    quartier: ['', Validators.maxLength(100)],
+    presentation_courte: ['', Validators.maxLength(PRESENTATION_COURTE_MAX)],
   });
+
+  /** Lot 7.1 : expériences vérifiées (le candidat peut seulement les masquer) */
+  readonly experiences = signal<ExperienceVerifiee[]>([]);
+  readonly experienceEnCours = signal<number | null>(null);
 
   /** Compétences : liste d'étiquettes (hors FormGroup, plus simple à manipuler) */
   readonly competences = signal<string[]>([]);
@@ -122,6 +137,22 @@ export class Profil implements OnInit {
         this.chargement.set(false);
       },
       error: () => this.chargement.set(false)
+    });
+    this.experiencesService.mes().subscribe({ next: (r) => this.experiences.set(r.experiences ?? []), error: () => {} });
+  }
+
+  basculerExperience(e: ExperienceVerifiee): void {
+    this.experienceEnCours.set(e.id);
+    this.experiencesService.masquer(e.id, !e.masquee).subscribe({
+      next: (r) => {
+        this.experienceEnCours.set(null);
+        this.experiences.update((l) => l.map((x) => (x.id === e.id ? r.experience : x)));
+        this.notifications.succes(r.message);
+      },
+      error: (err) => {
+        this.experienceEnCours.set(null);
+        this.notifications.erreur(messageErreurApi(err, "Le changement n'a pas pu être enregistré."));
+      },
     });
   }
 
@@ -218,6 +249,7 @@ export class Profil implements OnInit {
       Object.entries(this.profilForm.value).map(([cle, v]) => [cle, v === '' ? null : v])
     );
     if (valeurs['annee_diplome']) valeurs['annee_diplome'] = Number(valeurs['annee_diplome']);
+    if (valeurs['annees_experience'] !== null && valeurs['annees_experience'] !== undefined) valeurs['annees_experience'] = Number(valeurs['annees_experience']);
     valeurs['competences'] = this.competences();
 
     this.enregistrement.set(true);

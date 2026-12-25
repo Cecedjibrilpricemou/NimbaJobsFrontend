@@ -1,6 +1,7 @@
 import { TPipe } from '../preferences/traduction';
 import { Component, computed, inject, input, model, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ExperiencesVerifiees } from '../competences/experiences-verifiees';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CandidatureModel, ModeEntretien } from '../../models/candidature/candidature-model';
@@ -44,7 +45,7 @@ type CleColonne = (typeof COLONNES)[number]['cle'];
  */
 @Component({
   selector: 'app-tableau-candidatures',
-  imports: [TPipe, DatePipe, FormsModule, RouterLink],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, ExperiencesVerifiees],
   templateUrl: './tableau-candidatures.html',
   styleUrl: './tableau-candidatures.css',
 })

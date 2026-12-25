@@ -237,6 +237,7 @@
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-eval">
       <h5 class="section-form" id="titre-eval"><i class="ri-award-line"></i> {{ 'Fin de contrat' | t }}</h5>
       <p class="mb-0">{{ 'Contrat terminé le' | t }} {{ d.date_fin_effective | date: 'd MMMM y' }}{{ '. Le' | t }} {{ L()?.attestation }} {{ 'est disponible.' | t }}</p>
+      @if (d.competences_confirmees?.length) { <app-competences-confirmees [competences]="d.competences_confirmees!" /> }
     </section>
     } @else if (d.statut === 'evalue' && d.evaluation) {
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-eval">
@@ -252,6 +253,7 @@
       <p class="texte mb-2"><strong>{{ 'Appréciation :' | t }}</strong> {{ d.evaluation.appreciation }}</p>
       <p class="mb-0">@if (d.evaluation.recommande) { <i class="ri-thumb-up-line text-success"></i> {{ 'L\'entreprise recommande ce / cette' | t }} {{ L()?.personne }}. }
         @else { <i class="ri-information-line"></i> {{ 'L\'entreprise ne se prononce pas sur une recommandation.' | t }} }</p>
+      @if (d.competences_confirmees?.length) { <app-competences-confirmees [competences]="d.competences_confirmees!" /> }
     </section>
     } @else if (entreprise() && d.statut === 'en_cours') {
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-eval">
@@ -290,6 +292,7 @@
           </div>
         </fieldset>
         }
+        <app-choix-competences [proposees]="d.competences_proposees ?? []" [max]="5" [(valeur)]="competencesChoisies" />
         <button type="submit" class="btn btn-primary mt-2" [disabled]="enCours() === 'evaluation'">
           @if (enCours() === 'evaluation') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-award-line me-1"></i> }
           {{ nature() === 'emploi' ? 'Clore le contrat et délivrer le certificat' : 'Valider l’évaluation et délivrer l’attestation' }}

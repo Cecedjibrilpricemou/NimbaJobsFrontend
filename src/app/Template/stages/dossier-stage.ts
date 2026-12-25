@@ -11,6 +11,8 @@ import { infoTypeOffre } from '../../shared/type-offre';
 import { DEVISES, libelleDevise } from '../../shared/lieu-offre';
 import { AvisService, STATUTS_AVIS } from '../../services/avis/avis-service';
 import { Etoiles } from '../../shared/etoiles/etoiles';
+import { ChoixCompetences } from '../../shared/competences/choix-competences';
+import { CompetencesConfirmees } from '../../shared/competences/competences-confirmees';
 
 const LIBELLES_CHAMPS: Record<string, string> = {
   type_contrat: 'type de contrat', date_debut: 'date de début', date_fin: 'date de fin', lieu: 'lieu', missions: 'missions',
@@ -26,7 +28,7 @@ const LIBELLES_CHAMPS: Record<string, string> = {
  */
 @Component({
   selector: 'app-dossier-stage',
-  imports: [TPipe, ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, Etoiles],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, Etoiles, ChoixCompetences, CompetencesConfirmees],
   templateUrl: './dossier-stage.html',
   styleUrl: './dossier-stage.css',
 })
@@ -120,6 +122,8 @@ export class DossierStage implements OnInit {
     recommande: [null as boolean | null, Validators.required],
   });
   readonly motif = this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(500)]);
+  /** Lot 7.1 : compétences confirmées à la clôture (facultatif) */
+  readonly competencesChoisies = signal<string[]>([]);
 
   // ----- Point 15 : avis sur l'entreprise
   readonly statutsAvis = STATUTS_AVIS;
@@ -240,8 +244,9 @@ export class DossierStage implements OnInit {
     const v = this.evaluationForm.getRawValue();
     // Emploi : simple fin de contrat, sans grille
     this.action('evaluation', this.stageService.evaluer(this.id, this.nature() === 'emploi'
-      ? { date_fin_effective: v.date_fin_effective }
-      : { date_fin_effective: v.date_fin_effective, notes: v.notes, appreciation: v.appreciation.trim(), recommande: !!v.recommande }));
+      ? { date_fin_effective: v.date_fin_effective, competences: this.competencesChoisies() }
+      : { date_fin_effective: v.date_fin_effective, notes: v.notes, appreciation: v.appreciation.trim(), recommande: !!v.recommande,
+          competences: this.competencesChoisies() }));
   }
 
   telechargerAttestation(): void {
