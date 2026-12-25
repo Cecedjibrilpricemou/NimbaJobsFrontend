@@ -64,6 +64,59 @@ export const LIBELLES_STATUT_DOSSIER: Record<StatutDossier, string> = {
   ouvert: 'Ouvert', en_attente: 'En attente', termine: 'Terminé', archive: 'Archivé',
 };
 
+/** Lot 8.2 : documents privés des dossiers */
+export interface VersionDocument { numero: number; taille: number; par_client: boolean; ajoute_par: string; ajoute_le: string | null }
+
+export interface DocumentBureau {
+  id: number;
+  nom: string;
+  version: number;
+  taille: number;
+  par_client: boolean;
+  ajoute_par: string | null;
+  modifie_le: string | null;
+  corbeille_le: string | null;
+  versions: VersionDocument[];
+  // Corbeille seulement
+  dossier?: { id: number; libelle: string };
+  mis_par?: string | null;
+  taille_totale?: number;
+}
+
+export interface Stockage { utilise: number; limite: number }
+export interface LienDepot { expire_le: string; depots: number; max: number }
+
+export interface ReponseDocuments {
+  documents: DocumentBureau[];
+  stockage: Stockage;
+  lien_depot: LienDepot | null;
+  proprietaire: boolean;
+}
+
+/** Page publique de dépôt (client sans compte) */
+export interface InfosDepot { entreprise: string; client: string | null; expire_le: string; restants: number; formats: string; taille_max_mo: number }
+
+export const EXTENSIONS_DOCUMENT = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx'];
+export const ACCEPT_DOCUMENT = EXTENSIONS_DOCUMENT.map((e) => '.' + e).join(',');
+export const TAILLE_MAX_DOCUMENT = 10 * 1024 * 1024;
+
+/** Erreur à afficher avant l'envoi (format ou taille), sinon null */
+export function refusFichier(f: File): string | null {
+  const ext = (f.name.split('.').pop() ?? '').toLowerCase();
+  if (!EXTENSIONS_DOCUMENT.includes(ext)) return 'Formats acceptés : PDF, JPG, PNG, Word ou Excel.';
+  if (f.size > TAILLE_MAX_DOCUMENT) return 'Le fichier ne doit pas dépasser 10 Mo.';
+  return null;
+}
+
+/** Taille lisible : « 850 Ko », « 2,4 Mo », « 1,2 Go » */
+export function tailleLisible(octets: number): string {
+  const ko = octets / 1024;
+  if (ko < 1024) return `${Math.max(1, Math.round(ko))} Ko`;
+  const mo = ko / 1024;
+  if (mo < 1024) return `${mo.toFixed(mo < 10 ? 1 : 0).replace('.', ',')} Mo`;
+  return `${(mo / 1024).toFixed(1).replace('.', ',')} Go`;
+}
+
 @Injectable({ providedIn: 'root' })
 export class BureauService {
   private http = inject(HttpClient);
@@ -109,5 +162,56 @@ export class BureauService {
 
   supprimerClient(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.api}/clients/${id}`);
+  }
+
+  // Lot 8.2 : documents
+  documents(dossierId: number): Observable<ReponseDocuments> {
+    return this.http.get<ReponseDocuments>(`${this.api}/dossiers/${dossierId}/documents`);
+  }
+
+  ajouterDocument(dossierId: number, fichier: File): Observable<{ message: string; document: DocumentBureau; stockage: Stockage }> {
+    const donnees = new FormData();
+    donnees.append('fichier', fichier);
+    return this.http.post<{ message: string; document: DocumentBureau; stockage: Stockage }>(`${this.api}/dossiers/${dossierId}/documents`, donnees);
+  }
+
+  telechargerDocument(id: number, version?: number): Observable<Blob> {
+    const params = version ? new HttpParams().set('version', version) : undefined;
+    return this.http.get(`${this.api}/documents/${id}/telecharger`, { params, responseType: 'blob' });
+  }
+
+  mettreALaCorbeille(id: number): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.api}/documents/${id}/corbeille`, {});
+  }
+
+  restaurerDocument(id: number): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.api}/documents/${id}/restaurer`, {});
+  }
+
+  supprimerDocument(id: number): Observable<{ message: string; stockage: Stockage }> {
+    return this.http.delete<{ message: string; stockage: Stockage }>(`${this.api}/documents/${id}`);
+  }
+
+  corbeille(): Observable<{ documents: DocumentBureau[]; stockage: Stockage; proprietaire: boolean }> {
+    return this.http.get<{ documents: DocumentBureau[]; stockage: Stockage; proprietaire: boolean }>(`${this.api}/corbeille`);
+  }
+
+  creerLienDepot(dossierId: number): Observable<{ message: string; url: string; lien_depot: LienDepot }> {
+    return this.http.post<{ message: string; url: string; lien_depot: LienDepot }>(`${this.api}/dossiers/${dossierId}/lien-depot`, {});
+  }
+
+  desactiverLienDepot(dossierId: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.api}/dossiers/${dossierId}/lien-depot`);
+  }
+
+  // Page publique du client (sans connexion)
+  infosDepot(jeton: string): Observable<InfosDepot> {
+    return this.http.get<InfosDepot>(`${environment.API_BASE}/public/depot/${jeton}`);
+  }
+
+  deposer(jeton: string, fichier: File): Observable<{ message: string; fichier: { nom: string; taille: number }; restants: number }> {
+    const donnees = new FormData();
+    donnees.append('fichier', fichier);
+    return this.http.post<{ message: string; fichier: { nom: string; taille: number }; restants: number }>(`${environment.API_BASE}/public/depot/${jeton}`, donnees);
   }
 }

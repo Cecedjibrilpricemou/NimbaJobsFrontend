@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TPipe } from '../../shared/preferences/traduction';
 import { DossierBureau, LIBELLES_STATUT_DOSSIER, StatutDossier } from '../../services/bureau/bureau-service';
 
-/** Lot 8.1 : onglets du Bureau (Dossiers, Clients) */
+/** Lot 8.1 : onglets du Bureau (Dossiers, Clients ; Corbeille au lot 8.2) */
 @Component({
   selector: 'app-onglets-bureau',
   imports: [TPipe, RouterLink, RouterLinkActive],
@@ -14,10 +14,12 @@ import { DossierBureau, LIBELLES_STATUT_DOSSIER, StatutDossier } from '../../ser
         [class.actif]="dossiers()" ariaCurrentWhenActive="page"><i class="ri-folder-2-line" aria-hidden="true"></i>{{ 'Dossiers' | t }}</a>
       <a routerLink="/entreprisedashboard/bureau/clients" routerLinkActive="actif" ariaCurrentWhenActive="page"
         ><i class="ri-contacts-book-2-line" aria-hidden="true"></i>{{ 'Clients' | t }}</a>
+      <a routerLink="/entreprisedashboard/bureau/corbeille" routerLinkActive="actif" ariaCurrentWhenActive="page"
+        ><i class="ri-delete-bin-line" aria-hidden="true"></i>{{ 'Corbeille' | t }}</a>
     </nav>
   `,
   styles: `
-    .onglets { display: flex; gap: .3rem; border-bottom: 1px solid var(--nj-bordure); margin-bottom: 1.2rem; }
+    .onglets { display: flex; gap: .3rem; overflow-x: auto; border-bottom: 1px solid var(--nj-bordure); margin-bottom: 1.2rem; }
     a { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem .9rem; color: var(--nj-encre-douce); font-weight: 600;
         text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
     a:hover { color: var(--nj-encre); }

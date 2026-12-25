@@ -30,6 +30,8 @@ export const routes: Routes = [
     { path: 'pro/completer/:jeton', loadComponent: () => import('./pages/completer-dossier/completer-dossier').then(m => m.CompleterDossier) },
     // Lot 4.1 premium : lien d'invitation d'un membre (valable 7 jours)
     { path: 'invitation/:jeton', loadComponent: () => import('./pages/invitation/invitation').then(m => m.InvitationPage) },
+    // Lot 8.2 : lien de dépôt de documents envoyé par une entreprise à son client (7 jours, sans compte)
+    { path: 'depot/:jeton', loadComponent: () => import('./pages/depot/depot').then(m => m.DepotPage) },
     // Double authentification : saisie du code reçu par email après la connexion
     { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
@@ -124,6 +126,7 @@ export const routes: Routes = [
             { path: 'bureau/dossiers/:id', loadComponent: () => import('./Template/bureau/dossier-bureau').then(m => m.DossierBureauPage) },
             { path: 'bureau/clients', loadComponent: () => import('./Template/bureau/clients-bureau').then(m => m.ClientsBureau) },
             { path: 'bureau/clients/:id', loadComponent: () => import('./Template/bureau/client-bureau').then(m => m.ClientBureauPage) },
+            { path: 'bureau/corbeille', loadComponent: () => import('./Template/bureau/corbeille-bureau').then(m => m.CorbeilleBureau) },
             // Lot 5.1 premium : historique d'activité (lecture seule)
             { path: 'historique', loadComponent: () => import('./Template/historique/historique').then(m => m.Historique) },
             // Lot 4.1 premium : membres et rôles
