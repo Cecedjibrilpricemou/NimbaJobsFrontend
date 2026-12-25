@@ -1,0 +1,63 @@
+/* Lot 6.3 : salle de visio (charte NimbaJobs) */
+.visio { max-width: 1180px; margin: 0 auto; padding: 1rem; color: var(--nj-encre); }
+.visio-entete { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+.visio-entete h1 { font-family: var(--nj-police-titre); font-size: 1.5rem; font-weight: 700; margin: 0; }
+.sous-titre { margin: .15rem 0 0; color: var(--nj-encre-douce); }
+.retour { color: var(--nj-lien); font-weight: 600; text-decoration: none; }
+.retour:hover { text-decoration: underline; }
+.sans-enregistrement { margin: 0; padding: .35rem .75rem; border-radius: 999px; background: var(--nj-surface-douce);
+                       border: 1px solid var(--nj-bordure); font-weight: 600; font-size: .9rem; }
+
+.etat { text-align: center; padding: 3rem 1rem; background: var(--nj-surface); border: 1px solid var(--nj-bordure); border-radius: 16px; }
+.etat > i { font-size: 2.2rem; color: var(--nj-lien); }
+.meta { color: var(--nj-encre-douce); }
+
+.scene-et-panneau { display: flex; gap: 1rem; }
+.scene { position: relative; flex: 1; min-height: 320px; aspect-ratio: 16 / 9; max-height: 70vh; border-radius: 16px; overflow: hidden;
+         background: var(--nj-marque); color: var(--nj-sur-marque); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px; }
+.scene ::ng-deep .tuile { position: relative; min-height: 0; background: #000; }
+.scene ::ng-deep .tuile video { width: 100%; height: 100%; object-fit: cover; }
+.scene ::ng-deep .tuile-nom { position: absolute; left: .5rem; bottom: .5rem; padding: .15rem .55rem; border-radius: 8px;
+                              background: rgba(0, 0, 0, .55); color: #fff; font-size: .85rem; }
+.sans-video { display: flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 600; font-size: 1.1rem; }
+.attente { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1rem; z-index: 1; }
+.attente > i { font-size: 2rem; color: var(--nj-or); }
+.attente .meta { color: var(--nj-sur-marque-doux); }
+
+/* Aperçu personnel : plein cadre en préparation, petit coin pendant l'appel */
+.apercu { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); background: #000; }
+.scene.en-appel .apercu { inset: auto .75rem .75rem auto; width: 26%; max-width: 220px; height: auto; aspect-ratio: 4 / 3;
+                          border-radius: 10px; box-shadow: 0 0 0 2px var(--nj-or); z-index: 2; }
+.apercu.eteint { display: none; }
+.apercu-vide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; color: var(--nj-sur-marque-doux); }
+
+.panneau { width: 320px; flex-shrink: 0; background: var(--nj-surface); border: 1px solid var(--nj-bordure); border-radius: 16px; padding: 1rem;
+           display: flex; flex-direction: column; gap: .5rem; max-height: 70vh; overflow: auto; }
+.panneau h2 { font-family: var(--nj-police-titre); font-size: 1.1rem; font-weight: 700; margin: 0; }
+.messages, .notes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .5rem; flex: 1; overflow: auto; }
+.messages li, .notes li { background: var(--nj-surface-douce); border-radius: 10px; padding: .45rem .65rem; white-space: pre-line; overflow-wrap: anywhere; }
+.messages li.moi { background: var(--nj-info-fond); align-self: flex-end; }
+.de { display: block; font-size: .78rem; color: var(--nj-encre-douce); font-weight: 600; }
+
+.avis { margin: .75rem 0 0; padding: .6rem .9rem; border-radius: 10px; background: var(--nj-attente-fond); color: var(--nj-encre); }
+.avis.erreur { background: var(--nj-danger-fond); color: var(--nj-danger); }
+
+.preparation { margin-top: 1rem; padding: 1rem; background: var(--nj-surface); border: 1px solid var(--nj-bordure); border-radius: 16px; }
+.preparation h2 { font-family: var(--nj-police-titre); font-size: 1.1rem; font-weight: 700; }
+.jauge { height: 10px; border-radius: 999px; background: var(--nj-surface-douce); border: 1px solid var(--nj-bordure); overflow: hidden; max-width: 360px; }
+.jauge span { display: block; height: 100%; background: var(--nj-succes); transition: width .08s linear; }
+
+.commandes { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; align-items: center; margin-top: 1rem; }
+.rond { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--nj-bordure); background: var(--nj-surface);
+        color: var(--nj-encre); font-size: 1.25rem; display: inline-flex; align-items: center; justify-content: center; }
+.rond.coupe { background: var(--nj-danger-fond); color: var(--nj-danger); border-color: var(--nj-danger); }
+.rond.actif { border-color: var(--nj-lien); color: var(--nj-lien); box-shadow: inset 0 0 0 1px var(--nj-lien); }
+.rond:focus-visible, .commandes .btn:focus-visible { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
+.pastille { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 999px; background: var(--nj-or);
+            color: var(--nj-sur-or); font-size: .75rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+@media (max-width: 767.98px) {
+  .scene-et-panneau { flex-direction: column; }
+  .scene { aspect-ratio: 3 / 4; max-height: 60vh; }
+  .panneau { width: auto; max-height: 45vh; }
+}

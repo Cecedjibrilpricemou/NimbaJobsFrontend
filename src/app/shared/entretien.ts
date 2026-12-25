@@ -10,6 +10,8 @@ export const MODES_ENTRETIEN: { valeur: ModeEntretien; libelle: string; icone: s
   { valeur: 'sur_place', libelle: 'Sur place', icone: 'ri-map-pin-line' },
   { valeur: 'telephone', libelle: 'Par téléphone', icone: 'ri-phone-line' },
   { valeur: 'lien', libelle: 'En ligne', icone: 'ri-links-line' },
+  // Lot 6.3 : visio sur NimbaJobs (rien à saisir)
+  { valeur: 'visio', libelle: 'Visio NimbaJobs', icone: 'ri-vidicon-line' },
 ];
 
 export const DUREES_ENTRETIEN = [30, 45, 60];
@@ -26,11 +28,14 @@ export function iconeEntretien(c: Pick<CandidatureModel, 'mode_entretien'>): str
 
 /** Adresse, numéro ou lien : ce que la personne doit savoir pour venir */
 export function ouEntretien(c: Pick<CandidatureModel, 'mode_entretien' | 'lieu_entretien' | 'lien_entretien'>): string {
-  return modeEntretien(c) === 'lien' ? c.lien_entretien ?? '' : c.lieu_entretien ?? '';
+  const mode = modeEntretien(c);
+  if (mode === 'visio') return 'Visio NimbaJobs';
+  return mode === 'lien' ? c.lien_entretien ?? '' : c.lieu_entretien ?? '';
 }
 
 /** Message d'erreur du champ selon le mode, ou null si la valeur est correcte */
 export function erreurLieuEntretien(mode: ModeEntretien, valeur: string): string | null {
+  if (mode === 'visio') return null;
   const v = valeur.trim();
   if (!v) return mode === 'lien' ? 'Indiquez le lien de la réunion.' : mode === 'telephone' ? 'Indiquez le numéro à appeler.' : 'Indiquez l\'adresse.';
   if (mode === 'telephone' && !MOTIF_TELEPHONE.test(v)) return 'Le numéro de téléphone n\'est pas valide.';
