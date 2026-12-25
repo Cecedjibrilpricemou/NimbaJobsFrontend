@@ -2758,4 +2758,7 @@ export const EN: Record<string, string> = {
   "Une absence est déjà déclarée sur ces dates.": "An absence is already declared on these dates.",
   "Absence introuvable.": "Absence not found.",
   "Vous ne pouvez annuler que vos propres absences.": "You can only cancel your own absences.",
+  "Économiser les données": "Save data",
+  "Économie de données activée": "Data saving on",
+  "Économie de données : la caméra est coupée au départ. Vous pouvez l'allumer.": "Data saving: the camera starts off. You can turn it on.",
 };

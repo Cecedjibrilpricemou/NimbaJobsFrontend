@@ -1,12 +1,15 @@
 import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule, writeResponseToNodeResponse } from '@angular/ssr/node';
-import express, { Request, Response } from 'express';
-import { join } from 'node:path';
+import express, { NextFunction, Request, Response } from 'express';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, join, normalize, sep } from 'node:path';
+import { brotliCompressSync, constants as zlib, gzipSync } from 'node:zlib';
 
 /**
  * Point 2 — serveur du front (remplace Nginx).
  *  - fichiers statiques (js, css, images) avec cache long ;
  *  - pages publiques rendues côté serveur (voir app.routes.server.ts) ;
- *  - /sitemap.xml (généré par l'API) et /robots.txt.
+ *  - /sitemap.xml (généré par l'API) et /robots.txt ;
+ *  - lot 10 : réponses compressées (brotli ou gzip), beaucoup moins de données sur mobile.
  * Variables : PORT, API_INTERNE (adresse interne de l'API), SITE_URL (adresse publique),
  *   INDEXATION=non en préproduction (robots exclus, aucune page indexée).
  */
@@ -82,23 +85,92 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
   }
 });
 
-// Fichiers avec empreinte (main-XXXX.js…) : cache d'un an ; autres fichiers : 1 h
+// Fichiers avec empreinte (main-XXXX.js…) : cache d'un an ; sw.js : toujours vérifié ; autres fichiers : 1 h
+const EMPREINTE = /-[A-Z0-9]{8}\.(js|css)$/;
+const enteteCache = (chemin: string): string =>
+  EMPREINTE.test(chemin) ? 'public, max-age=31536000, immutable' : chemin.endsWith(`${sep}sw.js`) ? 'no-cache' : 'public, max-age=3600';
+
+/* ----- Lot 10 : compression ----- */
+const COMPRESSIBLES = new Set(['.js', '.mjs', '.css', '.html', '.svg', '.json', '.webmanifest', '.txt', '.xml', '.ico']);
+/** Brotli si le navigateur l'accepte, sinon gzip */
+const encodage = (req: Request): 'br' | 'gzip' | null => {
+  const accepte = String(req.headers['accept-encoding'] ?? '');
+  return /\bbr\b/.test(accepte) ? 'br' : /\bgzip\b/.test(accepte) ? 'gzip' : null;
+};
+const compresser = (contenu: Buffer, enc: 'br' | 'gzip', fort: boolean): Buffer =>
+  enc === 'br'
+    ? brotliCompressSync(contenu, { params: { [zlib.BROTLI_PARAM_QUALITY]: fort ? 11 : 5, [zlib.BROTLI_PARAM_SIZE_HINT]: contenu.length } })
+    : gzipSync(contenu, { level: fort ? 9 : 6 });
+/** Fichiers statiques compressés une seule fois, gardés en mémoire (400 au plus) */
+const dejaCompresses = new Map<string, Buffer>();
+const memoriser = (cle: string, contenu: Buffer): void => {
+  if (dejaCompresses.size >= 400) dejaCompresses.delete(dejaCompresses.keys().next().value!);
+  dejaCompresses.set(cle, contenu);
+};
+
+const servirCompresse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  const enc = encodage(req);
+  const extension = extname(req.path).toLowerCase();
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || !enc || !COMPRESSIBLES.has(extension)) return next();
+  let chemin: string;
+  try {
+    chemin = join(dossierNavigateur, normalize(decodeURIComponent(req.path)));
+  } catch {
+    return next();
+  }
+  if (!chemin.startsWith(dossierNavigateur + sep)) return next();
+  try {
+    const infos = await stat(chemin);
+    if (!infos.isFile() || infos.size > 8_000_000) return next();
+    const cle = `${enc}:${chemin}:${infos.mtimeMs}`;
+    let corps = dejaCompresses.get(cle);
+    if (!corps) {
+      corps = compresser(await readFile(chemin), enc, true);
+      memoriser(cle, corps);
+    }
+    res.type(extension);
+    res.setHeader('Content-Encoding', enc);
+    res.setHeader('Vary', 'Accept-Encoding');
+    res.setHeader('Cache-Control', enteteCache(chemin));
+    res.setHeader('Content-Length', corps.length);
+    res.end(req.method === 'HEAD' ? undefined : corps);
+  } catch {
+    next();
+  }
+};
+// Express 5 n'aime pas les fonctions qui renvoient une promesse (zone.js) : on ne renvoie rien
+app.use((req, res, next) => {
+  servirCompresse(req, res, next).catch(next);
+});
+
 app.use(
   express.static(dossierNavigateur, {
     index: false,
     redirect: false,
     maxAge: '1h',
-    setHeaders: (res, chemin) => {
-      if (/-[A-Z0-9]{8}\.(js|css)$/.test(chemin)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    },
+    setHeaders: (res, chemin) => res.setHeader('Cache-Control', enteteCache(chemin)),
   })
 );
 
 // Toutes les autres adresses : l'application Angular (rendu serveur ou navigateur selon la page)
 app.use((req, res, next) => {
-  angularApp
+  void angularApp
     .handle(req)
-    .then((reponse) => (reponse ? writeResponseToNodeResponse(reponse, res) : next()))
+    .then(async (reponse) => {
+      if (!reponse) return next();
+      // Lot 10 : pages HTML compressées (rendu serveur)
+      const enc = encodage(req);
+      if (!enc || !reponse.body || reponse.headers.has('content-encoding') || !(reponse.headers.get('content-type') ?? '').includes('text/html')) {
+        return writeResponseToNodeResponse(reponse, res);
+      }
+      const corps = compresser(Buffer.from(await reponse.arrayBuffer()), enc, false);
+      reponse.headers.forEach((valeur, nom) => { if (nom !== 'content-length') res.setHeader(nom, valeur); });
+      res.status(reponse.status);
+      res.setHeader('Content-Encoding', enc);
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Length', corps.length);
+      res.end(req.method === 'HEAD' ? undefined : corps);
+    })
     .catch(next);
 });
 

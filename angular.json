@@ -34,6 +34,11 @@
                 "glob": "**/*",
                 "input": "public",
                 "output": "/assets/"
+              },
+              {
+                "glob": "{sw.js,manifest.webmanifest,hors-ligne.html}",
+                "input": "src/pwa",
+                "output": "/"
               }
             ],
             "styles": [

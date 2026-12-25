@@ -101,11 +101,13 @@
         </div>
 
         <!-- Photos d'illustration en arches (modifiables dans Admin > Paramètres > Page d'accueil) -->
+        @if (!economie.actif()) {
         <div class="arches" aria-hidden="true">
           <img class="arche arche-haute" [src]="parametres.photos().accueil_1" alt="" width="720" height="1080" fetchpriority="high">
           <img class="arche" [src]="parametres.photos().accueil_2" alt="" width="720" height="1080">
           <img class="arche" [src]="parametres.photos().accueil_3" alt="" width="720" height="1080">
         </div>
+        }
       </div>
 
       <!-- Chiffres réels (API), affichés seulement quand ils ne font plus « site vide » -->
@@ -142,8 +144,10 @@
           </article>
         </div>
         <div class="col-lg-6">
-          <article class="carte-public sombre avec-photo h-100">
+          <article class="carte-public sombre h-100" [class.avec-photo]="!economie.actif()">
+            @if (!economie.actif()) {
             <img class="photo-carte" [src]="parametres.photos().entreprises" alt="" width="720" height="1080" loading="lazy" aria-hidden="true">
+            }
             <span class="icone-public"><i class="ri-building-2-line"></i></span>
             <h3>{{ p().entreprises_titre | t }}</h3>
             <ul>

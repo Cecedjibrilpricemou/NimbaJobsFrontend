@@ -4,6 +4,7 @@ import { Component, computed, inject, input, ViewEncapsulation } from '@angular/
 import { RouterLink } from '@angular/router';
 import { Logo } from '../logo/logo';
 import { ParametresService } from '../../services/parametres/parametres-service';
+import { EconomieDonnees } from '../preferences/economie';
 
 /** Argument affiché dans le panneau de gauche (icône + texte) */
 export interface ArgumentAuth {
@@ -78,6 +79,7 @@ export interface ArgumentAuth {
 })
 export class AuthLayout {
   readonly parametres = inject(ParametresService);
+  private economie = inject(EconomieDonnees);
   readonly annee = new Date().getFullYear();
 
   readonly accroche = input('');
@@ -89,7 +91,8 @@ export class AuthLayout {
   /** Photo du panneau (changeable par l'admin) ; aucune pour le back-office */
   readonly photo = computed(() => {
     const photos = this.parametres.photos();
-    return this.theme() === 'admin' ? null : this.theme() === 'pro' ? photos.connexion_pro : photos.connexion;
+    // Lot 10 : pas de photo en mode économie de données
+    return this.theme() === 'admin' || this.economie.actif() ? null : this.theme() === 'pro' ? photos.connexion_pro : photos.connexion;
   });
 }
 

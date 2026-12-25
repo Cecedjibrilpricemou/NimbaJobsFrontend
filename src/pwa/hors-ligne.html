@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12352b">
+  <meta name="robots" content="noindex">
+  <title>Pas de connexion — Nimba Jobs</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; box-sizing: border-box;
+           font-family: "Atkinson Hyperlegible", system-ui, sans-serif; background: #f3f6f2; color: #12352b; }
+    main { max-width: 26rem; text-align: center; }
+    .icone { width: 64px; height: 64px; border-radius: 18px; background: #12352b; color: #f2b705; display: grid; place-items: center;
+             margin: 0 auto 1.2rem; font: 700 1.4rem/1 system-ui, sans-serif; }
+    h1 { font-size: 1.5rem; margin: 0 0 .6rem; }
+    p { margin: 0 0 1.2rem; line-height: 1.5; color: #4a5f57; }
+    button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: .75rem 1.4rem; background: #f2b705; color: #12352b; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #1f6f8b; outline-offset: 2px; }
+    .en { margin-top: 1.6rem; font-size: .9rem; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0e1a16; color: #e6efea; }
+      p { color: #a7bbb2; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icone" aria-hidden="true">NJ</div>
+    <h1>Pas de connexion</h1>
+    <p>Votre téléphone n'est pas connecté à Internet. Vérifiez le réseau ou les données mobiles, puis réessayez.</p>
+    <button type="button" onclick="location.reload()">Réessayer</button>
+    <p class="en" lang="en">No connection. Check your network, then try again.</p>
+  </main>
+</body>
+</html>
