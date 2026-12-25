@@ -43,6 +43,7 @@ export class EntrepriseDashboard implements OnInit {
       { route: 'petits-boulots', libelle: 'Petits boulots', icone: 'ri-hand-heart-line' },
       { route: 'stages', libelle: 'Recrues', icone: 'ri-folder-user-line' },
       this.auth.peut('membres') && { route: 'membres', libelle: 'Membres', icone: 'ri-group-line' },
+      this.auth.peut('historique') && { route: 'historique', libelle: 'Historique', icone: 'ri-history-line' },
       this.auth.peut('abonnement') && { route: 'abonnement', libelle: 'Mon abonnement', icone: 'ri-vip-crown-line' },
       { route: 'parametre', libelle: 'Paramètres', icone: 'ri-settings-3-line' },
       this.auth.peut('profil') && this.dossier,

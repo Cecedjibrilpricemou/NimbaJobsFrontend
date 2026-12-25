@@ -127,7 +127,7 @@ export type TokenUser = {
 }
 
 /** Lot 4.1 : permissions d'un membre d'entreprise (mêmes clés que l'API) */
-export type PermissionEntreprise = 'offres' | 'candidatures' | 'decider' | 'stages' | 'profil' | 'membres' | 'abonnement';
+export type PermissionEntreprise = 'offres' | 'candidatures' | 'decider' | 'stages' | 'profil' | 'membres' | 'abonnement' | 'historique';
 
 export interface DroitsEntreprise {
     proprietaire: boolean;
