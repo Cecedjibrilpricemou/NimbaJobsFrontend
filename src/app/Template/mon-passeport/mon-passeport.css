@@ -1,0 +1,8 @@
+/* Lot 7.2 : passeport de compétences du candidat */
+.grille { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+.section-form { display: flex; align-items: center; gap: .5rem; color: var(--nj-encre); font-weight: 600; margin-bottom: 1rem; }
+.petit-titre { font-family: var(--nj-police-titre); font-size: 1rem; font-weight: 600; color: var(--nj-encre); margin-bottom: .5rem; float: none; }
+.aide { color: var(--nj-encre-douce); font-size: .88rem; }
+.partage { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+.qr { border: 1px solid var(--nj-bordure); border-radius: 10px; background: #fff; padding: 4px; }

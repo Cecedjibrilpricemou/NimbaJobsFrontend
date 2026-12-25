@@ -1,0 +1,87 @@
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="gs-titre-page mb-1">{{ 'Mon passeport de compétences' | t }}</h1>
+    <p class="gs-sous-titre mb-0">{{ 'Une page à partager ou à imprimer : vos expériences vérifiées par les entreprises, sans CV.' | t }}</p>
+  </div>
+</div>
+
+@if (chargement()) {
+<p class="py-4" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Chargement…' | t }}</p>
+} @else if (etat(); as e) {
+<div class="grille">
+  <div>
+    <!-- Activer -->
+    <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-public">
+      <div class="form-check form-switch mb-0">
+        <input #caseActif class="form-check-input" type="checkbox" role="switch" id="passeport-actif"
+          [checked]="e.passeport.actif" [disabled]="enCours() === 'actif'" (change)="activer(caseActif.checked, caseActif)">
+        <label class="form-check-label fw-semibold" id="titre-public" for="passeport-actif">{{ 'Rendre mon passeport public' | t }}</label>
+      </div>
+      <p class="aide mt-1 mb-0">{{ 'Seules les personnes qui ont le lien ou le QR code le voient. Il n’apparaît jamais dans Google. Vous pouvez le désactiver à tout moment.' | t }}</p>
+
+      @if (e.passeport.actif) {
+      <div class="partage mt-3">
+        @if (qr(); as q) { <img class="qr" [src]="q" width="140" height="140" [alt]="'QR code de votre passeport' | t"> }
+        <div class="flex-grow-1">
+          <label class="form-label small fw-semibold" for="lien-passeport">{{ 'Lien de votre passeport' | t }}</label>
+          <div class="input-group mb-2">
+            <input id="lien-passeport" class="form-control" [value]="e.passeport.url" readonly (focus)="$any($event.target).select()">
+            <button type="button" class="btn btn-outline-secondary" (click)="copier()"><i class="ri-file-copy-line me-1" aria-hidden="true"></i>{{ 'Copier' | t }}</button>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary btn-sm" [href]="e.passeport.url" target="_blank" rel="noopener"><i class="ri-external-link-line me-1" aria-hidden="true"></i>{{ 'Voir la page' | t }}</a>
+            <button type="button" class="btn btn-primary btn-sm" (click)="telechargerPdf()" [disabled]="enCours() === 'pdf'">
+              @if (enCours() === 'pdf') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-printer-line me-1" aria-hidden="true"></i> }
+              {{ 'Télécharger le PDF A5' | t }}</button>
+            <button type="button" class="btn btn-link btn-sm" (click)="confirmerLien.set(true)">{{ 'Changer le lien' | t }}</button>
+          </div>
+        </div>
+      </div>
+      }
+    </section>
+
+    <!-- Ce qui est affiché -->
+    <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-blocs">
+      <h2 class="section-form h6" id="titre-blocs"><i class="ri-eye-line" aria-hidden="true"></i> {{ 'Ce qui est affiché' | t }}</h2>
+      <fieldset class="mb-3">
+        <legend class="visually-hidden">{{ 'Blocs affichés' | t }}</legend>
+        @for (b of listeBlocs(); track b[0]) {
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" [id]="'bloc-' + b[0]" [checked]="blocs().includes(b[0])" (change)="basculerBloc(b[0])">
+          <label class="form-check-label" [for]="'bloc-' + b[0]">{{ b[1] | t }}</label>
+        </div>
+        }
+      </fieldset>
+      <fieldset class="mb-3">
+        <legend class="petit-titre">{{ 'Votre nom' | t }}</legend>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="nom" id="nom-court" [checked]="!nomComplet()" (change)="nomComplet.set(false)">
+          <label class="form-check-label" for="nom-court">{{ 'Prénom et initiale du nom' | t }}</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="nom" id="nom-complet" [checked]="nomComplet()" (change)="nomComplet.set(true)">
+          <label class="form-check-label" for="nom-complet">{{ 'Nom complet' | t }}</label>
+        </div>
+      </fieldset>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="afficher-telephone" [checked]="telephone()" (change)="telephone.set(!telephone())">
+        <label class="form-check-label" for="afficher-telephone">{{ 'Afficher mon numéro de téléphone' | t }}</label>
+      </div>
+      <p class="aide"><i class="ri-lock-line me-1" aria-hidden="true"></i>{{ 'Jamais affichés : votre âge, votre genre, votre email ni votre adresse.' | t }}</p>
+      <button type="button" class="btn btn-primary" (click)="enregistrer()" [disabled]="!modifie() || enCours() === 'reglages'">
+        @if (enCours() === 'reglages') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+        {{ 'Enregistrer les réglages' | t }}</button>
+    </section>
+  </div>
+
+  <!-- Aperçu -->
+  <section aria-labelledby="titre-apercu">
+    <h2 class="petit-titre" id="titre-apercu">{{ 'Aperçu de la page publique' | t }}</h2>
+    <app-fiche-passeport [contenu]="e.apercu" [liens]="false" />
+  </section>
+</div>
+
+<app-confirmation [ouvert]="confirmerLien()" titre="Changer le lien ?" libelleConfirmer="Changer le lien" [enCours]="enCours() === 'lien'"
+  [message]="'L’ancien lien et l’ancien QR code ne fonctionneront plus. Les PDF déjà imprimés renverront vers une page indisponible.' | t"
+  (confirmer)="changerLien()" (annuler)="confirmerLien.set(false)" />
+}

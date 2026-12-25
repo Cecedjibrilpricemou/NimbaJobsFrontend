@@ -51,6 +51,8 @@ export const routes: Routes = [
     // Point 5 : vérification publique d'une attestation de stage
     { path: 'verifier', loadComponent: () => import('./pages/verifier/verifier').then(m => m.Verifier) },
     { path: 'verifier/:code', loadComponent: () => import('./pages/verifier/verifier').then(m => m.Verifier) },
+    // Lot 7.2 : passeport de compétences public (jamais indexé)
+    { path: 'passeport/:code', loadComponent: () => import('./pages/passeport/passeport').then(m => m.Passeport) },
     { path: 'unauthorized', loadComponent: () => import('./pages/unauthorized/unauthorized').then(m => m.Unauthorized) },
 
     // Lot 6.3 : entretien en visio (personne candidate ou recruteur connecté)
@@ -76,6 +78,8 @@ export const routes: Routes = [
             { path: 'tableau-de-bord', loadComponent: () => import('./Template/tableau-etudiant/tableau-etudiant').then(m => m.TableauEtudiant) },
             { path: 'profil', loadComponent: () => import('./Template/profil/profil').then(m => m.Profil) },
             { path: 'mon-cv', loadComponent: () => import('./Template/mon-cv/mon-cv').then(m => m.MonCv) },
+            // Lot 7.2 : passeport de compétences
+            { path: 'passeport', loadComponent: () => import('./Template/mon-passeport/mon-passeport').then(m => m.MonPasseport) },
             // Point 5 : dossiers de stage
             { path: 'stages', data: { espace: 'etudiant' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
