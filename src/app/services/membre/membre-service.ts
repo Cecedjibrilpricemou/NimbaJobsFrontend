@@ -22,13 +22,24 @@ export interface Membre {
   dernier_acces_le: string | null;
 }
 
+/** Rôle prêt à l'emploi, ou personnalisé (lot 4.2, valeur « perso-{id} ») */
+export interface RoleMembre {
+  valeur: string;
+  libelle: string;
+  permissions: string[];
+  personnalise: boolean;
+  id: number | null;
+  utilise_par: number | null;
+}
+
 export interface ListeMembres {
   membres: Membre[];
   proprietaire: { email: string | null };
   limite: number;
   places_utilisees: number;
   formule: string;
-  roles: { valeur: string; libelle: string; permissions: string[] }[];
+  roles: RoleMembre[];
+  max_roles: number;
   permissions: { valeur: string; libelle: string }[];
 }
 
@@ -70,6 +81,19 @@ export class MembreService {
 
   lectureSeule(id: number, lecture_seule: boolean): Observable<ListeMembres & { message: string }> {
     return this.http.put<ListeMembres & { message: string }>(`${this.url}/entreprise/me/membres/${id}/lecture-seule`, { lecture_seule });
+  }
+
+  /* ----- Lot 4.2 : rôles personnalisés ----- */
+  creerRole(nom: string, permissions: string[]): Observable<ListeMembres & { message: string }> {
+    return this.http.post<ListeMembres & { message: string }>(`${this.url}/entreprise/me/roles`, { nom, permissions });
+  }
+
+  modifierRole(id: number, nom: string, permissions: string[]): Observable<ListeMembres & { message: string }> {
+    return this.http.put<ListeMembres & { message: string }>(`${this.url}/entreprise/me/roles/${id}`, { nom, permissions });
+  }
+
+  supprimerRole(id: number): Observable<ListeMembres & { message: string }> {
+    return this.http.delete<ListeMembres & { message: string }>(`${this.url}/entreprise/me/roles/${id}`);
   }
 
   invitation(jeton: string): Observable<Invitation> {

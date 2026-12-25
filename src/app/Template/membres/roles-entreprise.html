@@ -1,0 +1,77 @@
+<section class="gs-carte p-3 p-md-4 mb-4" data-test="roles">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h3 class="h6 fw-bold mb-0">{{ 'Rôles' | t }}</h3>
+    <span class="petit ms-auto">{{ personnalises().length }} / {{ donnees().max_roles }} {{ 'rôle(s) personnalisé(s)' | t }}</span>
+  </div>
+
+  <ul class="liste-roles">
+    <li>
+      <div><strong>{{ 'Propriétaire' | t }}</strong> <span class="badge-statut badge-neutre">{{ 'Prêt à l\'emploi' | t }}</span></div>
+      <p class="petit mb-0">{{ 'tout, y compris l\'abonnement et les paiements.' | t }}</p>
+    </li>
+    @for (r of donnees().roles; track r.valeur) {
+    <li [attr.data-test]="r.personnalise ? 'role-perso' : 'role-pret'">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <strong>{{ r.personnalise ? r.libelle : (r.libelle | t) }}</strong>
+        @if (r.personnalise) {
+        <span class="badge-statut badge-vue">{{ r.utilise_par }} {{ 'personne(s)' | t }}</span>
+        @if (peutGerer(r) && edition() !== r.id) {
+        <span class="ms-auto d-flex gap-2">
+          <button type="button" class="btn btn-light border btn-sm" (click)="ouvrir(r)">{{ 'Modifier' | t }}</button>
+          <button type="button" class="btn btn-light border btn-sm text-danger" [disabled]="!!r.utilise_par" (click)="aSupprimer.set(r)">{{ 'Supprimer' | t }}</button>
+        </span>
+        }
+        } @else {
+        <span class="badge-statut badge-neutre">{{ 'Prêt à l\'emploi' | t }}</span>
+        }
+      </div>
+      <p class="petit mb-0">
+        @for (p of r.permissions; track p; let dernier = $last) { {{ libellePermission(p) | t }}{{ dernier ? '.' : ', ' }} }
+      </p>
+      @if (r.personnalise && r.utilise_par && peutGerer(r)) {
+      <small class="petit">{{ 'Pour le supprimer, changez d\'abord le rôle des personnes qui l\'ont.' | t }}</small>
+      }
+      @if (edition() === r.id) { <ng-container *ngTemplateOutlet="formulaire" /> }
+    </li>
+    }
+  </ul>
+
+  @if (edition() === 0) {
+  <ng-container *ngTemplateOutlet="formulaire" />
+  } @else if (edition() === null) {
+  @if (maximumAtteint()) {
+  <p class="petit mb-0 mt-3">{{ 'Nombre maximum de rôles personnalisés atteint : modifiez ou supprimez-en un.' | t }}</p>
+  } @else {
+  <button type="button" class="btn btn-outline-primary btn-sm mt-3" (click)="ouvrir()"><i class="ri-add-line me-1" aria-hidden="true"></i>{{ 'Créer un rôle' | t }}</button>
+  }
+  }
+</section>
+
+<ng-template #formulaire>
+  <form class="encadre mt-3" (submit)="$event.preventDefault(); enregistrer()" novalidate data-test="formulaire-role">
+    <label class="form-label petit mb-1" for="role-nom">{{ 'Nom du rôle' | t }}</label>
+    <input id="role-nom" class="form-control mb-3" maxlength="40" autocomplete="off" [value]="nom()" (input)="nom.set($any($event.target).value)">
+    <fieldset>
+      <legend class="petit mb-2">{{ 'Ce que ce rôle permet' | t }}</legend>
+      @for (p of donnees().permissions; track p.valeur) {
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" [id]="'perm-' + p.valeur" [checked]="cochees().includes(p.valeur)"
+          [disabled]="!peutCocher(p.valeur) || verrouillee(p.valeur)" (change)="basculer(p.valeur, $any($event.target).checked)">
+        <label class="form-check-label" [for]="'perm-' + p.valeur">{{ p.libelle | t }}
+          @if (!peutCocher(p.valeur)) { <small class="petit">({{ (p.valeur === 'abonnement' ? 'réservé au propriétaire' : 'vous n\'avez pas ce droit') | t }})</small> }
+        </label>
+      </div>
+      }
+    </fieldset>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="submit" class="btn btn-primary btn-sm" [disabled]="!formulaireValide() || envoi()">
+        @if (envoi()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+        {{ 'Enregistrer le rôle' | t }}</button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="edition.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  </form>
+</ng-template>
+
+<app-confirmation [ouvert]="!!aSupprimer()" titre="Supprimer ce rôle ?"
+  [message]="'Le rôle « ' + (aSupprimer()?.libelle ?? '') + ' » sera supprimé. Personne ne l\'a en ce moment.'"
+  libelleConfirmer="Supprimer" [danger]="true" [enCours]="envoi()" (confirmer)="supprimer()" (annuler)="aSupprimer.set(null)" />

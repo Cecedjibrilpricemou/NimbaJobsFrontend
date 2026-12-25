@@ -25,8 +25,8 @@
     <div class="col-md-3"><label class="form-label petit mb-1" for="m-email">{{ 'Email' | t }}</label>
       <input id="m-email" type="email" class="form-control" maxlength="255" autocomplete="off" [value]="email()" (input)="email.set($any($event.target).value)"></div>
     <div class="col-md-3"><label class="form-label petit mb-1" for="m-role">{{ 'Rôle' | t }}</label>
-      <select id="m-role" class="form-select" [value]="role()" (change)="role.set($any($event.target).value)">
-        @for (r of d.roles; track r.valeur) { <option [value]="r.valeur">{{ r.libelle | t }}</option> }
+      <select id="m-role" class="form-select" (change)="role.set($any($event.target).value)">
+        @for (r of d.roles; track r.valeur) { <option [value]="r.valeur" [selected]="r.valeur === roleInvitation()" [disabled]="!peutDonner(r)">{{ r.libelle | t }}</option> }
       </select></div>
   </div>
   <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
@@ -39,17 +39,8 @@
   }
 </section>
 
-<!-- Rôles -->
-<details class="gs-carte p-3 p-md-4 mb-4 roles">
-  <summary>{{ 'Ce que permet chaque rôle' | t }}</summary>
-  <ul class="mt-3 mb-0">
-    <li><strong>{{ 'Propriétaire' | t }}</strong> : {{ 'tout, y compris l\'abonnement et les paiements.' | t }}</li>
-    @for (r of d.roles; track r.valeur) {
-    <li><strong>{{ r.libelle | t }}</strong> :
-      @for (p of r.permissions; track p; let dernier = $last) { {{ libellePermission(p) | t }}{{ dernier ? '.' : ', ' }} }</li>
-    }
-  </ul>
-</details>
+<!-- Rôles (lot 4.2) -->
+<app-roles-entreprise [donnees]="d" (maj)="donnees.set($event)" />
 
 <!-- Liste -->
 <section class="gs-carte p-0 mb-3">
@@ -79,7 +70,7 @@
             @if ((m.statut === 'actif' || m.statut === 'invite') && !estMoi(m)) {
             <select class="form-select form-select-sm role" [attr.aria-label]="('Rôle de' | t) + ' ' + m.prenom + ' ' + m.nom" [value]="m.role"
               [disabled]="enCours() === m.id" (change)="changerRole(m, $any($event.target).value)">
-              @for (r of d.roles; track r.valeur) { <option [value]="r.valeur" [selected]="r.valeur === m.role">{{ r.libelle | t }}</option> }
+              @for (r of d.roles; track r.valeur) { <option [value]="r.valeur" [selected]="r.valeur === m.role" [disabled]="!peutDonner(r) && r.valeur !== m.role">{{ r.libelle | t }}</option> }
             </select>
             } @else { {{ m.libelle_role | t }} }
           </td>
