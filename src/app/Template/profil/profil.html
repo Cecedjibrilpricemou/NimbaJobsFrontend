@@ -48,6 +48,7 @@
   @if (experiences().length) {
   <p class="aide">{{ 'Confirmées par l’entreprise ou la personne qui vous a employé. Vous ne pouvez pas les modifier, mais vous pouvez les masquer aux recruteurs.' | t }}</p>
   <app-experiences-verifiees [experiences]="experiences()" [gestion]="true" [enCours]="experienceEnCours()" (basculer)="basculerExperience($event)" />
+  <p class="aide mt-3 mb-0"><i class="ri-passport-line me-1" aria-hidden="true"></i><a routerLink="../passeport">{{ 'Partagez-les avec votre passeport de compétences' | t }}</a></p>
   } @else {
   <p class="aide mb-0">{{ 'Quand une entreprise vérifiée clôture votre contrat, ou qu’une mission de petit boulot se termine, l’expérience s’ajoute ici avec le badge « Vérifié par NimbaJobs ».' | t }}</p>
   }
