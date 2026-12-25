@@ -17,6 +17,7 @@
     <nav class="liens-nav d-none d-lg-flex" [aria-label]="'Sections de la page' | t">
       <button type="button" (click)="allerA('stages')">{{ 'Offres' | t }}</button>
       <button type="button" (click)="allerA('fonctionnement')">{{ 'Comment ça marche' | t }}</button>
+      <a routerLink="/tarifs">{{ 'Tarifs' | t }}</a>
       <button type="button" (click)="allerA('faq')">{{ 'FAQ' | t }}</button>
       <button type="button" (click)="allerA('contact')">{{ 'Contact' | t }}</button>
     </nav>
@@ -43,6 +44,7 @@
     <div class="container d-flex flex-column gap-1 py-3">
       <button type="button" (click)="allerA('stages')"><i class="ri-briefcase-4-line"></i> {{ 'Offres' | t }}</button>
       <button type="button" (click)="allerA('fonctionnement')"><i class="ri-route-line"></i> {{ 'Comment ça marche' | t }}</button>
+      <a routerLink="/tarifs"><i class="ri-price-tag-3-line"></i> {{ 'Tarifs' | t }}</a>
       <button type="button" (click)="allerA('faq')"><i class="ri-question-line"></i> {{ 'FAQ' | t }}</button>
       <button type="button" (click)="allerA('contact')"><i class="ri-mail-line"></i> {{ 'Contact' | t }}</button>
       <div class="py-1"><app-preferences-affichage /></div>
@@ -260,8 +262,24 @@
     </div>
   </section>
 
-  <!-- ========== 7. Appel à l'action final ========== -->
+  <!-- ========== 6 bis. Nos formules ========== -->
+  @if (tarifs(); as t) {
+  <section class="section-accueil" id="formules" aria-labelledby="titre-formules">
+    <div class="container">
+      <div class="entete-section">
+        <h2 id="titre-formules">{{ 'Nos formules' | t }}</h2>
+        <p>{{ 'Pour les entreprises : commencez gratuitement, prenez un pass quand l\'équipe grandit.' | t }}</p>
+      </div>
+      <p class="promesse-candidats"><i class="ri-shield-check-line" aria-hidden="true"></i>
+        {{ 'Candidats : tout est gratuit. On ne paie jamais pour postuler.' | t }}</p>
+      <app-cartes-formules [tarifs]="t" />
+      <p class="text-center mt-4 mb-0"><a routerLink="/tarifs" class="btn btn-lien">{{ 'Comparer les formules en détail' | t }}</a></p>
+    </div>
+  </section>
+  }
+
   @if (!session()) {
+  <!-- ========== 7. Appel à l'action final ========== -->
   <section class="cta-final" aria-labelledby="titre-cta">
     <div class="container text-center">
       <h2 id="titre-cta">{{ p().cta_titre | t }}</h2>
@@ -297,6 +315,7 @@
         <ul>
           <li><button type="button" (click)="allerA('stages')">{{ 'Offres' | t }}</button></li>
           <li><button type="button" (click)="allerA('fonctionnement')">{{ 'Comment ça marche' | t }}</button></li>
+          <li><a routerLink="/tarifs">{{ 'Tarifs' | t }}</a></li>
           <li><button type="button" (click)="allerA('faq')">{{ 'FAQ' | t }}</button></li>
         </ul>
       </div>

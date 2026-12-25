@@ -62,8 +62,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .nav-accueil { position: fixed; inset: 0 0 auto 0; z-index: 1030; padding: 1rem 0; transition: background-color .3s, padding .3s, box-shadow .3s; }
 .nav-accueil.collante { background: var(--nj-fond); padding: .6rem 0; box-shadow: 0 1px 0 var(--nj-bordure); }
 .liens-nav { gap: .25rem; }
-.liens-nav button { border: 0; background: none; color: var(--nj-encre); font-size: .98rem; padding: .5rem .8rem; border-radius: 8px; }
-.liens-nav button:hover { color: var(--nj-lien); text-decoration: underline; text-underline-offset: 4px; }
+.liens-nav button, .liens-nav a { border: 0; background: none; color: var(--nj-encre); font-size: .98rem; padding: .5rem .8rem; border-radius: 8px; }
+.liens-nav button:hover, .liens-nav a:hover { color: var(--nj-lien); text-decoration: underline; text-underline-offset: 4px; }
 .btn-burger { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -.4rem; border: 0; border-radius: 10px;
               background: none; color: var(--nj-encre); font-size: 1.7rem; line-height: 1; }
 @media (hover: hover) { .btn-burger:hover { background: var(--nj-surface); } }
@@ -71,10 +71,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .menu-mobile { border-top: 1px solid var(--nj-bordure); max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain;
                padding-bottom: env(safe-area-inset-bottom); }
 .voile-menu { position: fixed; inset: 0; z-index: 1029; background: rgba(10, 21, 18, .5); }
-.menu-mobile button { display: flex; align-items: center; gap: .6rem; border: 0; background: none; color: var(--nj-encre);
+.menu-mobile button, .menu-mobile > .container > a { display: flex; align-items: center; gap: .6rem; border: 0; background: none; color: var(--nj-encre);
                       text-align: left; padding: .7rem .5rem; border-radius: 8px; }
-.menu-mobile button i { color: var(--nj-lien); }
-.menu-mobile button:hover { background: var(--nj-surface); }
+.menu-mobile button i, .menu-mobile > .container > a i { color: var(--nj-lien); }
+.menu-mobile button:hover, .menu-mobile > .container > a:hover { background: var(--nj-surface); }
 
 /* ---------- Bandeau : texte à gauche, photos en arches à droite ---------- */
 .bandeau { position: relative; padding: 8.5rem 0 4.5rem; background: var(--nj-fond); color: var(--nj-encre); }
@@ -183,6 +183,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .cta-final { padding: 4.5rem 0; background: var(--nj-marque); color: var(--nj-sur-marque); }
 .cta-final h2 { color: var(--nj-sur-marque); font-weight: 700 !important; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.01em; }
 .cta-final p { color: var(--nj-sur-marque-doux); margin-bottom: 2rem; }
+
+/* ---------- Nos formules ---------- */
+.liens-nav a { text-decoration: none; }
+.menu-mobile > .container > a { text-decoration: none; }
+.promesse-candidats { display: flex; align-items: center; justify-content: center; gap: .5rem; max-width: 680px; margin: -1.5rem auto 2.5rem;
+                      font-family: var(--nj-police-titre); font-size: 1.15rem; font-weight: 700; color: var(--nj-encre); text-align: center; }
+.promesse-candidats i { color: var(--nj-lien); font-size: 1.4rem; }
 
 /* ---------- Pied de page ---------- */
 .pied { background: var(--nj-marque); padding: 3.5rem 0 1.5rem; color: var(--nj-sur-marque-doux);

@@ -19,6 +19,8 @@ export const routes: Routes = [
     { path: 'pro/connexion', data: { espace: 'pro' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
     { path: 'back-office/connexion', data: { espace: 'admin' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
     { path: 'pro/inscription', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
+    // Nos formules : tarifs publics (sans numéro de paiement)
+    { path: 'tarifs', loadComponent: () => import('./pages/tarifs/tarifs').then(m => m.Tarifs) },
     // Anciennes adresses (liens déjà partagés) -> nouvelles pages
     { path: 'authentification', redirectTo: 'connexion' },
     { path: 'inscriptionEntreprise', redirectTo: 'pro/inscription' },
