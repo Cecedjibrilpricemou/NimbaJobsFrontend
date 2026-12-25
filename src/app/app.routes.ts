@@ -55,6 +55,8 @@ export const routes: Routes = [
     { path: 'verifier/:code', loadComponent: () => import('./pages/verifier/verifier').then(m => m.Verifier) },
     // Lot 7.2 : passeport de compétences public (jamais indexé)
     { path: 'passeport/:code', loadComponent: () => import('./pages/passeport/passeport').then(m => m.Passeport) },
+    // Lot 11.2 : suivi d'un parrainage Plus (lien secret remis à l'organisation)
+    { path: 'parrainage/:jeton', loadComponent: () => import('./pages/parrainage/parrainage').then(m => m.ParrainagePage) },
     { path: 'unauthorized', loadComponent: () => import('./pages/unauthorized/unauthorized').then(m => m.Unauthorized) },
 
     // Lot 6.3 : entretien en visio (personne candidate ou recruteur connecté)
@@ -84,6 +86,8 @@ export const routes: Routes = [
             { path: 'passeport', loadComponent: () => import('./Template/mon-passeport/mon-passeport').then(m => m.MonPasseport) },
             // Lot 11.1 : CVthèque (figurer ou non, contacts reçus)
             { path: 'cvtheque', loadComponent: () => import('./Template/ma-cvtheque/ma-cvtheque').then(m => m.MaCvtheque) },
+            // Lot 11.2 : formule Plus
+            { path: 'plus', loadComponent: () => import('./Template/plus/plus').then(m => m.Plus) },
             // Point 5 : dossiers de stage
             { path: 'stages', data: { espace: 'etudiant' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
@@ -164,6 +168,8 @@ export const routes: Routes = [
             { path: 'parametre', loadComponent: () => import('./Template/parametreadmin/parametreadmin').then(m => m.Parametreadmin) },
             // Lot 3.1 premium : demandes de paiement, pass en cours et tarifs
             { path: 'abonnements', loadComponent: () => import('./Template/abonnements-admin/abonnements-admin').then(m => m.AbonnementsAdmin) },
+            // Lot 11.2 : Plus et parrainages
+            { path: 'plus', loadComponent: () => import('./Template/plus-admin/plus-admin').then(m => m.PlusAdmin) },
             // Point 15 : modération des avis sur les entreprises
             { path: 'avis', loadComponent: () => import('./Template/avis-admin/avis-admin').then(m => m.AvisAdmin) },
             // Lot Confiance : offres signalées ou bloquées par la détection des arnaques

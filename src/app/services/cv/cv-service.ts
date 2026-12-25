@@ -45,8 +45,10 @@ export interface EtatCv extends ContenuCv {
 export const NIVEAUX_LANGUE = ['Notions', 'Intermédiaire', 'Courant', 'Bilingue', 'Langue maternelle'];
 
 export const MODELES_CV = [
-  { valeur: 'classique', libelle: 'Classique', aide: 'Sobre, sur une colonne', icone: 'ri-file-text-line' },
-  { valeur: 'moderne', libelle: 'Moderne', aide: 'Colonne de couleur à gauche', icone: 'ri-layout-left-line' },
+  { valeur: 'classique', libelle: 'Classique', aide: 'Sobre, sur une colonne', icone: 'ri-file-text-line', plus: false },
+  { valeur: 'moderne', libelle: 'Moderne', aide: 'Colonne de couleur à gauche', icone: 'ri-layout-left-line', plus: false },
+  // Lot 11.2 : compris dans Plus (aperçu pour tous)
+  { valeur: 'elegant', libelle: 'Élégant', aide: 'Titres fins et filet doré, compris dans Plus', icone: 'ri-quill-pen-line', plus: true },
 ] as const;
 
 @Injectable({ providedIn: 'root' })

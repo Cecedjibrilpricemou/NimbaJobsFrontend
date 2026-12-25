@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, filter, of, switchMap, tap } from 'rxjs';
+import { PlusService } from '../../services/plus/plus-service';
 import { ContenuCv, CvService, EtatCv, ExperienceCv, FormationCv, LangueCv, MODELES_CV, NIVEAUX_LANGUE } from '../../services/cv/cv-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { enregistrerFichier } from '../../services/candidature/candidature-service';
@@ -38,6 +39,9 @@ export class MonCv implements OnInit {
 
   readonly NIVEAUX_LANGUE = NIVEAUX_LANGUE;
   readonly MODELES = MODELES_CV;
+  private plusService = inject(PlusService);
+  /** Lot 11.2 : le modèle Élégant s'enregistre seulement avec Plus */
+  readonly estPlus = signal(false);
 
   readonly chargement = signal(true);
   readonly sansProfil = signal(false);
@@ -84,6 +88,7 @@ export class MonCv implements OnInit {
   }
 
   ngOnInit(): void {
+    this.plusService.etat().subscribe({ next: (e) => this.estPlus.set(e.actif), error: () => this.estPlus.set(false) });
     this.cvService.lire().subscribe({
       next: (etat) => {
         this.etat.set(etat);
