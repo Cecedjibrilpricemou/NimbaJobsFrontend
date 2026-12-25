@@ -82,6 +82,8 @@ export const routes: Routes = [
             { path: 'mon-cv', loadComponent: () => import('./Template/mon-cv/mon-cv').then(m => m.MonCv) },
             // Lot 7.2 : passeport de compétences
             { path: 'passeport', loadComponent: () => import('./Template/mon-passeport/mon-passeport').then(m => m.MonPasseport) },
+            // Lot 11.1 : CVthèque (figurer ou non, contacts reçus)
+            { path: 'cvtheque', loadComponent: () => import('./Template/ma-cvtheque/ma-cvtheque').then(m => m.MaCvtheque) },
             // Point 5 : dossiers de stage
             { path: 'stages', data: { espace: 'etudiant' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
@@ -111,6 +113,9 @@ export const routes: Routes = [
             { path: 'ajoutoffre', loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
             { path: 'modification/:id', loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
             { path: 'afficher/:id', loadComponent: () => import('./afficher-offre-component/afficher-offre-component').then(m => m.AfficherOffreComponent) },
+            // Lot 11.1 : statistiques d'une offre, CVthèque
+            { path: 'statistiques/:id', loadComponent: () => import('./Template/statistiques-offre/statistiques-offre').then(m => m.StatistiquesOffre) },
+            { path: 'cvtheque', loadComponent: () => import('./Template/cvtheque/cvtheque').then(m => m.Cvtheque) },
             { path: 'listecandidature', loadComponent: () => import('./Template/listecandidature/listecandidature').then(m => m.Listecandidature) },
             // Lot 6.1 : modèles de messages (entretien, acceptation, refus)
             { path: 'modeles', loadComponent: () => import('./Template/modeles-messages/modeles-messages').then(m => m.ModelesMessages) },

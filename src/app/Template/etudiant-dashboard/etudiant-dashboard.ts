@@ -24,5 +24,6 @@ export class EtudiantDashboard {
     { route: 'profil', libelle: 'Mon profil', icone: 'ri-user-3-line' },
     { route: 'mon-cv', libelle: 'Mon CV', icone: 'ri-file-user-line' },
     { route: 'passeport', libelle: 'Mon passeport', icone: 'ri-passport-line' },
+    { route: 'cvtheque', libelle: 'CVthèque', icone: 'ri-user-search-line' },
   ];
 }

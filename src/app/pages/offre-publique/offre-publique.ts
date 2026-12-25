@@ -1,6 +1,7 @@
 import { TPipe } from '../../shared/preferences/traduction';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { CvthequeService } from '../../services/cvtheque/cvtheque-service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OffreService } from '../../services/offre/offre-service';
 import { AuthService } from '../../services/Auth/auth-service';
@@ -50,6 +51,9 @@ export class OffrePublique implements OnInit {
   readonly lienListe = this.dansEspace ? ['/dashboardetudiant/offres'] : ['/'];
   readonly fragmentListe = this.dansEspace ? undefined : 'stages';
   private offreService = inject(OffreService);
+  /** Lot 11.1 : vue comptée depuis le navigateur seulement (pas pendant le rendu serveur) */
+  private cvtheque = inject(CvthequeService);
+  private navigateur = isPlatformBrowser(inject(PLATFORM_ID));
   private seo = inject(Seo);
   private notifications = inject(NotificationService);
   readonly auth = inject(AuthService);
@@ -158,6 +162,7 @@ export class OffrePublique implements OnInit {
       next: (offre) => {
         this.offre.set(offre);
         this.chargement.set(false);
+        if (this.navigateur) this.cvtheque.signalerVue(id).subscribe({ error: () => undefined });
         // Dans l'espace (page protégée), pas de fiche pour les moteurs de recherche
         if (!this.dansEspace) this.referencer(offre);
       },
