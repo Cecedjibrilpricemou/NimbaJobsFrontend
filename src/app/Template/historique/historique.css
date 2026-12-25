@@ -12,3 +12,8 @@
   .quand span { display: inline; margin-left: .4rem; }
   .qui { text-align: left; }
 }
+.info, .verif { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: .6rem .8rem; border-radius: 10px; }
+.info { background: var(--nj-attente-fond); }
+.info i { color: var(--nj-attente); }
+.verif { background: var(--nj-succes-fond); color: var(--nj-succes); font-weight: 600; }
+.verif.ko { background: var(--nj-danger-fond); color: var(--nj-danger); }

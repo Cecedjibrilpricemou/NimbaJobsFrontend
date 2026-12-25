@@ -12,6 +12,7 @@ import { infoStatutEntreprise } from '../../shared/statut-entreprise';
 import { Confirmation } from '../../shared/confirmation/confirmation';
 import { FicheAbonnement } from '../abonnements-admin/fiche-abonnement';
 import { FicheMembres } from '../abonnements-admin/fiche-membres';
+import { Historique } from '../historique/historique';
 
 type Decision = 'valider' | 'completer' | 'refuser' | 'bloquer' | 'debloquer';
 
@@ -24,7 +25,7 @@ type Decision = 'valider' | 'completer' | 'refuser' | 'bloquer' | 'debloquer';
  */
 @Component({
   selector: 'app-kyc-entreprise',
-  imports: [TPipe, DatePipe, FormsModule, RouterLink, Confirmation, FicheAbonnement, FicheMembres],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, Confirmation, FicheAbonnement, FicheMembres, Historique],
   templateUrl: './kyc-entreprise.html',
   styleUrl: '../../shared/kyc/kyc.css',
 })
