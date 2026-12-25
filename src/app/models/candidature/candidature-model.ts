@@ -5,7 +5,7 @@
  * - cv_est_fichier : true si un PDF téléchargeable est associé
  * - offre / user : présents selon l'écran (relations chargées par l'API)
  */
-export type ModeEntretien = 'sur_place' | 'telephone' | 'lien'
+export type ModeEntretien = 'sur_place' | 'telephone' | 'lien' | 'visio'
 export type ReponseEntretien = 'confirme' | 'autre_creneau'
 
 export interface CandidatureModel {

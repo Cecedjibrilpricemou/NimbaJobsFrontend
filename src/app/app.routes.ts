@@ -53,6 +53,13 @@ export const routes: Routes = [
     { path: 'verifier/:code', loadComponent: () => import('./pages/verifier/verifier').then(m => m.Verifier) },
     { path: 'unauthorized', loadComponent: () => import('./pages/unauthorized/unauthorized').then(m => m.Unauthorized) },
 
+    // Lot 6.3 : entretien en visio (personne candidate ou recruteur connecté)
+    {
+        path: 'visio/:id',
+        loadComponent: () => import('./pages/visio/visio').then(m => m.Visio),
+        canActivate: [RoleGuard(['etudiant', 'entreprise'])]
+    },
+
     // Postuler : étudiant connecté (sinon connexion puis retour automatique)
     {
         path: 'offre/:id/postuler',

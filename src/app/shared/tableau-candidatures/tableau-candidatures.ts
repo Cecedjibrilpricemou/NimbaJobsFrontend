@@ -215,7 +215,7 @@ export class TableauCandidatures {
       message: this.message.trim() || null,
       ...(decision === 'entretien' ? {
         date_entretien: this.dateEntretien, mode_entretien: this.modeEntretien, duree_entretien: this.dureeEntretien,
-        ...(this.modeEntretien === 'lien' ? { lien_entretien: this.valeurLieu.trim() } : { lieu_entretien: this.valeurLieu.trim() }),
+        ...(this.modeEntretien === 'visio' ? {} : this.modeEntretien === 'lien' ? { lien_entretien: this.valeurLieu.trim() } : { lieu_entretien: this.valeurLieu.trim() }),
       } : {}),
     }).subscribe({
       next: (reponse) => {
