@@ -90,6 +90,7 @@
             } @else {
             <span class="fw-semibold">{{ o.candidatures_count ?? 0 }}</span><span class="meta ms-1">{{ 'candidature(s)' | t }}</span>
             }
+            <div class="meta" data-test="vues-offre"><i class="ri-eye-line" aria-hidden="true"></i> {{ 'Vues : {n}' | t: { n: +(o.vues_total ?? 0) } }}</div>
             @if (o.candidatures_en_attente_count) {
             <span class="badge-statut badge-attente ms-1">{{ o.candidatures_en_attente_count }} nouvelle{{ o.candidatures_en_attente_count > 1 ? 's' : '' }}</span>
             }
@@ -103,6 +104,10 @@
           <td class="text-end text-nowrap actions">
             <a class="gs-btn-action" [routerLink]="['../afficher', o.id]" [title]="'Voir l\'offre et ses candidatures' | t" [aria-label]="'Voir l\'offre' | t">
               <i class="ri-eye-line"></i></a>
+            @if (auth.peut('candidatures')) {
+            <a class="gs-btn-action" [routerLink]="['../statistiques', o.id]" [title]="'Statistiques' | t" [attr.aria-label]="('Statistiques de l\'offre' | t) + ' ' + o.titre"
+              data-test="stats-offre"><i class="ri-bar-chart-2-line" aria-hidden="true"></i></a>
+            }
             <!-- Priorité 2 : page publique, à partager sur WhatsApp / LinkedIn -->
             <a class="gs-btn-action" [routerLink]="['/offres', o.id]" target="_blank" [title]="'Page publique (à partager)' | t" [aria-label]="'Ouvrir la page publique à partager' | t">
               <i class="ri-share-line"></i></a>

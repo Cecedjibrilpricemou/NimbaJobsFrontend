@@ -320,6 +320,7 @@
           <li><button type="button" (click)="allerA('stages')">{{ 'Offres' | t }}</button></li>
           <li><button type="button" (click)="allerA('fonctionnement')">{{ 'Comment ça marche' | t }}</button></li>
           <li><a routerLink="/tarifs">{{ 'Tarifs' | t }}</a></li>
+          @if (parametres.p().impact_public) { <li><a routerLink="/impact">{{ 'Notre impact' | t }}</a></li> }
           <li><button type="button" (click)="allerA('faq')">{{ 'FAQ' | t }}</button></li>
         </ul>
       </div>

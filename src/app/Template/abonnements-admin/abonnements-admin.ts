@@ -13,7 +13,7 @@ type Onglet = OngletAdmin | 'tarifs';
 type Action = 'refuser' | 'prolonger' | 'arreter';
 
 interface FormTarifs {
-  prix_pro_6: string; prix_pro_12: string; prix_entreprise_6: string; prix_entreprise_12: string;
+  prix_pro_6: string; prix_pro_12: string; prix_entreprise_6: string; prix_entreprise_12: string; prix_plus_3: string; prix_plus_12: string;
   credits_par_mois_pro: string; credits_par_mois_entreprise: string; devise_tarifs: string;
   paiement_orange_money: string; paiement_mtn: string; paiement_titulaire: string;
 }
@@ -153,6 +153,7 @@ export class AbonnementsAdmin implements OnInit {
     this.tarifs.set({
       prix_pro_6: texte(p.prix_pro_6), prix_pro_12: texte(p.prix_pro_12),
       prix_entreprise_6: texte(p.prix_entreprise_6), prix_entreprise_12: texte(p.prix_entreprise_12),
+      prix_plus_3: texte(p.prix_plus_3), prix_plus_12: texte(p.prix_plus_12),
       credits_par_mois_pro: texte(p.credits_par_mois_pro ?? 2), credits_par_mois_entreprise: texte(p.credits_par_mois_entreprise ?? 6),
       devise_tarifs: texte(p.devise_tarifs ?? 'GNF'),
       paiement_orange_money: texte(p.paiement_orange_money), paiement_mtn: texte(p.paiement_mtn), paiement_titulaire: texte(p.paiement_titulaire),
@@ -188,6 +189,7 @@ export class AbonnementsAdmin implements OnInit {
     const valeurs: Partial<ParametresSite> = {
       prix_pro_6: nombre(t.prix_pro_6), prix_pro_12: nombre(t.prix_pro_12),
       prix_entreprise_6: nombre(t.prix_entreprise_6), prix_entreprise_12: nombre(t.prix_entreprise_12),
+      prix_plus_3: nombre(t.prix_plus_3), prix_plus_12: nombre(t.prix_plus_12),
       packs_credits: packs,
       credits_par_mois_pro: nombre(t.credits_par_mois_pro) ?? 0, credits_par_mois_entreprise: nombre(t.credits_par_mois_entreprise) ?? 0,
       devise_tarifs: t.devise_tarifs.trim().toUpperCase(),
