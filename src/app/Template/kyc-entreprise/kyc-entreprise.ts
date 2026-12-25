@@ -10,6 +10,7 @@ import { ACTIONS_KYC, DossierKyc, FORMES_JURIDIQUES, PieceKyc, STATUTS_PIECE, ta
 import { ETAPES_DOSSIER, etapeDuStatut, ouvrirFichier } from '../../shared/kyc/kyc-commun';
 import { infoStatutEntreprise } from '../../shared/statut-entreprise';
 import { Confirmation } from '../../shared/confirmation/confirmation';
+import { FicheAbonnement } from '../abonnements-admin/fiche-abonnement';
 
 type Decision = 'valider' | 'completer' | 'refuser' | 'bloquer' | 'debloquer';
 
@@ -22,7 +23,7 @@ type Decision = 'valider' | 'completer' | 'refuser' | 'bloquer' | 'debloquer';
  */
 @Component({
   selector: 'app-kyc-entreprise',
-  imports: [TPipe, DatePipe, FormsModule, RouterLink, Confirmation],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, Confirmation, FicheAbonnement],
   templateUrl: './kyc-entreprise.html',
   styleUrl: '../../shared/kyc/kyc.css',
 })
@@ -39,6 +40,7 @@ export class KycEntreprise implements OnInit {
   readonly infoStatut = infoStatutEntreprise;
 
   private readonly id = this.route.snapshot.paramMap.get('id')!;
+  readonly idCompte = Number(this.id);
   readonly dossier = signal<DossierKyc | null>(null);
   readonly chargement = signal(true);
   readonly erreur = signal(false);

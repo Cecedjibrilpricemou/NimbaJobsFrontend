@@ -1,0 +1,4 @@
+.petit { color: var(--gs-texte-doux); font-size: .9rem; }
+.reference { font-family: var(--nj-police-titre); letter-spacing: .04em; }
+.encadre { padding: .8rem; border: 1px solid var(--gs-bordure); border-radius: 10px; }
+.jours { max-width: 8rem; }

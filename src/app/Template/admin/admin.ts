@@ -23,6 +23,7 @@ export class Admin {
     { route: 'candidature', libelle: 'Candidatures', icone: 'ri-team-line' },
     { route: 'signalements', libelle: 'Signalements', icone: 'ri-flag-line' },
     { route: 'identites', libelle: 'Identités', icone: 'ri-shield-user-line' },
+    { route: 'abonnements', libelle: 'Abonnements', icone: 'ri-vip-crown-line' },
     { route: 'avis', libelle: 'Avis', icone: 'ri-star-smile-line' },
     { route: 'message', libelle: 'Messages', icone: 'ri-mail-line' },
     { route: 'parametre', libelle: 'Paramètres', icone: 'ri-settings-3-line' },
