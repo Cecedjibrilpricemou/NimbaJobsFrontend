@@ -50,6 +50,8 @@ export interface ReponseRecue {
   message_publieur: string | null;
   retenue_le: string | null;
   terminee_le: string | null;
+  /** Lot 7.1 : compétences du profil à cocher au moment de « Mission terminée » */
+  competences_proposees?: string[];
   annulee_le: string | null;
   annulee_par: 'publieur' | 'candidat' | null;
   motif_annulation: string | null;
@@ -116,7 +118,7 @@ export class PetitBoulotService {
   }
 
   /** Retenir, refuser (message facultatif), terminer, annuler (motif obligatoire) */
-  decider(reponseId: number, action: 'retenir' | 'refuser' | 'terminer' | 'annuler', corps: { message?: string; motif?: string } = {}):
+  decider(reponseId: number, action: 'retenir' | 'refuser' | 'terminer' | 'annuler', corps: { message?: string; motif?: string; competences?: string[]; recommande?: boolean } = {}):
     Observable<{ message: string; reponse: ReponseRecue }> {
     return this.http.put<{ message: string; reponse: ReponseRecue }>(`${this.api}/reponses/${reponseId}/${action}`, corps);
   }

@@ -253,6 +253,20 @@
       [value]="texteDecision()" (input)="texteDecision.set($any($event.target).value); erreurDecision.set(null)"></textarea>
     <div id="erreur-decision" class="invalid-feedback">{{ (erreurDecision() ?? '') | t }}</div>
   </div>
+  } @else if (decision()?.action === 'terminer') {
+  <div class="mb-4 text-start">
+    <app-choix-competences [proposees]="decision()!.reponse.competences_proposees ?? []" [max]="3" [(valeur)]="competencesChoisies" />
+    <fieldset class="recommande">
+      <legend>{{ 'Recommandez-vous cette personne ?' | t }} <span class="fw-normal" style="color: var(--nj-encre-douce)">{{ '(facultatif)' | t }}</span></legend>
+      <div class="gs-choix">
+        <input type="radio" name="recommande-pb" id="recommande-oui" [checked]="recommande() === true" (change)="recommande.set(true)">
+        <label for="recommande-oui"><i class="ri-thumb-up-line" aria-hidden="true"></i>{{ 'Je recommande' | t }}</label>
+        <input type="radio" name="recommande-pb" id="recommande-non" [checked]="recommande() === false" (change)="recommande.set(false)">
+        <label for="recommande-non">{{ 'Je ne recommande pas' | t }}</label>
+      </div>
+    </fieldset>
+    @if (erreurDecision()) { <p class="text-danger small mt-2 mb-0" role="alert">{{ erreurDecision()! | t }}</p> }
+  </div>
   } @else if (erreurDecision()) {
   <p class="text-danger small mb-3" role="alert">{{ erreurDecision()! | t }}</p>
   }

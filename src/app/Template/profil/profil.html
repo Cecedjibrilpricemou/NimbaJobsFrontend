@@ -42,6 +42,17 @@
   <p class="aide mb-0 mt-1">{{ 'Au plus un email par jour, choisi selon votre domaine, vos compétences et votre pays. Désactivable à tout moment.' | t }}</p>
 </section>
 
+<!-- Lot 7.1 : expériences vérifiées -->
+<section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-experiences">
+  <h5 id="titre-experiences" class="section-form"><i class="ri-shield-check-line"></i> {{ 'Expériences vérifiées' | t }}</h5>
+  @if (experiences().length) {
+  <p class="aide">{{ 'Confirmées par l’entreprise ou la personne qui vous a employé. Vous ne pouvez pas les modifier, mais vous pouvez les masquer aux recruteurs.' | t }}</p>
+  <app-experiences-verifiees [experiences]="experiences()" [gestion]="true" [enCours]="experienceEnCours()" (basculer)="basculerExperience($event)" />
+  } @else {
+  <p class="aide mb-0">{{ 'Quand une entreprise vérifiée clôture votre contrat, ou qu’une mission de petit boulot se termine, l’expérience s’ajoute ici avec le badge « Vérifié par NimbaJobs ».' | t }}</p>
+  }
+</section>
+
 <form class="gs-carte p-3 p-md-4" [formGroup]="profilForm" (ngSubmit)="onSubmit()" novalidate>
 
   <h5 class="section-form" id="libelle-type"><i class="ri-user-star-line"></i> {{ 'Je suis' | t }}</h5>
@@ -213,6 +224,32 @@
         [class.is-invalid]="champInvalide('presentation')"
         [placeholder]="'En quelques lignes : qui vous êtes, ce que vous savez faire, ce que vous recherchez.' | t"></textarea>
       <small class="aide d-block text-end">{{ profilForm.get('presentation')?.value?.length ?? 0 }} / {{ PRESENTATION_MAX }}</small>
+    </div>
+  </div>
+
+  <!-- Lot 7.1 : profil métier, pour les petits boulots (sans CV) -->
+  <h5 class="section-form mt-4"><i class="ri-tools-line"></i> {{ 'Profil métier' | t }}</h5>
+  <p class="aide">{{ 'Pour les petits boulots, pas besoin de CV : quelques mots suffisent.' | t }}</p>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="metier">{{ 'Métier' | t }}</label>
+      <input id="metier" type="text" formControlName="metier" class="form-control" maxlength="80" [placeholder]="'Ex : Électricien, Couturière, Livreur' | t">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="annees-experience">{{ 'Années d’expérience' | t }}</label>
+      <input id="annees-experience" type="number" formControlName="annees_experience" class="form-control" min="0" max="60" inputmode="numeric"
+        [class.is-invalid]="champInvalide('annees_experience')">
+      @if (champInvalide('annees_experience')) { <div class="invalid-feedback">{{ 'Entre 0 et 60 ans.' | t }}</div> }
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="quartier">{{ 'Quartier' | t }}</label>
+      <input id="quartier" type="text" formControlName="quartier" class="form-control" maxlength="100" [placeholder]="'Ex : Matoto, Kaloum' | t">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="presentation-courte">{{ 'Présentation courte' | t }}</label>
+      <textarea id="presentation-courte" rows="2" formControlName="presentation_courte" class="form-control" [attr.maxlength]="PRESENTATION_COURTE_MAX"
+        [class.is-invalid]="champInvalide('presentation_courte')" [placeholder]="'Ex : Électricien depuis 7 ans, je fais les installations et les dépannages.' | t"></textarea>
+      <small class="aide d-block text-end">{{ profilForm.get('presentation_courte')?.value?.length ?? 0 }} / {{ PRESENTATION_COURTE_MAX }}</small>
     </div>
   </div>
 

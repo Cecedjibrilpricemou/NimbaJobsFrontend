@@ -7,6 +7,7 @@ import { ChoixPays } from '../choix-pays/choix-pays';
 import { GroupePays } from '../pays-du-monde';
 import { PAYS } from '../profil-candidat';
 import { Confirmation } from '../confirmation/confirmation';
+import { ChoixCompetences } from '../competences/choix-competences';
 import { CATEGORIES_PETIT_BOULOT, infoCategorie } from '../type-offre';
 import { DEVISE_PAR_PAYS, DEVISES, libelleDevise, PERIODES_PETIT_BOULOT, PeriodeSalaire, RemunerationPipe } from '../lieu-offre';
 import { infoStatut, messageErreurApi } from '../statut-candidature';
@@ -60,7 +61,7 @@ export function versChampDate(date: Date): string {
  */
 @Component({
   selector: 'app-gestion-petits-boulots',
-  imports: [TPipe, DatePipe, ReactiveFormsModule, RouterLink, ChoixPays, Confirmation, RemunerationPipe],
+  imports: [TPipe, DatePipe, ReactiveFormsModule, RouterLink, ChoixPays, Confirmation, RemunerationPipe, ChoixCompetences],
   templateUrl: './gestion-petits-boulots.html',
   styleUrl: './gestion-petits-boulots.css',
 })
@@ -257,6 +258,9 @@ export class GestionPetitsBoulots implements OnInit {
   readonly texteDecision = signal('');
   readonly erreurDecision = signal<string | null>(null);
   readonly decisionEnCours = signal(false);
+  /** Lot 7.1 : « Mission terminée » — compétences confirmées (3 au plus) et recommandation, facultatives */
+  readonly competencesChoisies = signal<string[]>([]);
+  readonly recommande = signal<boolean | null>(null);
   readonly cvEnCours = signal<number | null>(null);
 
   readonly placesRestantes = computed(() => {
@@ -299,6 +303,8 @@ export class GestionPetitsBoulots implements OnInit {
   demander(action: DecisionReponse, reponse: ReponseRecue): void {
     this.texteDecision.set('');
     this.erreurDecision.set(null);
+    this.competencesChoisies.set([]);
+    this.recommande.set(null);
     this.decision.set({ action, reponse });
   }
 
@@ -310,7 +316,8 @@ export class GestionPetitsBoulots implements OnInit {
       this.erreurDecision.set('Le motif doit faire au moins 10 caractères.');
       return;
     }
-    const corps = d.action === 'annuler' ? { motif: texte } : d.action === 'refuser' && texte ? { message: texte } : {};
+    const corps = d.action === 'annuler' ? { motif: texte } : d.action === 'refuser' && texte ? { message: texte }
+      : d.action === 'terminer' ? { competences: this.competencesChoisies(), ...(this.recommande() === null ? {} : { recommande: this.recommande()! }) } : {};
     this.decisionEnCours.set(true);
     this.service.decider(d.reponse.id, d.action, corps).subscribe({
       next: (r) => {

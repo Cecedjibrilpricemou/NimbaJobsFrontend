@@ -164,6 +164,7 @@
         <dd>{{ formation(c) }}@if (p.type_profil === 'etudiant' && p.faculte) { <small class="d-block meta">{{ p.faculte }}</small> }
           @if (p.type_profil === 'diplome' && p.etablissement) { <small class="d-block meta">{{ p.etablissement }}</small> }</dd></div> }
       @if (p.pays || p.ville) { <div><dt>{{ 'Localisation' | t }}</dt><dd>{{ p.ville && p.pays ? p.ville + ', ' + p.pays : (p.ville || p.pays) }}</dd></div> }
+      @if (p.metier) { <div><dt>{{ 'Métier' | t }}</dt><dd>{{ p.metier }}@if (p.annees_experience) { · {{ (p.annees_experience > 1 ? '{n} ans d’expérience' : '{n} an d’expérience') | t: { n: p.annees_experience } }} }</dd></div> }
       @if (p.disponibilite) { <div><dt>{{ 'Disponibilité' | t }}</dt><dd>{{ p.disponibilite }}</dd></div> }
       @if (!c.anonyme) { <div><dt>{{ 'Contact' | t }}</dt><dd>{{ c.user?.email }}@if (p.telephone) { · {{ p.telephone }} }</dd></div> }
     </dl>
@@ -173,6 +174,12 @@
     </div>
     }
     @if (p.presentation) { <p class="presentation">« {{ p.presentation }} »</p> }
+    @else if (p.presentation_courte) { <p class="presentation">« {{ p.presentation_courte }} »</p> }
+    }
+    <!-- Lot 7.1 : expériences vérifiées (non masquées par le candidat) -->
+    @if (c.user?.experiences_verifiees?.length) {
+    <h6 class="fw-semibold mt-3 mb-2" data-test="experiences-verifiees"><i class="ri-shield-check-line me-1" aria-hidden="true"></i>{{ 'Expériences vérifiées' | t }}</h6>
+    <app-experiences-verifiees class="mb-3" [experiences]="c.user!.experiences_verifiees!" />
     }
 
     @if (c.anonyme) {

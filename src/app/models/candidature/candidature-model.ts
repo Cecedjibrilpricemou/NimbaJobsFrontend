@@ -8,6 +8,8 @@
 export type ModeEntretien = 'sur_place' | 'telephone' | 'lien' | 'visio'
 export type ReponseEntretien = 'confirme' | 'autre_creneau'
 
+import type { ExperienceVerifiee } from '../../services/experiences/experiences-service';
+
 export interface CandidatureModel {
     /** Point 5 : dossier de stage ouvert à l'acceptation (stage / alternance) */
     stage?: { id: number; statut: string } | null;
@@ -79,7 +81,10 @@ export interface CandidatureModel {
             disponibilite?: string | null; presentation?: string | null
             pays?: string | null; faculte?: string | null; domaine?: string | null; annee_diplome?: number | null
             poste?: string | null; experience?: string | null
+            metier?: string | null; annees_experience?: number | null; quartier?: string | null; presentation_courte?: string | null
         } | null
+        /** Lot 7.1 : expériences vérifiées non masquées par le candidat */
+        experiences_verifiees?: ExperienceVerifiee[]
     }
 }
 export type CandidatureModels = CandidatureModel[]
