@@ -50,9 +50,9 @@ export const PARAMETRES = {
 /** « Nos formules » : tarifs publics (prix du back-office, jamais de numéro de paiement) */
 export const TARIFS = {
   formules: [
-    { formule: 'gratuit', offres_ouvertes: 3, membres: 1, historique_jours: 90, export_historique: false, credits_par_mois: 0, roles_personnalises: true },
-    { formule: 'pro', offres_ouvertes: null, membres: 5, historique_jours: null, export_historique: true, credits_par_mois: 2, roles_personnalises: true },
-    { formule: 'entreprise', offres_ouvertes: null, membres: 20, historique_jours: null, export_historique: true, credits_par_mois: 6, roles_personnalises: true },
+    { formule: 'gratuit', offres_ouvertes: 3, membres: 1, historique_jours: 90, export_historique: false, credits_par_mois: 0, roles_personnalises: true, modeles_messages: 3 },
+    { formule: 'pro', offres_ouvertes: null, membres: 5, historique_jours: null, export_historique: true, credits_par_mois: 2, roles_personnalises: true, modeles_messages: 20 },
+    { formule: 'entreprise', offres_ouvertes: null, membres: 20, historique_jours: null, export_historique: true, credits_par_mois: 6, roles_personnalises: true, modeles_messages: 20 },
   ],
   pass: [
     { formule: 'pro', mois: 6, prix: 300000, credits_inclus: 12 },

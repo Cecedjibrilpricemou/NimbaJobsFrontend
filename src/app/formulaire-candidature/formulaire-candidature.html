@@ -37,6 +37,14 @@
           <a [routerLink]="[baseOffre, offre()!.id]" class="lien-detail">{{ 'Relire l\'offre complète' | t }}</a>
         </section>
 
+        @if (offre()!.cv_anonyme) {
+        <!-- Lot 6.1 : la personne candidate sait que son identité reste cachée jusqu'à l'entretien -->
+        <div class="encart mb-4" data-test="info-cv-anonyme">
+          <i class="ri-user-unfollow-line" aria-hidden="true"></i>
+          <div><strong>{{ 'CV anonyme' | t }}</strong><br>{{ 'Votre nom, vos contacts, votre CV et votre lettre restent cachés à l\'entreprise jusqu\'à l\'entretien. Elle découvre d\'abord votre parcours et vos compétences.' | t }}</div>
+        </div>
+        }
+
         @if (offre()!.statut === 'expire' || offre()!.candidatures_closes) {
         <!-- Offre expirée ou candidatures closes (lot 2 premium) : formulaire masqué (l'API refuserait aussi) -->
         <div class="gs-carte gs-vide">

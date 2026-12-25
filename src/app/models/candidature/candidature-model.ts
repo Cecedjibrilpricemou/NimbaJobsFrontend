@@ -26,6 +26,10 @@ export interface CandidatureModel {
     /** Lot A2 : acceptation annulée par l'entreprise (date et motif, visibles par le candidat) */
     annulee_le?: string | null
     motif_annulation?: string | null
+    /** Lot 6.1 : CV anonyme (identité cachée jusqu'à l'entretien) et notes internes */
+    anonyme?: boolean
+    libelle_anonyme?: string
+    notes_count?: number
     /** Priorité 2 : message de l'entreprise au candidat, entretien, date de lecture */
     message_entreprise?: string | null
     date_entretien?: string | null

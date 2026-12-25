@@ -1,3 +1,48 @@
+@if (vueTableau()) {
+<!-- Lot 6.1 : liste ou tableau en colonnes -->
+<div class="choix-vue mb-3" role="group" [attr.aria-label]="'Affichage des candidatures' | t">
+  <button type="button" [class.actif]="vue() === 'liste'" [attr.aria-pressed]="vue() === 'liste'" (click)="vue.set('liste')">
+    <i class="ri-list-check" aria-hidden="true"></i> {{ 'Liste' | t }}</button>
+  <button type="button" [class.actif]="vue() === 'tableau'" [attr.aria-pressed]="vue() === 'tableau'" (click)="vue.set('tableau')">
+    <i class="ri-layout-column-line" aria-hidden="true"></i> {{ 'Tableau' | t }}</button>
+</div>
+}
+
+@if (vue() === 'tableau') {
+<div class="kanban" data-test="kanban">
+  @for (col of colonnes; track col.cle) {
+  <section class="colonne" [class.survol]="survol() === col.cle" [attr.aria-labelledby]="'col-' + col.cle"
+    (dragover)="$event.preventDefault(); survol.set(col.cle)" (dragleave)="survol.set(null)" (drop)="$event.preventDefault(); deposer(col.cle)">
+    <h3 [id]="'col-' + col.cle">{{ col.libelle | t }} <span class="compteur">{{ dansColonne(col.cle).length }}</span></h3>
+    @for (c of dansColonne(col.cle); track c.id) {
+    <article class="carte-kanban" data-test="carte-kanban" [attr.draggable]="auth.peutAgir('decider')"
+      (dragstart)="glissee.set(c.id)" (dragend)="glissee.set(null); survol.set(null)" [class.glissee]="glissee() === c.id">
+      <button type="button" class="nom" (click)="ouvrirDossier(c)">{{ nomCandidat(c) }}</button>
+      <div class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }}@if (c.user?.profile?.ville) { · {{ c.user?.profile?.ville }} }</div>
+      <div class="meta d-flex flex-wrap gap-2 mt-1">
+        <span>{{ c.created_at | date: 'dd/MM' }}</span>
+        @if (c.status === 'entretien' && c.date_entretien) { <span><i class="ri-calendar-event-line" aria-hidden="true"></i> {{ c.date_entretien | date: 'dd/MM HH:mm' }}</span> }
+        @if (c.notes_count) { <span [title]="'Notes internes' | t"><i class="ri-sticky-note-line" aria-hidden="true"></i> {{ c.notes_count }}</span> }
+        @if (c.status === 'annulee' || c.status === 'cloturee') { <span>{{ infoStatut(c.status).libelle | t }}</span> }
+      </div>
+      @if (auth.peutAgir('decider')) {
+      <label class="visually-hidden" [for]="'deplacer-' + c.id">{{ 'Déplacer vers' | t }}</label>
+      <select class="form-select form-select-sm mt-2" [id]="'deplacer-' + c.id" #choix
+        (change)="deplacer(c, choix.value); choix.value = ''">
+        <option value="">{{ 'Déplacer vers…' | t }}</option>
+        @for (cible of colonnes; track cible.cle) {
+          @if (cible.cle !== col.cle) { <option [value]="cible.cle">{{ cible.libelle | t }}</option> }
+        }
+      </select>
+      }
+    </article>
+    } @empty {
+    <p class="vide">{{ 'Aucune' | t }}</p>
+    }
+  </section>
+  }
+</div>
+} @else {
 <div class="gs-filtres mb-3" role="tablist" [aria-label]="'Filtrer par statut' | t">
   @for (f of filtres; track f.valeur) {
   <button type="button" role="tab" [class.actif]="filtre() === f.valeur" [attr.aria-selected]="filtre() === f.valeur"
@@ -31,6 +76,8 @@
               @if (c.status === 'en_attente') { <span class="pastille-nouveau" [aria-label]="'Nouvelle' | t"></span> }
               {{ nomCandidat(c) }}
             </button>
+            @if (c.anonyme) { <span class="badge-anonyme"><i class="ri-user-unfollow-line" aria-hidden="true"></i> {{ 'CV anonyme' | t }}</span> }
+            @if (c.notes_count) { <span class="badge-notes" [title]="'Notes internes' | t"><i class="ri-sticky-note-line" aria-hidden="true"></i> {{ c.notes_count }}</span> }
             <div class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }}@if (c.user?.profile?.pays) { · {{ c.user?.profile?.pays }} }@if (c.user?.profile?.ville) { · {{ c.user?.profile?.ville }} }</div>
             @if (formation(c)) { <div class="meta">{{ formation(c) }}</div> }
           </td>
@@ -90,6 +137,7 @@
   </div>
   }
 </div>
+}
 
 <!-- ================= Dossier du candidat ================= -->
 @if (dossier(); as c) {
@@ -113,7 +161,7 @@
           @if (p.type_profil === 'diplome' && p.etablissement) { <small class="d-block meta">{{ p.etablissement }}</small> }</dd></div> }
       @if (p.pays || p.ville) { <div><dt>{{ 'Localisation' | t }}</dt><dd>{{ p.ville && p.pays ? p.ville + ', ' + p.pays : (p.ville || p.pays) }}</dd></div> }
       @if (p.disponibilite) { <div><dt>{{ 'Disponibilité' | t }}</dt><dd>{{ p.disponibilite }}</dd></div> }
-      <div><dt>{{ 'Contact' | t }}</dt><dd>{{ c.user?.email }}@if (p.telephone) { · {{ p.telephone }} }</dd></div>
+      @if (!c.anonyme) { <div><dt>{{ 'Contact' | t }}</dt><dd>{{ c.user?.email }}@if (p.telephone) { · {{ p.telephone }} }</dd></div> }
     </dl>
     @if (p.competences?.length) {
     <div class="d-flex flex-wrap gap-1 mb-3">
@@ -123,6 +171,12 @@
     @if (p.presentation) { <p class="presentation">« {{ p.presentation }} »</p> }
     }
 
+    @if (c.anonyme) {
+    <div class="encart anonyme" data-test="encart-anonyme">
+      <i class="ri-user-unfollow-line"></i>
+      <div><strong>{{ 'CV anonyme' | t }}</strong><br>{{ 'Le nom, les contacts, le CV et la lettre seront visibles quand un entretien sera programmé.' | t }}</div>
+    </div>
+    }
     <h6 class="fw-semibold mt-3 mb-2">{{ 'Lettre de motivation' | t }}</h6>
     @if (c.a_lettre_fichier) {
     <button type="button" class="btn btn-outline-primary btn-sm mb-2" (click)="telechargerLettre(c)" [disabled]="actionEnCours() === 'lettre-' + c.id">
@@ -145,6 +199,50 @@
     </div>
     } @else if (c.message_entreprise && !estEnCours(c.status)) {
     <div class="encart"><i class="ri-chat-quote-line"></i><div><strong>{{ 'Message envoyé au candidat' | t }}</strong><br>{{ c.message_entreprise }}</div></div>
+    }
+
+    <!-- Lot 6.1 : notes internes de l'équipe -->
+    @if (peutNoter() && !decision()) {
+    <section class="notes-internes" aria-labelledby="titre-notes">
+      <h6 id="titre-notes" class="fw-semibold mb-1"><i class="ri-sticky-note-line me-1" aria-hidden="true"></i>{{ 'Notes internes' | t }}</h6>
+      <p class="meta small mb-2">{{ 'Visibles seulement par votre équipe, jamais par la personne candidate.' | t }}</p>
+      @if (notes() === null) {
+        <span class="spinner-border spinner-border-sm" role="status" [aria-label]="'Chargement' | t"></span>
+      } @else {
+        @for (n of notes(); track n.id) {
+        <div class="note" data-test="note-interne">
+          @if (noteEnEdition() === n.id) {
+            <label class="visually-hidden" [for]="'edition-' + n.id">{{ 'Modifier la note' | t }}</label>
+            <textarea [id]="'edition-' + n.id" class="form-control form-control-sm" rows="2" maxlength="2000" [(ngModel)]="texteEdition" [name]="'edition-' + n.id"></textarea>
+            <div class="d-flex gap-2 justify-content-end mt-1">
+              <button type="button" class="btn btn-light border btn-sm" (click)="noteEnEdition.set(null)">{{ 'Annuler' | t }}</button>
+              <button type="button" class="btn btn-primary btn-sm" [disabled]="!texteEdition.trim() || actionEnCours() !== null" (click)="enregistrerNote(n)">{{ 'Enregistrer' | t }}</button>
+            </div>
+          } @else {
+            <p class="mb-1">{{ n.texte }}</p>
+            <div class="meta small d-flex flex-wrap gap-2 align-items-center">
+              <span>{{ n.auteur }} · {{ n.cree_le | date: 'dd/MM/yyyy HH:mm' }}@if (n.modifiee) { · {{ 'modifiée' | t }} }</span>
+              @if (n.modifiable) {
+                <button type="button" class="btn-lien-texte" (click)="modifierNote(n)">{{ 'Modifier' | t }}</button>
+                <button type="button" class="btn-lien-texte danger" (click)="supprimerNote(n)">{{ 'Retirer' | t }}</button>
+              }
+            </div>
+          }
+        </div>
+        }
+        @if (auth.peutAgir('candidatures')) {
+        <form class="mt-2" (ngSubmit)="ajouterNote()">
+          <label for="nouvelle-note" class="visually-hidden">{{ 'Ajouter une note' | t }}</label>
+          <textarea id="nouvelle-note" class="form-control form-control-sm" rows="2" maxlength="2000" name="nouvelle-note" [(ngModel)]="nouvelleNote"
+            [placeholder]="'Ex : bon niveau en comptabilité, à rappeler.' | t"></textarea>
+          <div class="d-flex justify-content-between align-items-center mt-1">
+            <small class="meta">{{ 'Modifiable 15 minutes, puis figée.' | t }}</small>
+            <button type="submit" class="btn btn-outline-primary btn-sm" [disabled]="!nouvelleNote.trim() || actionEnCours() !== null">{{ 'Ajouter la note' | t }}</button>
+          </div>
+        </form>
+        }
+      }
+    </section>
     }
 
     <!-- Saisie d'une décision -->
@@ -179,8 +277,20 @@
         {{ 'Motif de l\'annulation' | t }} <span class="text-danger">*</span> <span class="meta fw-normal ms-1">{{ '(10 caractères minimum, envoyé au candidat)' | t }}</span>
       </label>
       } @else {
+      <!-- Lot 6.1 : modèles de messages de l'entreprise -->
+      @if (modelesPour(d).length) {
+      <div class="mb-2">
+        <label for="modele-message" class="form-label small fw-semibold">{{ 'Utiliser un modèle' | t }}</label>
+        <select id="modele-message" class="form-select form-select-sm" name="modele" [(ngModel)]="modeleChoisi" (ngModelChange)="appliquerModele($event)">
+          <option value="">{{ 'Choisir un modèle…' | t }}</option>
+          @for (m of modelesPour(d); track m.id) { <option [value]="'' + m.id">{{ m.nom }}</option> }
+        </select>
+      </div>
+      } @else if (modeles() && estEntreprise()) {
+      <p class="small meta mb-2"><a routerLink="/entreprisedashboard/modeles">{{ 'Créer un modèle de message' | t }}</a> {{ 'pour gagner du temps.' | t }}</p>
+      }
       <label for="message-candidat" class="form-label small fw-semibold">
-        {{ 'Message au candidat' | t }} <span class="meta fw-normal">{{ '(facultatif, visible dans son espace)' | t }}</span>
+        {{ 'Message au candidat' | t }} <span class="meta fw-normal">{{ '(facultatif, envoyé par email et visible dans son espace)' | t }}</span>
       </label>
       }
       <textarea id="message-candidat" class="form-control" rows="3" name="message" [(ngModel)]="message" [maxlength]="d === 'annuler' ? 1000 : 2000"
