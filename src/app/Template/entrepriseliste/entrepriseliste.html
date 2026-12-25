@@ -33,6 +33,7 @@
           <th scope="col">{{ 'Contact' | t }}</th>
           <th scope="col">{{ 'Inscription' | t }}</th>
           <th scope="col">{{ 'Statut' | t }}</th>
+          <th scope="col">{{ 'Réactivité' | t }}</th>
           <th scope="col" class="text-end">{{ 'Actions' | t }}</th>
         </tr>
       </thead>
@@ -46,6 +47,17 @@
           <td><div>{{ c.email }}</div><div class="meta">{{ c.entreprise?.contact }}</div></td>
           <td class="meta text-nowrap">{{ c.created_at | date: 'dd/MM/yyyy' }}</td>
           <td><span [class]="infoStatut(c.entreprise?.statut).badge"><i [class]="infoStatut(c.entreprise?.statut).icone"></i>{{ infoStatut(c.entreprise?.statut).libelle | t }}</span></td>
+          <!-- Lot 2.2 premium : taux et délai de réponse (6 mois, à partir de 5 candidatures) -->
+          <td class="text-nowrap">
+            @if (c.reactivite; as r) {
+            <span [class]="'fw-semibold ' + (r.ne_repond_pas ? 'text-danger' : '')">{{ r.taux }} %</span>
+            @if (r.delai_jours !== null) { <span class="meta"> · {{ r.delai_jours < 1 ? '< 1' : (r.delai_jours | number: '1.0-0') }} {{ 'j' | t }}</span> }
+            @if (r.badge) { <i class="ri-chat-check-line text-success ms-1" [title]="'Répond à ses candidats' | t" [attr.aria-label]="'Répond à ses candidats' | t"></i> }
+            <div class="meta">{{ r.candidatures }} {{ 'candidature(s)' | t }}</div>
+            } @else {
+            <span class="meta" [title]="'Moins de 5 candidatures sur 6 mois' | t">—</span>
+            }
+          </td>
           <td class="text-end text-nowrap actions">
             <a class="gs-btn-action succes" [title]="'Examiner le dossier' | t" [aria-label]="'Examiner le dossier' | t"
               [routerLink]="['/admin/entreprises', c.id]"><i class="ri-file-search-line"></i></a>

@@ -14,6 +14,7 @@ import { infoMode, lieuOffre, LieuOffrePipe, RemunerationPipe } from '../../shar
 import { MOTIFS_SIGNALEMENT, MotifSignalement, REGLE_OR, REGLE_OR_PETIT_BOULOT } from '../../shared/signalement';
 import { SignalementService } from '../../services/signalement/signalement-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
+import { ReactiviteEntreprise } from '../../shared/reactivite/reactivite';
 import { Seo } from '../../shared/seo';
 import { jobPosting } from '../../shared/donnees-structurees';
 import { domaineLien, lienExterne, postuleAilleurs } from '../../shared/lien-candidature';
@@ -33,7 +34,7 @@ import { CandidatureModel } from '../../models/candidature/candidature-model';
  */
 @Component({
   selector: 'app-offre-publique',
-  imports: [TPipe, RouterLink, DatePipe, EntetePublique, LieuOffrePipe, RemunerationPipe],
+  imports: [TPipe, RouterLink, DatePipe, EntetePublique, LieuOffrePipe, RemunerationPipe, ReactiviteEntreprise],
   templateUrl: './offre-publique.html',
   styleUrl: './offre-publique.css',
   // Point 2 : rendue par le serveur pour les robots, redessinée dans le navigateur (session)

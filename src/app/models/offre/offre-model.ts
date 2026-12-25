@@ -1,3 +1,5 @@
+import { Reactivite } from '../../shared/reactivite/reactivite';
+
 export interface OffreModel {
     id: string;
     /** null = offre publiée par l'admin pour un organisme sans compte (lot 2) */
@@ -59,6 +61,8 @@ export interface OffreModel {
     candidatures_en_attente_count?: number;
     /** Lot 2 premium : candidatures sans réponse depuis plus de 10 jours */
     candidatures_en_retard_count?: number;
+    /** Lot 2.2 premium : réactivité de l'entreprise (page publique de l'offre) */
+    reactivite?: Reactivite | null;
 }
 
 export interface EntrepriseModel {

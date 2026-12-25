@@ -23,6 +23,8 @@
           @if (e.localisation || e.pays) { <li><i class="ri-map-pin-line"></i> {{ e.localisation }}@if (e.localisation && e.pays) {, }{{ e.pays }}</li> }
           <li><i class="ri-shield-check-fill gs-verifiee"></i> {{ 'Entreprise vérifiée · inscrite en' | t }} {{ e.created_at | date: 'MMMM yyyy' }}</li>
         </ul>
+        <!-- Lot 2.2 premium : taux et délai de réponse aux candidats -->
+        <app-reactivite class="d-block mt-2" [reactivite]="reactivite()" />
       </div>
       @if (e.linkedin || e.facebook || e.instagram) {
       <div class="reseaux">

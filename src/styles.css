@@ -211,6 +211,12 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .alerte-retard { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .9rem 1.1rem; border-radius: 12px;
                  background: var(--nj-danger-fond); color: var(--gs-texte); }
 .alerte-retard > i { font-size: 1.4rem; color: var(--nj-danger); }
+/* Lot 2.2 premium : réactivité des entreprises (badge « Répond à ses candidats » et phrase) */
+.reactivite { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: .92rem; }
+.reactivite.compacte { font-size: .8rem; gap: .25rem .5rem; }
+.badge-reactivite { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem; border-radius: 50rem;
+                    background: var(--nj-succes-fond); color: var(--nj-succes); font-weight: 700; white-space: nowrap; }
+.phrase-reactivite { color: var(--gs-texte-doux); }
 
 /* État vide (aucune donnée) */
 .gs-vide { text-align: center; padding: 2.5rem 1rem; color: var(--gs-texte-doux); }

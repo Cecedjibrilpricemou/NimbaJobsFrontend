@@ -41,6 +41,22 @@
   </div>
 </div>
 
+<!-- Lot 2.2 premium : réactivité, affichée sur la page publique et les offres -->
+@if (reactivite(); as r) {
+<section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-reactivite">
+  <h5 id="titre-reactivite" class="mb-2 text-primary fw-semibold">{{ 'Votre réactivité' | t }}</h5>
+  @if (r.score; as s) {
+  <app-reactivite [reactivite]="s" />
+  @if (!s.badge) {
+  <p class="small mb-0 mt-2">{{ 'Badge « Répond à ses candidats » : au moins {taux} % de réponses, en {jours} jours au plus.' | t: { taux: r.badge_taux, jours: r.badge_jours } }}</p>
+  }
+  } @else {
+  <p class="mb-0">{{ 'Votre taux de réponse s\'affichera à partir de {min} candidatures ({n} pour le moment).' | t: { min: r.minimum, n: r.candidatures_comptees } }}</p>
+  }
+  <p class="small mb-0 mt-2" style="color: var(--gs-texte-doux)">{{ 'Calculé sur les {mois} derniers mois et affiché aux candidats sur votre page et vos offres. Un entretien ou un refus compte comme une réponse.' | t: { mois: r.mois } }}</p>
+</section>
+}
+
 <div class="row g-4">
   <!-- Candidatures à traiter -->
   <div class="col-lg-7">

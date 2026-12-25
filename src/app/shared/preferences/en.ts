@@ -1827,4 +1827,17 @@ export const EN: Record<string, string> = {
   "Clôturée sans réponse": "Closed without reply",
   "Clôturée sans réponse de l'entreprise": "Closed without a reply from the company",
   "Mission commencée, non retenue": "Job started, not selected",
+  // ----- Lot 2.2 premium : réactivité des entreprises -----
+  "Répond à ses candidats": "Responds to applicants",
+  "Répond à {taux} % des candidatures": "Responds to {taux}% of applications",
+  "Répond à {taux} % des candidatures, en moins d'un jour en moyenne": "Responds to {taux}% of applications, in less than a day on average",
+  "Répond à {taux} % des candidatures, en 1 jour en moyenne": "Responds to {taux}% of applications, in 1 day on average",
+  "Répond à {taux} % des candidatures, en {jours} jours en moyenne": "Responds to {taux}% of applications, in {jours} days on average",
+  "Ne répond pas": "Does not respond",
+  "Réactivité": "Responsiveness",
+  "Moins de 5 candidatures sur 6 mois": "Fewer than 5 applications over 6 months",
+  "Votre réactivité": "Your responsiveness",
+  "Badge « Répond à ses candidats » : au moins {taux} % de réponses, en {jours} jours au plus.": "“Responds to applicants” badge: at least {taux}% of replies, within {jours} days at most.",
+  "Votre taux de réponse s'affichera à partir de {min} candidatures ({n} pour le moment).": "Your response rate will be shown from {min} applications ({n} so far).",
+  "Calculé sur les {mois} derniers mois et affiché aux candidats sur votre page et vos offres. Un entretien ou un refus compte comme une réponse.": "Calculated over the last {mois} months and shown to applicants on your page and your offers. An interview or a rejection counts as a reply.",
 };

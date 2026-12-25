@@ -159,6 +159,8 @@
               <strong class="d-block text-truncate">{{ o.entreprise.nom_entreprise }}</strong>
               <small class="d-block gs-verifiee-texte"><i class="ri-shield-check-fill"></i> {{ 'Entreprise vérifiée' | t }}</small>
               <small>{{ o.entreprise.secteur_activite }}@if (o.entreprise.localisation) { · {{ o.entreprise.localisation }} }</small>
+              <!-- Lot 2.2 premium : taux et délai de réponse de l'entreprise -->
+              <app-reactivite class="d-block mt-1" [reactivite]="o.reactivite" [compacte]="true" />
             </span>
             <i class="ri-arrow-right-s-line"></i>
           </a>

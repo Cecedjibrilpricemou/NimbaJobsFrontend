@@ -13,6 +13,7 @@ import { resumer, Seo } from '../../shared/seo';
 import { organisation } from '../../shared/donnees-structurees';
 import { SyntheseAvis } from '../../services/avis/avis-service';
 import { Etoiles } from '../../shared/etoiles/etoiles';
+import { Reactivite, ReactiviteEntreprise } from '../../shared/reactivite/reactivite';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une entreprise : /entreprises/:id
@@ -21,7 +22,7 @@ import { Etoiles } from '../../shared/etoiles/etoiles';
  */
 @Component({
   selector: 'app-entreprise-publique',
-  imports: [TPipe, RouterLink, DatePipe, DecimalPipe, EntetePublique, LieuOffrePipe, Etoiles],
+  imports: [TPipe, RouterLink, DatePipe, DecimalPipe, EntetePublique, LieuOffrePipe, Etoiles, ReactiviteEntreprise],
   templateUrl: './entreprise-publique.html',
   styleUrl: './entreprise-publique.css',
 })
@@ -38,6 +39,8 @@ export class EntreprisePublique implements OnInit {
   readonly entreprise = signal<EntrepriseModel | null>(null);
   readonly offres = signal<OffreModel[]>([]);
   readonly chargement = signal(true);
+  /** Lot 2.2 premium : taux et délai de réponse (null sous 5 candidatures) */
+  readonly reactivite = signal<Reactivite | null>(null);
   readonly introuvable = signal(false);
   /** Point 15 : avis publiés (moyenne, critères, liste) */
   readonly avis = signal<SyntheseAvis | null>(null);
@@ -53,8 +56,9 @@ export class EntreprisePublique implements OnInit {
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.offreService.getEntreprisePublique(id).subscribe({
-      next: ({ entreprise, offres, avis }) => {
+      next: ({ entreprise, offres, avis, reactivite }) => {
         this.entreprise.set(entreprise);
+        this.reactivite.set(reactivite ?? null);
         this.avis.set(avis ?? null);
         this.offres.set(offres);
         this.chargement.set(false);
