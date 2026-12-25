@@ -26,3 +26,8 @@
 @media (max-width: 991.98px) {
   .colonne-apercu { position: static; }
 }
+
+/* Lot 11.2 : modèle compris dans Plus */
+.badge-plus { margin-left: .35rem; padding: 0 .45rem; border-radius: 999px; background: var(--nj-or); color: var(--nj-sur-or); font-size: .72rem; font-weight: 700; }
+.aide-plus { font-size: .88rem; padding: .5rem .7rem; border-radius: .5rem; background: var(--nj-attente-fond); }
+.aide-plus i { margin-right: .3rem; }

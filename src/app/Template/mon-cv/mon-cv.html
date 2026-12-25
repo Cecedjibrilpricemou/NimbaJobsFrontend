@@ -53,9 +53,14 @@
       <div class="gs-choix" role="radiogroup" aria-labelledby="titre-modele">
         @for (m of MODELES; track m.valeur) {
         <input type="radio" [id]="'modele-' + m.valeur" formControlName="cv_modele" [value]="m.valeur">
-        <label [for]="'modele-' + m.valeur" [title]="m.aide"><i [class]="m.icone"></i>{{ m.libelle | t }}</label>
+        <label [for]="'modele-' + m.valeur" [title]="m.aide | t"><i [class]="m.icone"></i>{{ m.libelle | t }}
+          @if (m.plus) { <span class="badge-plus">{{ 'Plus' | t }}</span> }</label>
         }
       </div>
+      @if (form.value.cv_modele === 'elegant' && !estPlus()) {
+        <p class="aide-plus mt-2 mb-0" data-test="cv-modele-plus"><i class="ri-vip-diamond-line"></i>
+          {{ 'Vous voyez l\'aperçu. Pour enregistrer et télécharger ce modèle, prenez' | t }} <a routerLink="../plus">{{ 'Plus' | t }}</a>.</p>
+      }
       <p class="aide mt-2 mb-0"><i class="ri-user-3-line"></i> {{ 'Nom, contact, compétences, présentation et disponibilité viennent de' | t }}
         <a routerLink="../profil">{{ 'Mon profil' | t }}</a>{{ '. Votre genre et votre date de naissance n\'apparaissent jamais sur le CV.' | t }}</p>
     </section>

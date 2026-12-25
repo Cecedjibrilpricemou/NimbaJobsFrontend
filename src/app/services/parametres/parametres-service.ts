@@ -51,6 +51,9 @@ export interface ParametresSite {
   prix_pro_12?: number | string | null;
   prix_entreprise_6?: number | string | null;
   prix_entreprise_12?: number | string | null;
+  /** Lot 11.2 : formule candidat Plus */
+  prix_plus_3?: number | string | null;
+  prix_plus_12?: number | string | null;
   packs_credits?: { credits: number; prix: number }[];
   credits_par_mois_pro?: number | string;
   credits_par_mois_entreprise?: number | string;
