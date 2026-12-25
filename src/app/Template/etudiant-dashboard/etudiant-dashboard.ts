@@ -23,5 +23,6 @@ export class EtudiantDashboard {
     { route: 'petits-boulots', libelle: 'Mes petits boulots', icone: 'ri-hand-heart-line' },
     { route: 'profil', libelle: 'Mon profil', icone: 'ri-user-3-line' },
     { route: 'mon-cv', libelle: 'Mon CV', icone: 'ri-file-user-line' },
+    { route: 'passeport', libelle: 'Mon passeport', icone: 'ri-passport-line' },
   ];
 }
