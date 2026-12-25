@@ -5,7 +5,7 @@ import { TPipe } from '../../shared/preferences/traduction';
 import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
-import { BureauService, ClientBureau, ContexteDossiers, DossierBureau } from '../../services/bureau/bureau-service';
+import { BureauService, ClientBureau, ContexteDossiers, DossierBureau, ReponseModeles } from '../../services/bureau/bureau-service';
 import { ListeDossiers, OngletsBureau } from './bureau-commun';
 
 /**
@@ -62,6 +62,23 @@ import { ListeDossiers, OngletsBureau } from './bureau-commun';
         <div class="col-md-6">
           <label for="d-echeance" class="form-label fw-semibold">{{ 'Échéance' | t }}</label>
           <input id="d-echeance" name="echeance" type="date" class="form-control" [(ngModel)]="echeance">
+        </div>
+        <div class="col-md-6">
+          <label for="d-modele" class="form-label fw-semibold">{{ 'Modèle' | t }}</label>
+          <select id="d-modele" name="modele" class="form-select" [(ngModel)]="modele">
+            <option [ngValue]="null">{{ 'Aucun (dossier vide)' | t }}</option>
+            @if (modeles()?.peut_personnaliser && modeles()!.perso.length) {
+              <optgroup [label]="'Vos modèles' | t">
+                @for (m of modeles()!.perso; track m.cle) { <option [ngValue]="m.cle">{{ m.nom }}</option> }
+              </optgroup>
+            }
+            @for (s of groupesModeles(); track s.libelle) {
+              <optgroup [label]="s.libelle | t">
+                @for (m of s.modeles; track m.cle) { <option [ngValue]="m.cle">{{ m.nom | t }}</option> }
+              </optgroup>
+            }
+          </select>
+          @if (modeleChoisi(); as m) { <small class="text-body-secondary" data-test="apercu-modele">{{ '{n} tâche(s) seront créées dans le dossier.' | t: { n: m.taches.length } }}</small> }
         </div>
         <div class="col-12">
           <label for="d-description" class="form-label fw-semibold">{{ 'Description' | t }}</label>
@@ -143,6 +160,19 @@ export class DossiersBureau implements OnInit {
   responsableId: number | null = null;
   echeance = '';
   description = '';
+  modele: string | null = null;
+  readonly modeles = signal<ReponseModeles | null>(null);
+  readonly groupesModeles = computed(() => {
+    const d = this.modeles();
+    if (!d) return [];
+    return Object.entries(d.secteurs).map(([cle, libelle]) => ({ libelle, modeles: d.prets.filter((m) => m.secteur === cle) }))
+      .filter((s) => s.modeles.length);
+  });
+
+  modeleChoisi() {
+    const d = this.modeles();
+    return this.modele && d ? [...d.perso, ...d.prets].find((m) => m.cle === this.modele) ?? null : null;
+  }
 
   private minuteur?: ReturnType<typeof setTimeout>;
 
@@ -193,8 +223,12 @@ export class DossiersBureau implements OnInit {
     this.responsableId = this.contexte()?.moi ?? null;
     this.echeance = '';
     this.description = '';
+    this.modele = null;
     this.erreur.set(null);
     this.formulaire.set(true);
+    if (!this.modeles()) {
+      this.service.modeles().subscribe({ next: (r) => this.modeles.set(r), error: () => {} });
+    }
     if (!this.clients().length) {
       this.service.clients().subscribe({ next: (r) => this.clients.set(r.clients), error: () => {} });
     }
@@ -205,7 +239,7 @@ export class DossiersBureau implements OnInit {
     this.erreur.set(null);
     this.service.creerDossier({
       titre: this.titre.trim(), client_id: this.clientId, responsable_id: this.responsableId,
-      echeance: this.echeance || null, description: this.description.trim() || null,
+      echeance: this.echeance || null, description: this.description.trim() || null, modele: this.modele,
     }).subscribe({
       next: (r) => {
         this.envoi.set(false);
