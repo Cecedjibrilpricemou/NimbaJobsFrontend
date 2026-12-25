@@ -4,10 +4,10 @@
 <!-- Rappel des entretiens à venir -->
 @for (c of prochainsEntretiens(); track c.id) {
 <div class="rappel-entretien mb-3" role="status">
-  <i class="ri-calendar-event-line"></i>
+  <i [class]="iconeEntretien(c)" aria-hidden="true"></i>
   <div>
     <strong>{{ 'Entretien' | t }} {{ c.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }}</strong> — {{ c.offre?.titre }}
-    <div class="meta">{{ c.offre?.entreprise?.nom_entreprise }} · {{ c.lieu_entretien }}</div>
+    <div class="meta">{{ c.offre?.entreprise?.nom_entreprise }} · {{ c.mode_entretien === 'lien' ? ('En ligne' | t) : ouEntretien(c) }}</div>
   </div>
 </div>
 }
@@ -103,12 +103,50 @@
     </div>
     }
     } @else if (c.status === 'entretien' && c.date_entretien) {
-    <div class="encart">
-      <i class="ri-calendar-event-line"></i>
-      <div>
+    <div class="encart" data-test="entretien-candidat">
+      <i [class]="iconeEntretien(c)" aria-hidden="true"></i>
+      <div class="flex-grow-1">
         <strong>{{ 'Entretien le' | t }} {{ c.date_entretien | date: "EEEE d MMMM yyyy 'à' HH:mm" }}</strong>
-        <div>{{ c.lieu_entretien }}</div>
+        @if (c.duree_entretien) { <span class="meta"> · {{ '{n} minutes' | t: { n: c.duree_entretien } }}</span> }
+        @switch (c.mode_entretien) {
+          @case ('lien') { <div>{{ 'En ligne, par visioconférence' | t }}</div> }
+          @case ('telephone') { <div>{{ 'Par téléphone :' | t }} <a [href]="lienTel(c.lieu_entretien ?? '')">{{ c.lieu_entretien }}</a></div> }
+          @default { <div>{{ c.lieu_entretien }}</div> }
+        }
         @if (c.message_entreprise) { <div class="meta mt-1">{{ c.message_entreprise }}</div> }
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          @if (c.mode_entretien === 'lien' && c.lien_entretien) {
+          <a class="btn btn-sm btn-primary" [href]="c.lien_entretien" target="_blank" rel="noopener noreferrer">
+            <i class="ri-video-chat-line me-1" aria-hidden="true"></i>{{ 'Rejoindre la réunion' | t }}</a>
+          }
+          <button type="button" class="btn btn-sm btn-light border" (click)="ajouterAgenda(c)" [disabled]="actionEnCours() === 'ics-' + c.id">
+            <i class="ri-calendar-check-line me-1" aria-hidden="true"></i>{{ 'Ajouter à mon agenda' | t }}</button>
+        </div>
+        @if (c.entretien_reponse === 'confirme') {
+        <p class="reponse-entretien mt-2 mb-0" data-test="reponse-candidat"><i class="ri-check-line" aria-hidden="true"></i> {{ 'Vous avez confirmé votre présence.' | t }}</p>
+        } @else if (c.entretien_reponse === 'autre_creneau') {
+        <p class="reponse-entretien autre mt-2 mb-0" data-test="reponse-candidat"><i class="ri-time-line" aria-hidden="true"></i> {{ 'Vous avez proposé un autre créneau. L\'entreprise vous répondra.' | t }}</p>
+        }
+        @if (entretienAVenir(c) && c.entretien_reponse !== 'confirme') {
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="button" class="btn btn-sm btn-success" (click)="repondre(c, 'confirme')" [disabled]="actionEnCours() === 'reponse-' + c.id">
+            <i class="ri-check-line me-1" aria-hidden="true"></i>{{ 'Je confirme' | t }}</button>
+          @if (c.entretien_reponse !== 'autre_creneau') {
+          <button type="button" class="btn btn-sm btn-light border" (click)="ouvrirAutreCreneau(c)" [attr.aria-expanded]="autreCreneau() === c.id">
+            {{ 'Proposer un autre créneau' | t }}</button>
+          }
+        </div>
+        @if (autreCreneau() === c.id) {
+        <form class="mt-2" (submit)="$event.preventDefault(); repondre(c, 'autre_creneau')">
+          <label [for]="'creneau-' + c.id" class="form-label small fw-semibold">{{ 'Vos disponibilités' | t }} <span class="text-danger">*</span></label>
+          <textarea [id]="'creneau-' + c.id" class="form-control" rows="2" maxlength="1000" required
+            [value]="messageCreneau()" (input)="messageCreneau.set($any($event.target).value)"
+            [placeholder]="'Ex : je suis disponible mardi ou mercredi après 14 h.' | t"></textarea>
+          <button type="submit" class="btn btn-sm btn-primary mt-2" [disabled]="messageCreneau().trim().length < 5 || actionEnCours() === 'reponse-' + c.id">
+            {{ 'Envoyer à l\'entreprise' | t }}</button>
+        </form>
+        }
+        }
       </div>
     </div>
     } @else if (c.status === 'annulee') {

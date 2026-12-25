@@ -21,7 +21,9 @@
       <div class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }}@if (c.user?.profile?.ville) { · {{ c.user?.profile?.ville }} }</div>
       <div class="meta d-flex flex-wrap gap-2 mt-1">
         <span>{{ c.created_at | date: 'dd/MM' }}</span>
-        @if (c.status === 'entretien' && c.date_entretien) { <span><i class="ri-calendar-event-line" aria-hidden="true"></i> {{ c.date_entretien | date: 'dd/MM HH:mm' }}</span> }
+        @if (c.status === 'entretien' && c.date_entretien) { <span><i [class]="iconeEntretien(c)" aria-hidden="true"></i> {{ c.date_entretien | date: 'dd/MM HH:mm' }}</span>
+        @if (c.entretien_reponse === 'confirme') { <span class="reponse-entretien" data-test="reponse-entretien"><i class="ri-check-line" aria-hidden="true"></i> {{ 'Confirmé' | t }}</span> }
+        @else if (c.entretien_reponse === 'autre_creneau') { <span class="reponse-entretien autre" data-test="reponse-entretien"><i class="ri-time-line" aria-hidden="true"></i> {{ 'Autre créneau demandé' | t }}</span> } }
         @if (c.notes_count) { <span [title]="'Notes internes' | t"><i class="ri-sticky-note-line" aria-hidden="true"></i> {{ c.notes_count }}</span> }
         @if (c.status === 'annulee' || c.status === 'cloturee') { <span>{{ infoStatut(c.status).libelle | t }}</span> }
       </div>
@@ -91,7 +93,9 @@
           <td>
             <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle | t }}</span>
             @if (c.status === 'entretien' && c.date_entretien) {
-            <div class="meta mt-1 text-nowrap"><i class="ri-calendar-event-line"></i> {{ c.date_entretien | date: 'dd/MM à HH:mm' }}</div>
+            <div class="meta mt-1 text-nowrap"><i [class]="iconeEntretien(c)" aria-hidden="true"></i> {{ c.date_entretien | date: 'dd/MM à HH:mm' }}</div>
+            <div class="mt-1">@if (c.entretien_reponse === 'confirme') { <span class="reponse-entretien" data-test="reponse-entretien"><i class="ri-check-line" aria-hidden="true"></i> {{ 'Confirmé' | t }}</span> }
+            @else if (c.entretien_reponse === 'autre_creneau') { <span class="reponse-entretien autre" data-test="reponse-entretien"><i class="ri-time-line" aria-hidden="true"></i> {{ 'Autre créneau demandé' | t }}</span> }</div>
             }
             <!-- Lot 2 premium : depuis quand le candidat attend une réponse (rouge à partir de 10 jours) -->
             @if (c.en_attente_depuis) {
@@ -186,10 +190,27 @@
 
     <!-- Suivi déjà communiqué au candidat -->
     @if (c.status === 'entretien' && c.date_entretien) {
-    <div class="encart">
-      <i class="ri-calendar-event-line"></i>
-      <div><strong>{{ 'Entretien le' | t }} {{ c.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }}</strong><br>{{ c.lieu_entretien }}
-        @if (c.message_entreprise) { <br><span class="meta">{{ c.message_entreprise }}</span> }</div>
+    <div class="encart" data-test="encart-entretien">
+      <i [class]="iconeEntretien(c)" aria-hidden="true"></i>
+      <div class="flex-grow-1"><strong>{{ 'Entretien le' | t }} {{ c.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }}</strong>
+        @if (c.duree_entretien) { <span class="meta"> · {{ '{n} minutes' | t: { n: c.duree_entretien } }}</span> }
+        <br>
+        @switch (c.mode_entretien) {
+          @case ('lien') { {{ 'En ligne :' | t }} <a [href]="c.lien_entretien" target="_blank" rel="noopener noreferrer" class="lien-entretien">{{ c.lien_entretien }}</a> }
+          @case ('telephone') { {{ 'Par téléphone :' | t }} <a [href]="'tel:' + c.lieu_entretien">{{ c.lieu_entretien }}</a> }
+          @default { {{ c.lieu_entretien }} }
+        }
+        @if (c.message_entreprise) { <br><span class="meta">{{ c.message_entreprise }}</span> }
+        @if (c.entretien_reponse === 'confirme') {
+        <p class="reponse-entretien mt-2 mb-0" data-test="reponse-dossier"><i class="ri-check-line" aria-hidden="true"></i> {{ 'Présence confirmée le' | t }} {{ c.entretien_reponse_le | date: "d MMMM 'à' HH:mm" }}</p>
+        } @else if (c.entretien_reponse === 'autre_creneau') {
+        <p class="reponse-entretien autre mt-2 mb-0" data-test="reponse-dossier"><i class="ri-time-line" aria-hidden="true"></i> {{ 'Autre créneau demandé :' | t }} « {{ c.entretien_reponse_message }} »</p>
+        } @else {
+        <p class="meta mt-2 mb-0">{{ 'En attente de la réponse de la personne candidate.' | t }}</p>
+        }
+        <button type="button" class="btn btn-sm btn-light border mt-2" (click)="ajouterAgenda(c)" [disabled]="actionEnCours() === 'ics-' + c.id">
+          <i class="ri-calendar-check-line me-1" aria-hidden="true"></i>{{ 'Ajouter à mon agenda' | t }}</button>
+      </div>
     </div>
     } @else if (c.status === 'annulee') {
     <div class="encart annulee">
@@ -266,11 +287,45 @@
           <input id="date-entretien" type="datetime-local" class="form-control" name="date" [(ngModel)]="dateEntretien" [min]="maintenant" required>
         </div>
         <div class="col-sm-7">
-          <label for="lieu-entretien" class="form-label small fw-semibold">{{ 'Lieu' | t }} <span class="text-danger">*</span></label>
-          <input id="lieu-entretien" type="text" class="form-control" name="lieu" [(ngModel)]="lieuEntretien" maxlength="255"
-            [placeholder]="'Adresse, lien visio ou « par téléphone »' | t" required>
+          <label for="duree-entretien" class="form-label small fw-semibold">{{ 'Durée' | t }}</label>
+          <select id="duree-entretien" class="form-select" name="duree" [(ngModel)]="dureeEntretien">
+            @for (n of dureesEntretien; track n) { <option [ngValue]="n">{{ '{n} minutes' | t: { n } }}</option> }
+          </select>
         </div>
       </div>
+      <fieldset class="mb-2">
+        <legend class="form-label small fw-semibold mb-1">{{ 'Comment se passe l\'entretien ?' | t }}</legend>
+        <div class="choix-mode" role="radiogroup">
+          @for (m of modesEntretien; track m.valeur) {
+          <label class="choix-mode-option" [class.actif]="modeEntretien === m.valeur">
+            <input type="radio" name="mode" class="visually-hidden" [value]="m.valeur" [(ngModel)]="modeEntretien">
+            <i [class]="m.icone" aria-hidden="true"></i> {{ m.libelle | t }}
+          </label>
+          }
+        </div>
+      </fieldset>
+      <div class="mb-2">
+        @switch (modeEntretien) {
+          @case ('telephone') {
+          <label for="tel-entretien" class="form-label small fw-semibold">{{ 'Numéro à appeler' | t }} <span class="text-danger">*</span></label>
+          <input id="tel-entretien" type="tel" class="form-control" name="tel" [(ngModel)]="telEntretien" maxlength="30"
+            [placeholder]="'Ex : +224 620 00 00 00' | t" autocomplete="tel" required>
+          }
+          @case ('lien') {
+          <label for="lien-entretien" class="form-label small fw-semibold">{{ 'Lien de la réunion' | t }} <span class="text-danger">*</span></label>
+          <input id="lien-entretien" type="url" class="form-control" name="lien" [(ngModel)]="lienEntretien" maxlength="500"
+            placeholder="https://meet.google.com/…" required>
+          <div class="form-text">{{ 'Google Meet, Zoom, Teams ou WhatsApp. Le lien doit commencer par https://' | t }}</div>
+          }
+          @default {
+          <label for="lieu-entretien" class="form-label small fw-semibold">{{ 'Adresse' | t }} <span class="text-danger">*</span></label>
+          <input id="lieu-entretien" type="text" class="form-control" name="lieu" [(ngModel)]="lieuEntretien" maxlength="255"
+            [placeholder]="'Ex : Immeuble Kaloum, 2e étage, Conakry' | t" required>
+          }
+        }
+        @if (valeurLieu.trim() && erreurLieu) { <div class="small text-danger mt-1" data-test="erreur-lieu">{{ erreurLieu | t }}</div> }
+      </div>
+      <p class="meta small mb-2">{{ 'La personne candidate reçoit l\'invitation par email avec un fichier agenda, puis un rappel la veille.' | t }}</p>
       }
       @if (d === 'annuler') {
       <label for="message-candidat" class="form-label small fw-semibold">

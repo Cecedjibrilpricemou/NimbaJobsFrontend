@@ -3,7 +3,8 @@ import { Component, computed, inject, input, model, signal } from '@angular/core
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CandidatureModel } from '../../models/candidature/candidature-model';
+import { CandidatureModel, ModeEntretien } from '../../models/candidature/candidature-model';
+import { DUREES_ENTRETIEN, MODES_ENTRETIEN, erreurLieuEntretien, iconeEntretien, modeEntretien, ouEntretien } from '../entretien';
 import { CandidatureService, enregistrerFichier } from '../../services/candidature/candidature-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { AuthService } from '../../services/Auth/auth-service';
@@ -100,6 +101,15 @@ export class TableauCandidatures {
   message = '';
   dateEntretien = '';
   lieuEntretien = '';
+  /** Lot 6.2 : mode, numéro, lien et durée (un champ par mode pour ne rien perdre en changeant d'avis) */
+  modeEntretien: ModeEntretien = 'sur_place';
+  telEntretien = '';
+  lienEntretien = '';
+  dureeEntretien = 30;
+  readonly modesEntretien = MODES_ENTRETIEN;
+  readonly dureesEntretien = DUREES_ENTRETIEN;
+  readonly iconeEntretien = iconeEntretien;
+  readonly ouEntretien = ouEntretien;
 
   /** Pas d'entretien dans le passé (même règle que l'API) */
   get maintenant(): string {
@@ -146,7 +156,12 @@ export class TableauCandidatures {
     // Pré-remplissage : on reprend l'entretien déjà prévu le cas échéant
     this.message = decision === 'entretien' ? (c?.status === 'entretien' ? c.message_entreprise ?? '' : '') : '';
     this.dateEntretien = c?.date_entretien ? c.date_entretien.replace(' ', 'T').slice(0, 16) : '';
-    this.lieuEntretien = c?.lieu_entretien ?? '';
+    const mode = c?.status === 'entretien' ? modeEntretien(c) : 'sur_place';
+    this.modeEntretien = mode;
+    this.lieuEntretien = mode === 'sur_place' ? c?.lieu_entretien ?? '' : '';
+    this.telEntretien = mode === 'telephone' ? c?.lieu_entretien ?? '' : '';
+    this.lienEntretien = c?.lien_entretien ?? '';
+    this.dureeEntretien = c?.duree_entretien ?? 30;
     this.modeleChoisi = '';
     if (decision && decision !== 'annuler') this.chargerModeles();
   }
@@ -158,7 +173,16 @@ export class TableauCandidatures {
 
   get decisionValide(): boolean {
     if (this.decision() === 'annuler') return this.message.trim().length >= 10;
-    return this.decision() !== 'entretien' || (!!this.dateEntretien && this.dateEntretien > this.maintenant && !!this.lieuEntretien.trim());
+    return this.decision() !== 'entretien' || (!!this.dateEntretien && this.dateEntretien > this.maintenant && !this.erreurLieu);
+  }
+
+  /** Valeur du champ affiché selon le mode : adresse, numéro ou lien */
+  get valeurLieu(): string {
+    return this.modeEntretien === 'lien' ? this.lienEntretien : this.modeEntretien === 'telephone' ? this.telEntretien : this.lieuEntretien;
+  }
+
+  get erreurLieu(): string | null {
+    return erreurLieuEntretien(this.modeEntretien, this.valeurLieu);
   }
 
   valider(): void {
@@ -189,13 +213,19 @@ export class TableauCandidatures {
     this.candidatureService.changerStatut(c.id, {
       status: decision,
       message: this.message.trim() || null,
-      ...(decision === 'entretien' ? { date_entretien: this.dateEntretien, lieu_entretien: this.lieuEntretien.trim() } : {}),
+      ...(decision === 'entretien' ? {
+        date_entretien: this.dateEntretien, mode_entretien: this.modeEntretien, duree_entretien: this.dureeEntretien,
+        ...(this.modeEntretien === 'lien' ? { lien_entretien: this.valeurLieu.trim() } : { lieu_entretien: this.valeurLieu.trim() }),
+      } : {}),
     }).subscribe({
       next: (reponse) => {
         const maj = reponse.candidature;
         this.remplacer(c.id, {
           status: maj.status, message_entreprise: maj.message_entreprise,
           date_entretien: maj.date_entretien, lieu_entretien: maj.lieu_entretien, vue_le: maj.vue_le,
+          mode_entretien: maj.mode_entretien, lien_entretien: maj.lien_entretien, duree_entretien: maj.duree_entretien,
+          entretien_reponse: maj.entretien_reponse, entretien_reponse_le: maj.entretien_reponse_le,
+          entretien_reponse_message: maj.entretien_reponse_message,
           ...(reponse.stage_id ? { stage: { id: reponse.stage_id, statut: 'convention' } } : {}),
         });
         const textes: Record<Exclude<Decision, 'annuler'>, string> = {
@@ -219,6 +249,21 @@ export class TableauCandidatures {
   /** Pas d'acceptation sans entretien : un entretien doit avoir eu lieu (règle aussi appliquée par l'API) */
   entretienPasse(c: CandidatureModel): boolean {
     return !!c.date_entretien && new Date(c.date_entretien).getTime() <= Date.now();
+  }
+
+  /** Lot 6.2 : ajouter l'entretien à l'agenda (fichier .ics) */
+  ajouterAgenda(c: CandidatureModel): void {
+    this.actionEnCours.set(`ics-${c.id}`);
+    this.candidatureService.telechargerEntretienIcs(c.id).subscribe({
+      next: (blob) => {
+        enregistrerFichier(blob, `entretien-${c.id}.ics`);
+        this.actionEnCours.set(null);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, 'Le fichier agenda est indisponible.'));
+        this.actionEnCours.set(null);
+      },
+    });
   }
 
   telechargerLettre(c: CandidatureModel): void {
