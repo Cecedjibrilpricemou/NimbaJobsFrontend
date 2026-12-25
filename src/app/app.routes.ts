@@ -26,6 +26,8 @@ export const routes: Routes = [
     { path: 'pro/dossier', redirectTo: 'entreprisedashboard/dossier' },
     // Lien personnel envoy� par email pour compl�ter le dossier, sans connexion (7 jours)
     { path: 'pro/completer/:jeton', loadComponent: () => import('./pages/completer-dossier/completer-dossier').then(m => m.CompleterDossier) },
+    // Lot 4.1 premium : lien d'invitation d'un membre (valable 7 jours)
+    { path: 'invitation/:jeton', loadComponent: () => import('./pages/invitation/invitation').then(m => m.InvitationPage) },
     // Double authentification : saisie du code reçu par email après la connexion
     { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
@@ -102,6 +104,8 @@ export const routes: Routes = [
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
             // Lot 3.1 premium : formule, crédits, pass et paiement
             { path: 'abonnement', loadComponent: () => import('./Template/abonnement-entreprise/abonnement-entreprise').then(m => m.AbonnementEntreprise) },
+            // Lot 4.1 premium : membres et rôles
+            { path: 'membres', loadComponent: () => import('./Template/membres/membres').then(m => m.Membres) },
             { path: 'parametre', loadComponent: () => import('./Template/parametreentreprise/parametreentreprise').then(m => m.Parametreentreprise) },
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]

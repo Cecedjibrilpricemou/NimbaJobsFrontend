@@ -1,0 +1,6 @@
+.petit { color: var(--gs-texte-doux); font-size: .9rem; }
+.info { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: .6rem .8rem; border-radius: 10px; background: var(--nj-attente-fond); }
+.info i { color: var(--nj-attente); }
+.roles summary { cursor: pointer; color: var(--nj-lien); font-weight: 700; }
+.roles ul { display: grid; gap: .35rem; padding-left: 1.1rem; }
+.role { min-width: 9.5rem; }

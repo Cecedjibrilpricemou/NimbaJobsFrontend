@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { OffreModel } from '../../models/offre/offre-model';
 import { OffreService } from '../../services/offre/offre-service';
 import { NotificationService } from '../../services/notification/notification-service';
+import { AuthService } from '../../services/Auth/auth-service';
 import { Confirmation } from '../../shared/confirmation/confirmation';
 import { infoStatutOffre } from '../../shared/statut-offre';
 import { infoModeration } from '../../shared/signalement';
@@ -30,6 +31,7 @@ import { AbonnementService, PlacesALaUne } from '../../services/abonnement/abonn
   templateUrl: './offre.html',
 })
 export class Offre implements OnInit {
+  readonly auth = inject(AuthService);
   private offreservice = inject(OffreService);
   private notifications = inject(NotificationService);
   private abonnements = inject(AbonnementService);

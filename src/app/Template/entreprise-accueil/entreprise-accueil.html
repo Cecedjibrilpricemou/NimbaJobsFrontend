@@ -3,7 +3,7 @@
     <h2 class="gs-titre-page">{{ 'Tableau de bord' | t }}</h2>
     <p class="gs-sous-titre">{{ 'Vos offres et les candidatures reçues en un coup d\'œil.' | t }}</p>
   </div>
-  <a routerLink="../ajoutoffre" class="btn btn-success align-self-md-center"><i class="ri-add-line me-1"></i> {{ 'Publier une offre' | t }}</a>
+  @if (auth.peutAgir('offres')) { <a routerLink="../ajoutoffre" class="btn btn-success align-self-md-center"><i class="ri-add-line me-1"></i> {{ 'Publier une offre' | t }}</a> }
 </div>
 
 @if (chargement()) {
@@ -104,7 +104,7 @@
       <div class="gs-vide py-4">
         <i class="ri-briefcase-4-line"></i>
         <p class="mb-3">{{ 'Vous n\'avez publié aucune offre.' | t }}</p>
-        <a routerLink="../ajoutoffre" class="btn btn-success">{{ 'Publier ma première offre' | t }}</a>
+        @if (auth.peutAgir('offres')) { <a routerLink="../ajoutoffre" class="btn btn-success">{{ 'Publier ma première offre' | t }}</a> }
       </div>
       } @else {
       <ul class="list-unstyled mb-0">
