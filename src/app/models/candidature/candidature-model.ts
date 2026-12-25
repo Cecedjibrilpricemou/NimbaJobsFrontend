@@ -5,6 +5,9 @@
  * - cv_est_fichier : true si un PDF téléchargeable est associé
  * - offre / user : présents selon l'écran (relations chargées par l'API)
  */
+export type ModeEntretien = 'sur_place' | 'telephone' | 'lien'
+export type ReponseEntretien = 'confirme' | 'autre_creneau'
+
 export interface CandidatureModel {
     /** Point 5 : dossier de stage ouvert à l'acceptation (stage / alternance) */
     stage?: { id: number; statut: string } | null;
@@ -26,10 +29,21 @@ export interface CandidatureModel {
     /** Lot A2 : acceptation annulée par l'entreprise (date et motif, visibles par le candidat) */
     annulee_le?: string | null
     motif_annulation?: string | null
+    /** Lot 6.1 : CV anonyme (identité cachée jusqu'à l'entretien) et notes internes */
+    anonyme?: boolean
+    libelle_anonyme?: string
+    notes_count?: number
     /** Priorité 2 : message de l'entreprise au candidat, entretien, date de lecture */
     message_entreprise?: string | null
     date_entretien?: string | null
     lieu_entretien?: string | null
+    /** Lot 6.2 : mode, lien https, durée, réponse de la personne candidate */
+    mode_entretien?: ModeEntretien | null
+    lien_entretien?: string | null
+    duree_entretien?: number | null
+    entretien_reponse?: ReponseEntretien | null
+    entretien_reponse_le?: string | null
+    entretien_reponse_message?: string | null
     vue_le?: string | null
     /** Lot 2 premium : jours d'attente sans réponse (null si l'entreprise a répondu ou prévu un entretien) */
     en_attente_depuis?: number | null

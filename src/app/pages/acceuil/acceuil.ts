@@ -37,6 +37,8 @@ export const SEUIL_CHIFFRES = 20;
 
 import { ListeOffres } from '../../shared/liste-offres/liste-offres';
 import { FiltresOffres } from '../../shared/liste-offres/filtres-offres';
+import { CartesFormules } from '../../shared/formules/cartes-formules';
+import { TarifsPublics, TarifsService } from '../../services/tarifs/tarifs-service';
 
 /**
  * Page d'accueil (refonte UX).
@@ -57,7 +59,7 @@ import { FiltresOffres } from '../../shared/liste-offres/filtres-offres';
   // Point 2 : la page est rendue par le serveur (robots), puis redessinée dans le
   // navigateur, qui connaît la session (Se connecter / Mon espace)
   host: { ngSkipHydration: 'true' },
-  imports: [TPipe, PreferencesAffichage, RouterLink, ReactiveFormsModule, Logo, ListeOffres],
+  imports: [TPipe, PreferencesAffichage, RouterLink, ReactiveFormsModule, Logo, ListeOffres, CartesFormules],
   templateUrl: './acceuil.html',
   styleUrl: './acceuil.css',
 })
@@ -148,8 +150,14 @@ export class Acceuil implements OnInit, AfterViewInit {
     message: ['', [Validators.required, Validators.minLength(10)]],
   });
 
+  // ---------------- Nos formules (prix lus dans le back-office) ----------------
+  private tarifsService = inject(TarifsService);
+  readonly tarifs = signal<TarifsPublics | null>(null);
+
   ngOnInit(): void {
     this.chargerOffres();
+    // Sans réponse de l'API, la section reste cachée
+    this.tarifsService.charger().subscribe({ next: (t) => this.tarifs.set(t), error: () => this.tarifs.set(null) });
     // Point 2 : description et aperçu de partage de la page d'accueil
     const p = this.p();
     this.seo.definir({ titre: p.titre_onglet, titreComplet: true, description: p.description_courte, chemin: '/' }, p.nom_plateforme);

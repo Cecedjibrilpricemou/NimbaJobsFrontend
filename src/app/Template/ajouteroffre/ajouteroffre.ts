@@ -95,6 +95,8 @@ export class Ajouteroffre implements OnInit {
   /** Retour à la liste des offres de l'espace courant */
   readonly listeOffres = this.espaceAdmin ? '/admin/offre' : '/entreprisedashboard/offre';
 
+  readonly anonymeVerrouille = signal(false);
+
   readonly formajoutoffre = this.fb.group(
     {
       type: ['stage', Validators.required],
@@ -121,6 +123,8 @@ export class Ajouteroffre implements OnInit {
       /** nimba = postuler sur la plateforme ; lien = sur le site de l'organisme */
       mode_candidature: ['nimba' as 'nimba' | 'lien'],
       lien_candidature: ['', [Validators.maxLength(500), Validators.pattern(MOTIF_LIEN_HTTPS)]],
+      /** Lot 6.1 : identité des candidats cachée jusqu'à l'entretien */
+      cv_anonyme: [false],
     },
     { validators: [datesCoherentes, fourchetteCoherente, limiteCoherente] }
   );
@@ -249,7 +253,11 @@ export class Ajouteroffre implements OnInit {
           lien_candidature: offre.lien_candidature ?? '',
           mode_candidature: offre.lien_candidature ? 'lien' : 'nimba',
           date_limite_candidature: offre.type === 'bourse' ? '' : (offre.date_limite_candidature ?? '').slice(0, 10),
+          cv_anonyme: !!offre.cv_anonyme,
         } as any, { emitEvent: false });
+        // Lot 6.1 : l'option ne se retire plus une fois des candidatures reçues
+        this.anonymeVerrouille.set(!!offre.cv_anonyme && (offre.candidatures_count ?? 0) > 0);
+        if (this.anonymeVerrouille()) this.formajoutoffre.controls.cv_anonyme.disable({ emitEvent: false });
         // L'admin peut aussi corriger l'offre d'une entreprise : pas d'organisme alors
         this.pourOrganisme.set(this.espaceAdmin && !offre.entreprise_id);
         this.majReglesCandidature();
@@ -312,6 +320,8 @@ export class Ajouteroffre implements OnInit {
     // Lot 2 : lien externe seulement si choisi ; organisme seulement pour l'admin
     valeurs.lien_candidature = this.parLien ? valeurs.lien_candidature.trim() : null;
     delete valeurs.mode_candidature;
+    // Lot 6.1 : CV anonyme pour les candidatures reçues sur la plateforme
+    valeurs.cv_anonyme = this.anonymeVerrouille() || (!this.parLien && !this.pourOrganisme() && !!valeurs.cv_anonyme);
     // Lot 3 : une bourse n'a ni mode de travail, ni rémunération, ni expérience demandée
     if (valeurs.type === 'bourse') {
       valeurs.couverture = this.COUVERTURES.map((c) => c.valeur).filter((v) => this.couverture().includes(v));

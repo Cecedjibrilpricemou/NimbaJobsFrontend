@@ -25,6 +25,7 @@ import { AuthService } from '../../services/Auth/auth-service';
       <nav class="liens" [attr.aria-label]="'Navigation' | t">
         <app-preferences-affichage />
         <a routerLink="/" fragment="stages" class="lien"><i class="ri-search-line"></i><span>{{ 'Toutes les offres' | t }}</span></a>
+        <a routerLink="/tarifs" class="lien"><i class="ri-price-tag-3-line"></i><span>{{ 'Tarifs' | t }}</span></a>
         @if (!auth.estConnecte()) {
           <a routerLink="/connexion" class="btn btn-success btn-sm fw-semibold">{{ 'Se connecter' | t }}</a>
         } @else {
@@ -41,6 +42,8 @@ import { AuthService } from '../../services/Auth/auth-service';
         <div id="menu-public" class="menu-public">
           <a routerLink="/" fragment="stages" class="lien-menu" (click)="menuOuvert.set(false)">
             <i class="ri-search-line" aria-hidden="true"></i> {{ 'Toutes les offres' | t }}</a>
+          <a routerLink="/tarifs" class="lien-menu" (click)="menuOuvert.set(false)">
+            <i class="ri-price-tag-3-line" aria-hidden="true"></i> {{ 'Tarifs' | t }}</a>
           <div class="py-1"><app-preferences-affichage /></div>
           <div class="d-grid gap-2 mt-2">
             @if (!auth.estConnecte()) {

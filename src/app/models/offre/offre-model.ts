@@ -61,6 +61,8 @@ export interface OffreModel {
     entreprise_nom: string;
     /** Présents dans "Mes offres" (espace entreprise) — lot 4 */
     candidatures_count?: number;
+    /** Lot 6.1 : identité des candidats cachée jusqu'à l'entretien */
+    cv_anonyme?: boolean;
     candidatures_en_attente_count?: number;
     /** Lot 2 premium : candidatures sans réponse depuis plus de 10 jours */
     candidatures_en_retard_count?: number;

@@ -203,6 +203,17 @@
       <small style="color: var(--gs-texte-doux)">{{ 'Le bouton « Postuler » de l\'offre ouvrira cette page.' | t }}</small>
       } @else {
       <small style="color: var(--gs-texte-doux)">{{ 'Les candidatures (lettre et CV) arrivent dans votre espace.' | t }}</small>
+      @if (!pourOrganisme()) {
+      <!-- Lot 6.1 : CV anonyme -->
+      <div class="form-check mt-3">
+        <input id="cv_anonyme" type="checkbox" class="form-check-input" formControlName="cv_anonyme" aria-describedby="aide-cv-anonyme">
+        <label for="cv_anonyme" class="form-check-label fw-semibold">{{ 'CV anonyme' | t }}</label>
+        <div id="aide-cv-anonyme" class="form-text">
+          {{ 'Le nom, les contacts, l\'âge, le CV et la lettre restent cachés jusqu\'à ce que vous programmiez un entretien. Vous jugez d\'abord le parcours et les compétences.' | t }}
+          @if (anonymeVerrouille()) { <br><strong>{{ 'Des candidatures anonymes sont déjà arrivées : l\'option ne peut plus être retirée.' | t }}</strong> }
+        </div>
+      </div>
+      }
       }
     </div>
   </div>

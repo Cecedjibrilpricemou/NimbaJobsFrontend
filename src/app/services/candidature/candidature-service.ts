@@ -1,7 +1,7 @@
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CandidatureModel, CandidatureResponseModel } from '../../models/candidature/candidature-model';
+import { CandidatureModel, CandidatureResponseModel, ModeEntretien, ReponseEntretien } from '../../models/candidature/candidature-model';
 import { environment } from '../../../environments/environment';
 
 /**
@@ -75,8 +75,22 @@ export class CandidatureService {
     message?: string | null;
     date_entretien?: string;
     lieu_entretien?: string;
+    /** Lot 6.2 : sur place (adresse), téléphone (numéro) ou lien https, et durée */
+    mode_entretien?: ModeEntretien;
+    lien_entretien?: string;
+    duree_entretien?: number;
   }): Observable<CandidatureResponseModel> {
     return this.httpclient.put<CandidatureResponseModel>(`${this.urlbase}/candidature/${candidatureId}/statut`, donnees);
+  }
+
+  /** Lot 6.2 : fichier calendrier (.ics) de l'entretien (candidat, entreprise, admin) */
+  telechargerEntretienIcs(candidatureId: string | number): Observable<Blob> {
+    return this.httpclient.get(`${this.urlbase}/candidature/${candidatureId}/entretien.ics`, { responseType: 'blob' });
+  }
+
+  /** Lot 6.2 : la personne candidate confirme ou propose un autre créneau (message obligatoire) */
+  repondreEntretien(candidatureId: string | number, reponse: ReponseEntretien, message?: string): Observable<CandidatureResponseModel> {
+    return this.httpclient.put<CandidatureResponseModel>(`${this.urlbase}/candidature/${candidatureId}/entretien/reponse`, { reponse, message });
   }
 
   /** Lot A2 : revenir sur une acceptation (motif obligatoire, envoyé au candidat ; le dossier est clos). */

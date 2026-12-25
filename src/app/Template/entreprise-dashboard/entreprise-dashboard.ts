@@ -40,6 +40,7 @@ export class EntrepriseDashboard implements OnInit {
       { route: 'offre', libelle: 'Mes offres', icone: 'ri-briefcase-4-line' },
       this.auth.peutAgir('offres') && { route: 'ajoutoffre', libelle: 'Publier une offre', icone: 'ri-add-circle-line' },
       this.auth.peut('candidatures') && { route: 'listecandidature', libelle: 'Candidatures reçues', icone: 'ri-team-line' },
+      this.auth.peut('decider') && { route: 'modeles', libelle: 'Modèles de messages', icone: 'ri-chat-quote-line' },
       { route: 'petits-boulots', libelle: 'Petits boulots', icone: 'ri-hand-heart-line' },
       { route: 'stages', libelle: 'Recrues', icone: 'ri-folder-user-line' },
       this.auth.peut('membres') && { route: 'membres', libelle: 'Membres', icone: 'ri-group-line' },

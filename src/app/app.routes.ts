@@ -19,6 +19,8 @@ export const routes: Routes = [
     { path: 'pro/connexion', data: { espace: 'pro' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
     { path: 'back-office/connexion', data: { espace: 'admin' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
     { path: 'pro/inscription', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
+    // Nos formules : tarifs publics (sans numéro de paiement)
+    { path: 'tarifs', loadComponent: () => import('./pages/tarifs/tarifs').then(m => m.Tarifs) },
     // Anciennes adresses (liens déjà partagés) -> nouvelles pages
     { path: 'authentification', redirectTo: 'connexion' },
     { path: 'inscriptionEntreprise', redirectTo: 'pro/inscription' },
@@ -97,6 +99,8 @@ export const routes: Routes = [
             { path: 'modification/:id', loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
             { path: 'afficher/:id', loadComponent: () => import('./afficher-offre-component/afficher-offre-component').then(m => m.AfficherOffreComponent) },
             { path: 'listecandidature', loadComponent: () => import('./Template/listecandidature/listecandidature').then(m => m.Listecandidature) },
+            // Lot 6.1 : modèles de messages (entretien, acceptation, refus)
+            { path: 'modeles', loadComponent: () => import('./Template/modeles-messages/modeles-messages').then(m => m.ModelesMessages) },
             // Petits boulots (A3.2) : une entreprise valid�e publie aussi des petites missions
             { path: 'petits-boulots', loadComponent: () => import('./Template/petits-boulots-entreprise/petits-boulots-entreprise').then(m => m.PetitsBoulotsEntreprise) },
             // Point 5 : stagiaires (convention, suivi, évaluation, attestation)

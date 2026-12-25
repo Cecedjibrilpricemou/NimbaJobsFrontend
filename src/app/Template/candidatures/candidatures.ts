@@ -4,7 +4,8 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CandidatureService, enregistrerFichier } from '../../services/candidature/candidature-service';
 import { NotificationService } from '../../services/notification/notification-service';
-import { CandidatureModel } from '../../models/candidature/candidature-model';
+import { CandidatureModel, ReponseEntretien } from '../../models/candidature/candidature-model';
+import { iconeEntretien, ouEntretien } from '../../shared/entretien';
 import { estEnCours, etapesPetitBoulot, etapesSuivi, infoStatut, infoStatutPetitBoulot, messageErreurApi } from '../../shared/statut-candidature';
 import { LieuOffrePipe } from '../../shared/lieu-offre';
 import { PetitBoulotService } from '../../services/petit-boulot/petit-boulot-service';
@@ -44,6 +45,8 @@ export class Candidatures implements OnInit {
   readonly actionEnCours = signal<string | null>(null);
   readonly infoStatut = infoStatut;
   readonly etapesSuivi = etapesSuivi;
+  readonly iconeEntretien = iconeEntretien;
+  readonly ouEntretien = ouEntretien;
 
   readonly filtres = [
     { valeur: '', libelle: 'Toutes' },
@@ -127,6 +130,57 @@ export class Candidatures implements OnInit {
       .filter((c) => c.status === 'entretien' && c.date_entretien && new Date(c.date_entretien) >= new Date())
       .sort((a, b) => (a.date_entretien! < b.date_entretien! ? -1 : 1))
   );
+
+  // ---------- Lot 6.2 : réponse à l'entretien et agenda ----------
+
+  /** Candidature dont le formulaire « Proposer un autre créneau » est ouvert */
+  readonly autreCreneau = signal<CandidatureModel['id'] | null>(null);
+  readonly messageCreneau = signal('');
+
+  entretienAVenir(c: CandidatureModel): boolean {
+    return c.status === 'entretien' && !!c.date_entretien && new Date(c.date_entretien).getTime() > Date.now();
+  }
+
+  ouvrirAutreCreneau(c: CandidatureModel): void {
+    this.messageCreneau.set('');
+    this.autreCreneau.set(this.autreCreneau() === c.id ? null : c.id);
+  }
+
+  repondre(c: CandidatureModel, reponse: ReponseEntretien): void {
+    const message = this.messageCreneau().trim();
+    if (reponse === 'autre_creneau' && message.length < 5) return;
+    this.actionEnCours.set(`reponse-${c.id}`);
+    this.candidatureService.repondreEntretien(c.id, reponse, reponse === 'autre_creneau' ? message : undefined).subscribe({
+      next: (r) => {
+        const maj = r.candidature;
+        this.candidatures.update((liste) => liste.map((x) => x.id === c.id ? {
+          ...x, entretien_reponse: maj.entretien_reponse, entretien_reponse_le: maj.entretien_reponse_le,
+          entretien_reponse_message: maj.entretien_reponse_message,
+        } : x));
+        this.notifications.succes(r.message);
+        this.autreCreneau.set(null);
+        this.actionEnCours.set(null);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, 'Votre réponse n\'a pas pu être envoyée.'));
+        this.actionEnCours.set(null);
+      },
+    });
+  }
+
+  ajouterAgenda(c: CandidatureModel): void {
+    this.actionEnCours.set(`ics-${c.id}`);
+    this.candidatureService.telechargerEntretienIcs(c.id).subscribe({
+      next: (blob) => {
+        enregistrerFichier(blob, `entretien-${c.id}.ics`);
+        this.actionEnCours.set(null);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, 'Le fichier agenda est indisponible.'));
+        this.actionEnCours.set(null);
+      },
+    });
+  }
 
   compter(f: string): number {
     return this.candidatures().filter((c) => this.correspond(c, f)).length;

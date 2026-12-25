@@ -402,6 +402,16 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visi
 .gs-verifiee { color: var(--nj-lien); }
 .gs-verifiee-texte { color: var(--nj-lien); font-weight: 700; font-size: .85rem; }
 
+/* Lot 6.2 : réponse de la personne candidate à l'entretien et choix du mode */
+.reponse-entretien { display: inline-flex; align-items: center; gap: .25rem; font-size: .85rem; font-weight: 600; color: var(--nj-succes); }
+.reponse-entretien.autre { color: var(--nj-attente); }
+.choix-mode { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choix-mode-option { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .85rem; border: 1px solid var(--nj-bordure);
+                     border-radius: 10px; background: var(--nj-surface); color: var(--nj-encre); font-weight: 600; cursor: pointer; }
+.choix-mode-option.actif { border-color: var(--nj-lien); box-shadow: inset 0 0 0 1px var(--nj-lien); color: var(--nj-lien); }
+.choix-mode-option:has(input:focus-visible) { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
+.lien-entretien { word-break: break-all; }
+
 /* Mouvement réduit : pas d'animation décorative */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
