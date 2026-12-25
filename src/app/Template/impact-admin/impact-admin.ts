@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
+import { RouterLink } from '@angular/router';
+import { ParametresService } from '../../services/parametres/parametres-service';
 
 type Periode = '30' | '90' | '365' | 'tout';
 
@@ -37,7 +39,7 @@ const LIBELLES: Record<string, string> = {
  */
 @Component({
   selector: 'app-impact-admin',
-  imports: [TPipe, DecimalPipe, DatePipe],
+  imports: [TPipe, DecimalPipe, DatePipe, RouterLink],
   template: `
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
@@ -49,6 +51,17 @@ const LIBELLES: Record<string, string> = {
           <button type="button" [class.actif]="periode() === p.valeur" [attr.aria-pressed]="periode() === p.valeur" (click)="charger(p.valeur)">{{ p.libelle | t }}</button>
         }
       </div>
+    </div>
+
+    <!-- Lot 12 : publication du rapport d'impact public (/impact) -->
+    <div class="gs-carte p-3 mb-3 publication" data-test="publier-impact">
+      <div class="form-check form-switch m-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="impact-public" [checked]="publie()" [disabled]="publication()"
+          (change)="publier($any($event.target).checked, $any($event.target))">
+        <label class="form-check-label fw-bold" for="impact-public">{{ 'Publier le rapport d\\'impact sur le site' | t }}</label>
+      </div>
+      <p class="petit mb-0">{{ 'Le rapport public montre des chiffres d\\'ensemble, sans les filières ni le genre en détail ; les petits groupes sont regroupés.' | t }}
+        @if (publie()) { <a routerLink="/impact">{{ 'Voir la page publique' | t }}</a> }</p>
     </div>
 
     @if (chargement() && !impact()) {
@@ -146,6 +159,9 @@ const LIBELLES: Record<string, string> = {
     }
   `,
   styles: `
+    .publication .form-check { display: flex; align-items: center; gap: .7rem; padding-left: 0; }
+    .publication .form-check-input { flex-shrink: 0; width: 2.6rem; height: 1.35rem; margin: 0; float: none; cursor: pointer; }
+    .publication .petit { font-size: .86rem; color: var(--nj-encre-douce); margin-top: .4rem; }
     /* Couleurs des courbes : vérifiées (daltonisme, contraste) pour chaque thème */
     :host { --serie-inscrits: #1878a3; --serie-candidatures: #a8431c; --serie-placements: #b88a00; }
     :host-context([data-theme="sombre"]) { --serie-inscrits: #3d9fd0; --serie-candidatures: #e8687a; --serie-placements: #b39700; }
@@ -180,6 +196,17 @@ const LIBELLES: Record<string, string> = {
 export class ImpactAdmin implements OnInit {
   private http = inject(HttpClient);
   private notifications = inject(NotificationService);
+  private parametres = inject(ParametresService);
+  readonly publie = computed(() => !!this.parametres.p().impact_public);
+  readonly publication = signal(false);
+
+  publier(valeur: boolean, champ: HTMLInputElement): void {
+    this.publication.set(true);
+    this.parametres.enregistrer({ impact_public: valeur }).subscribe({
+      next: () => { this.publication.set(false); this.notifications.succes(valeur ? 'Le rapport d\'impact est publié.' : 'Le rapport d\'impact n\'est plus publié.'); },
+      error: (e) => { this.publication.set(false); champ.checked = !valeur; this.notifications.erreur(messageErreurApi(e, 'Le réglage n\'a pas pu être enregistré.')); },
+    });
+  }
   private readonly locale = inject(LOCALE_ID);
 
   readonly periodes: { valeur: Periode; libelle: string }[] = [
