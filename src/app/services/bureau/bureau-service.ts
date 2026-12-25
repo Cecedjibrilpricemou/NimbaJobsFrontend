@@ -56,6 +56,8 @@ export interface SaisieDossier {
   responsable_id?: number | null;
   echeance?: string | null;
   statut?: StatutDossier;
+  /** Lot 8.3 : « pret:cle » ou « perso:id » (création seulement) */
+  modele?: string | null;
 }
 
 export type SaisieClient = Partial<Pick<ClientBureau, 'nom' | 'type' | 'telephone' | 'email' | 'adresse' | 'note'>>;
@@ -92,6 +94,44 @@ export interface ReponseDocuments {
   lien_depot: LienDepot | null;
   proprietaire: boolean;
 }
+
+/** Lot 8.3 : tâches et modèles de dossier */
+export interface TacheBureau {
+  id: number;
+  titre: string;
+  note: string | null;
+  dossier: { id: number; libelle: string; statut: StatutDossier } | null;
+  assigne: { id: number; nom: string; actif: boolean } | null;
+  echeance: string | null;
+  en_retard: boolean;
+  fait: boolean;
+  fait_le: string | null;
+  fait_par: string | null;
+}
+
+export interface SaisieTache { titre?: string; note?: string | null; dossier_id?: number | null; assigne_id?: number | null; echeance?: string | null }
+
+export interface TacheModele { titre: string; jours: number | null }
+
+export interface ModeleDossier {
+  cle: string;
+  id?: number;
+  nom: string;
+  secteur: string | null;
+  secteur_libelle: string | null;
+  description: string | null;
+  taches: TacheModele[];
+}
+
+export interface ReponseModeles {
+  prets: ModeleDossier[];
+  perso: ModeleDossier[];
+  secteurs: Record<string, string>;
+  peut_personnaliser: boolean;
+  max: number;
+}
+
+export interface SaisieModele { nom: string; description: string | null; taches: TacheModele[] }
 
 /** Page publique de dépôt (client sans compte) */
 export interface InfosDepot { entreprise: string; client: string | null; expire_le: string; restants: number; formats: string; taille_max_mo: number }
@@ -202,6 +242,48 @@ export class BureauService {
 
   desactiverLienDepot(dossierId: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.api}/dossiers/${dossierId}/lien-depot`);
+  }
+
+  // Lot 8.3 : tâches
+  taches(filtres: { dossier_id?: number; assigne?: string; etat?: string } = {}): Observable<{ taches: TacheBureau[]; equipe: MembreEquipe[]; moi: number }> {
+    let params = new HttpParams();
+    for (const [cle, valeur] of Object.entries(filtres)) {
+      if (valeur !== undefined && valeur !== '') params = params.set(cle, String(valeur));
+    }
+    return this.http.get<{ taches: TacheBureau[]; equipe: MembreEquipe[]; moi: number }>(`${this.api}/taches`, { params });
+  }
+
+  creerTache(saisie: SaisieTache): Observable<{ message: string; tache: TacheBureau }> {
+    return this.http.post<{ message: string; tache: TacheBureau }>(`${this.api}/taches`, saisie);
+  }
+
+  modifierTache(id: number, saisie: SaisieTache): Observable<{ message: string; tache: TacheBureau }> {
+    return this.http.put<{ message: string; tache: TacheBureau }>(`${this.api}/taches/${id}`, saisie);
+  }
+
+  cocherTache(id: number, fait: boolean): Observable<{ message: string; tache: TacheBureau }> {
+    return this.http.put<{ message: string; tache: TacheBureau }>(`${this.api}/taches/${id}/fait`, { fait });
+  }
+
+  supprimerTache(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.api}/taches/${id}`);
+  }
+
+  // Lot 8.3 : modèles
+  modeles(): Observable<ReponseModeles> {
+    return this.http.get<ReponseModeles>(`${this.api}/modeles`);
+  }
+
+  creerModele(saisie: SaisieModele): Observable<{ message: string; modele: ModeleDossier }> {
+    return this.http.post<{ message: string; modele: ModeleDossier }>(`${this.api}/modeles`, saisie);
+  }
+
+  modifierModele(id: number, saisie: SaisieModele): Observable<{ message: string; modele: ModeleDossier }> {
+    return this.http.put<{ message: string; modele: ModeleDossier }>(`${this.api}/modeles/${id}`, saisie);
+  }
+
+  supprimerModele(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.api}/modeles/${id}`);
   }
 
   // Page publique du client (sans connexion)
