@@ -28,6 +28,11 @@ export interface ProfilUtilisateur {
     competences?: string[] | null;
     disponibilite?: string | null;
     presentation?: string | null;
+    /** Lot 7.1 : profil métier, sans CV */
+    metier?: string | null;
+    annees_experience?: number | null;
+    quartier?: string | null;
+    presentation_courte?: string | null;
     /** Profil selon le type : pays, faculté, domaine, diplôme, poste, expérience */
     pays?: string | null;
     faculte?: string | null;

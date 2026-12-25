@@ -77,6 +77,9 @@ export interface DossierStage extends ResumeStage {
   avis: (AvisAuteur & Partial<AvisPublic>) | null;
   peut_donner_avis: boolean;
   criteres_avis: Record<string, string>;
+  /** Lot 7.1 : compétences du profil à cocher (entreprise) et compétences confirmées */
+  competences_proposees?: string[];
+  competences_confirmees?: string[];
   /** Textes propres à la nature : « convention » / « confirmation d'embauche » / « fiche de mission »… */
   libelles: { dossier: string; document: string; document_titre: string; personne: string; responsable: string;
     periode: string; attestation: string; cloture: string };
@@ -142,7 +145,7 @@ export class StageService {
   }
 
   /** Clôture : évaluation (stage, mission) ou simple fin de contrat (emploi) */
-  evaluer(id: number, evaluation: Partial<EvaluationStage> & { date_fin_effective: string }): Observable<Reponse> {
+  evaluer(id: number, evaluation: Partial<EvaluationStage> & { date_fin_effective: string; competences?: string[] }): Observable<Reponse> {
     return this.http.post<Reponse>(`${this.url}/${id}/evaluation`, evaluation);
   }
 
