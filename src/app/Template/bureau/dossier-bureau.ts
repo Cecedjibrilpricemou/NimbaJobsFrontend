@@ -1,5 +1,5 @@
 import { Component, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
-import { formatDate } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TPipe } from '../../shared/preferences/traduction';
@@ -25,7 +25,7 @@ const ACTIONS: Record<StatutDossier, { statut: StatutDossier; libelle: string; i
 /** Lot 8.1 « NimbaJobs Bureau » : fiche d'un dossier (un dossier s'archive, il ne se supprime pas) */
 @Component({
   selector: 'app-dossier-bureau',
-  imports: [TPipe, FormsModule, RouterLink, OngletsBureau, StatutDossierBadge, DocumentsDossier, TachesDossier],
+  imports: [TPipe, FormsModule, DatePipe, RouterLink, OngletsBureau, StatutDossierBadge, DocumentsDossier, TachesDossier],
   template: `
     <h2 class="gs-titre-page">{{ 'Bureau' | t }}</h2>
     <app-onglets-bureau [dossiers]="true" />
@@ -81,7 +81,7 @@ const ACTIONS: Record<StatutDossier, { statut: StatutDossier; libelle: string; i
                 <label for="m-responsable" class="form-label fw-semibold">{{ 'Responsable' | t }}</label>
                 <select id="m-responsable" name="responsable" class="form-select" [(ngModel)]="responsableId">
                   <option [ngValue]="null">{{ 'Personne pour le moment' | t }}</option>
-                  @for (m of contexte()?.equipe ?? []; track m.id) { <option [ngValue]="m.id">{{ m.nom }} ({{ m.role | t }})</option> }
+                  @for (m of contexte()?.equipe ?? []; track m.id) { <option [ngValue]="m.id">{{ m.nom }} ({{ m.role | t }}) @if (m.absent_jusqu_au) { ({{ 'en absence jusqu\\'au {d}' | t: { d: (m.absent_jusqu_au | date: 'd MMM') } }}) }</option> }
                 </select>
               </div>
               <div class="col-md-6">

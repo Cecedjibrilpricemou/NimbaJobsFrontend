@@ -132,6 +132,10 @@ export class Historique implements OnInit {
       lignes.push(`Modifié : ${texte(d['champs']).split(', ').map((c) => noms[c] ?? c).join(', ')}`);
     }
     if (d['expire_le']) lignes.push(`Valable jusqu'au ${texte(d['expire_le'])}`);
+    // Lot 9 : passation et absences
+    if (d['repris_par']) lignes.push(`Repris par ${texte(d['repris_par'])} : ${texte(d['dossiers'] ?? 0)} dossiers, ${texte(d['taches'] ?? 0)} tâches`);
+    if (d['du'] && d['au']) lignes.push(`Du ${texte(d['du'])} au ${texte(d['au'])}`);
+    if (d['remplacant']) lignes.push(`Remplacé par ${texte(d['remplacant'])}`);
     return lignes;
   }
 }

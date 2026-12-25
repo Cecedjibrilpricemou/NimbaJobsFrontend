@@ -43,6 +43,11 @@ export interface ListeMembres {
   permissions: { valeur: string; libelle: string }[];
 }
 
+export interface Passation {
+  a_reprendre: { dossiers: number; taches: number };
+  equipe: { id: number; nom: string; role: string; absent_jusqu_au?: string | null }[];
+}
+
 export interface Invitation {
   entreprise: string;
   email: string;
@@ -75,8 +80,14 @@ export class MembreService {
     return this.http.put<ListeMembres & { message: string }>(`${this.url}/entreprise/me/membres/${id}`, { role });
   }
 
-  retirer(id: number): Observable<ListeMembres & { message: string }> {
-    return this.http.post<ListeMembres & { message: string }>(`${this.url}/entreprise/me/membres/${id}/retirer`, {});
+  /** Lot 9 : reprendre_par = qui reprend ses dossiers en cours et ses tâches à faire */
+  retirer(id: number, reprendre_par?: number | null): Observable<ListeMembres & { message: string }> {
+    return this.http.post<ListeMembres & { message: string }>(`${this.url}/entreprise/me/membres/${id}/retirer`, reprendre_par ? { reprendre_par } : {});
+  }
+
+  /** Lot 9 : ce que la personne a encore en charge, et qui peut le reprendre */
+  passation(id: number): Observable<Passation> {
+    return this.http.get<Passation>(`${this.url}/entreprise/me/membres/${id}/passation`);
   }
 
   lectureSeule(id: number, lecture_seule: boolean): Observable<ListeMembres & { message: string }> {

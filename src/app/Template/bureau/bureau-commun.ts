@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TPipe } from '../../shared/preferences/traduction';
 import { DossierBureau, LIBELLES_STATUT_DOSSIER, StatutDossier } from '../../services/bureau/bureau-service';
 
-/** Lot 8.1 : onglets du Bureau (Dossiers, Clients ; Corbeille au lot 8.2 ; Tâches et Modèles au lot 8.3) */
+/** Lot 8.1 : onglets du Bureau (Dossiers, Clients ; Corbeille au lot 8.2 ; Tâches et Modèles au lot 8.3 ; Équipe au lot 9) */
 @Component({
   selector: 'app-onglets-bureau',
   imports: [TPipe, RouterLink, RouterLinkActive],
@@ -14,6 +14,8 @@ import { DossierBureau, LIBELLES_STATUT_DOSSIER, StatutDossier } from '../../ser
         [class.actif]="dossiers()" ariaCurrentWhenActive="page"><i class="ri-folder-2-line" aria-hidden="true"></i>{{ 'Dossiers' | t }}</a>
       <a routerLink="/entreprisedashboard/bureau/taches" routerLinkActive="actif" ariaCurrentWhenActive="page"
         ><i class="ri-checkbox-circle-line" aria-hidden="true"></i>{{ 'Tâches' | t }}</a>
+      <a routerLink="/entreprisedashboard/bureau/equipe" routerLinkActive="actif" ariaCurrentWhenActive="page"
+        ><i class="ri-team-line" aria-hidden="true"></i>{{ 'Équipe' | t }}</a>
       <a routerLink="/entreprisedashboard/bureau/clients" routerLinkActive="actif" ariaCurrentWhenActive="page"
         ><i class="ri-contacts-book-2-line" aria-hidden="true"></i>{{ 'Clients' | t }}</a>
       <a routerLink="/entreprisedashboard/bureau/modeles" routerLinkActive="actif" ariaCurrentWhenActive="page"
