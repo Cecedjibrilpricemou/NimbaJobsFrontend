@@ -121,6 +121,16 @@ export class Historique implements OnInit {
     if (d['ancien_titre']) lignes.push(`Ancien titre : ${texte(d['ancien_titre'])}`);
     if (d['ancien_nom']) lignes.push(`Ancien nom : ${texte(d['ancien_nom'])}`);
     if (d['motif']) lignes.push(`Motif : ${texte(d['motif'])}`);
+    // Lot 8 : Bureau
+    if (d['ancien_statut'] || d['nouveau_statut']) lignes.push(`${texte(d['ancien_statut']) || '—'} → ${texte(d['nouveau_statut']) || '—'}`);
+    if (d['client']) lignes.push(`Client : ${texte(d['client'])}`);
+    if (d['dossier']) lignes.push(`Dossier : ${texte(d['dossier'])}`);
+    if (Number(d['version']) > 1) lignes.push(`Version ${texte(d['version'])}`);
+    if (d['champs']) {
+      const noms: Record<string, string> = { client_id: 'client', responsable_id: 'responsable', echeance: 'échéance', telephone: 'téléphone' };
+      lignes.push(`Modifié : ${texte(d['champs']).split(', ').map((c) => noms[c] ?? c).join(', ')}`);
+    }
+    if (d['expire_le']) lignes.push(`Valable jusqu'au ${texte(d['expire_le'])}`);
     return lignes;
   }
 }
