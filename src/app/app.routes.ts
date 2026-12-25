@@ -119,6 +119,11 @@ export const routes: Routes = [
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
             // Lot 3.1 premium : formule, crédits, pass et paiement
             { path: 'abonnement', loadComponent: () => import('./Template/abonnement-entreprise/abonnement-entreprise').then(m => m.AbonnementEntreprise) },
+            // Lot 8.1 : NimbaJobs Bureau (clients et dossiers)
+            { path: 'bureau', loadComponent: () => import('./Template/bureau/dossiers-bureau').then(m => m.DossiersBureau) },
+            { path: 'bureau/dossiers/:id', loadComponent: () => import('./Template/bureau/dossier-bureau').then(m => m.DossierBureauPage) },
+            { path: 'bureau/clients', loadComponent: () => import('./Template/bureau/clients-bureau').then(m => m.ClientsBureau) },
+            { path: 'bureau/clients/:id', loadComponent: () => import('./Template/bureau/client-bureau').then(m => m.ClientBureauPage) },
             // Lot 5.1 premium : historique d'activité (lecture seule)
             { path: 'historique', loadComponent: () => import('./Template/historique/historique').then(m => m.Historique) },
             // Lot 4.1 premium : membres et rôles
