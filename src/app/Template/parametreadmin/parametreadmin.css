@@ -50,3 +50,6 @@
 .barre-enregistrement i { color: var(--nj-succes); }
 .barre-enregistrement.modifie { border-color: var(--nj-or); }
 .barre-enregistrement.modifie i { color: var(--nj-attente); }
+/* Lot tarifs : renvoi vers la page Tarifs */
+.lien-tarifs { color: var(--gs-texte-doux); font-size: .93rem; }
+.lien-tarifs a { color: var(--gs-primaire-texte); font-weight: 600; }
