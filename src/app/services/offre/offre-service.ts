@@ -21,6 +21,29 @@ export interface DetailReactivite {
   mois: number;
 }
 
+/** Page publique /offres : critères de recherche (adresse de la page) */
+export interface CriteresOffres {
+  q?: string;
+  type?: string;
+  pays?: string;
+  ville?: string;
+  mode?: string;
+  experience?: string;
+  expirees?: boolean;
+  page?: number;
+}
+
+/** Page publique /offres : une page de résultats */
+export interface PageOffres {
+  data: OffreModel[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  /** Pays et villes des offres visibles, pour les listes de filtres */
+  filtres_disponibles: { pays: string[]; villes: string[] };
+}
+
 export interface ReponseRecommandations {
   recommandations: OffreRecommandee[];
   alertes_email: boolean;
@@ -45,6 +68,16 @@ export class OffreService {
   /** Point 1 — lien "Ne plus recevoir ces alertes" de l'email (URL signée, sans connexion). */
   desinscrireAlertes(utilisateur: string, signature: string): Observable<{ message: string }> {
     return this.httpclient.post<{ message: string }>(`${this.urlbase}/alertes/desinscription/${encodeURIComponent(utilisateur)}`, {}, { params: { signature } });
+  }
+
+  /** Page publique /offres : offres filtrées et paginées par l'API */
+  rechercherOffres(criteres: CriteresOffres, parPage = 12): Observable<PageOffres> {
+    const params: Record<string, string | number> = { par_page: parPage };
+    for (const [cle, valeur] of Object.entries(criteres)) {
+      if (valeur === true) params[cle] = 1;
+      else if (valeur !== undefined && valeur !== '' && valeur !== false) params[cle] = valeur as string | number;
+    }
+    return this.httpclient.get<PageOffres>(`${this.urlbase}/offresafficher`, { params });
   }
 
   getoffreliste(): Observable<OffreModel[]> {

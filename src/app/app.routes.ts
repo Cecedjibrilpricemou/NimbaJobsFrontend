@@ -48,6 +48,8 @@ export const routes: Routes = [
     { path: 'otp', redirectTo: 'mot-de-passe-oublie' },
     { path: 'password', redirectTo: 'mot-de-passe-oublie' },
     // Priorité 2 : pages publiques partageables (WhatsApp, LinkedIn…)
+    // Liste publique des offres : filtres et pages dans l'adresse (indexable)
+    { path: 'offres', loadComponent: () => import('./pages/offres/offres').then(m => m.Offres) },
     { path: 'offres/:id', loadComponent: () => import('./pages/offre-publique/offre-publique').then(m => m.OffrePublique) },
     { path: 'entreprises/:id', loadComponent: () => import('./pages/entreprise-publique/entreprise-publique').then(m => m.EntreprisePublique) },
     // Conditions d'utilisation et politique de confidentialité

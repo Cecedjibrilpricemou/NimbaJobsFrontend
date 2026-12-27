@@ -139,7 +139,7 @@
             </ul>
             <div class="d-flex flex-wrap gap-2 mt-auto">
               <a routerLink="/InscriptionEtudiant" class="btn btn-foret">{{ 'Créer mon compte candidat' | t }}</a>
-              <button type="button" class="btn btn-lien" (click)="allerA('stages')">{{ 'Voir les offres' | t }}</button>
+              <a routerLink="/offres" class="btn btn-lien">{{ 'Voir les offres' | t }}</a>
             </div>
           </article>
         </div>
@@ -173,6 +173,7 @@
 
       <app-liste-offres [offres]="offres()" [filtres]="filtres" [chargement]="chargementOffres()" [erreur]="erreurOffres()"
         (reessayer)="chargerOffres()" />
+      <p class="text-center mt-4 mb-0"><a routerLink="/offres" class="btn btn-contour">{{ 'Voir toutes les offres' | t }}</a></p>
     </div>
   </section>
 

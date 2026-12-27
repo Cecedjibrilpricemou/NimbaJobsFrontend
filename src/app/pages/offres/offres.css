@@ -1,0 +1,68 @@
+/* Page publique /offres — charte de l'accueil (styles.css : --nj-*) */
+:host { display: block; }
+.page-offres { min-height: 100vh; background: var(--nj-fond); color: var(--nj-encre); }
+h1 { font-family: var(--nj-police-titre); }
+
+/* Bandeau clair : le titre suit la recherche (« Stages à Conakry ») */
+.bandeau { background: var(--nj-surface); border-bottom: 1px solid var(--nj-bordure); padding: 2.25rem 0 2rem; }
+.bandeau h1 { font-size: clamp(1.75rem, 4vw, 2.6rem); font-weight: 700 !important; letter-spacing: -.02em; line-height: 1.15;
+              margin: 0 0 .5rem; color: var(--nj-encre); max-width: 30ch; }
+.sous-titre { color: var(--nj-encre-douce); margin: 0 0 1.25rem; max-width: 65ch; }
+.recherche { position: relative; display: flex; gap: .5rem; max-width: 720px; }
+.recherche i { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--nj-encre-douce); pointer-events: none; }
+.recherche input { flex: 1; min-width: 0; padding: .8rem 1rem .8rem 2.5rem; border: 1px solid var(--nj-bordure); border-radius: 10px;
+                   background: var(--nj-fond); color: var(--nj-encre); font-size: 1rem; }
+
+/* ---------- Boutons (mêmes que l'accueil) ---------- */
+.btn { border-radius: 10px; font-weight: 700; padding: .7rem 1.4rem; transition: background-color .15s, border-color .15s, color .15s; }
+.btn-foret { background: var(--nj-marque); color: var(--nj-sur-marque); border: 1.5px solid var(--nj-marque); }
+.btn-foret:hover, .btn-foret:focus-visible { background: var(--nj-lien); border-color: var(--nj-lien); color: #fff; }
+:host-context([data-theme="sombre"]) .btn-foret { background: var(--nj-encre); color: var(--nj-fond); border-color: var(--nj-encre); }
+:host-context([data-theme="sombre"]) .btn-foret:hover { background: var(--nj-lien); border-color: var(--nj-lien); color: var(--nj-fond); }
+.btn-contour { background: transparent; color: var(--nj-encre); border: 1.5px solid var(--nj-encre); }
+.btn-contour:hover, .btn-contour:focus-visible { background: var(--nj-encre); color: var(--nj-fond); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--nj-lien); outline-offset: 2px; box-shadow: none !important; }
+
+/* ---------- Filtres ---------- */
+/* Pastilles de type : liens, même aspect que les boutons .gs-filtres de l'accueil */
+.types a { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--nj-bordure); background: var(--nj-surface);
+           color: var(--nj-encre); border-radius: 50rem; padding: .45rem .95rem; font-size: .95rem; text-decoration: none; }
+.types a:hover { border-color: var(--nj-encre); }
+.types a.actif { background: var(--nj-encre); border-color: var(--nj-encre); color: var(--nj-fond); font-weight: 700; }
+.filtres { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem; background: var(--nj-surface);
+           border: 1px solid var(--nj-bordure); border-radius: 14px; }
+.champ { position: relative; display: flex; align-items: center; min-width: 200px; flex: 1 1 200px; }
+.champ i { position: absolute; left: .8rem; color: var(--nj-encre-douce); pointer-events: none; }
+.champ select { width: 100%; padding: .65rem .9rem .65rem 2.3rem; border: 1px solid var(--nj-bordure); border-radius: 10px;
+                background: var(--nj-fond); color: var(--nj-encre); font-size: .98rem; }
+.interrupteur { display: inline-flex; align-items: center; gap: .5rem; color: var(--nj-encre-douce); font-size: .95rem; cursor: pointer; padding: 0 .5rem; }
+.interrupteur input { width: 1.1rem; height: 1.1rem; accent-color: var(--nj-lien); }
+.resultat { margin: 1rem 0 1.25rem; color: var(--nj-encre-douce); font-size: .95rem; }
+.lien-texte { color: var(--nj-lien); font-weight: 700; }
+
+/* ---------- Résultats ---------- */
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1.5rem; }
+.squelette { height: 340px; border-radius: 16px; background-size: 200% 100%; animation: chargement 1.2s infinite;
+             background-image: linear-gradient(90deg, var(--nj-fond) 25%, var(--nj-surface) 50%, var(--nj-fond) 75%); }
+@keyframes chargement { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.etat-vide { text-align: center; padding: 3rem 1rem; background: var(--nj-surface); border-radius: 16px; border: 1.5px dashed var(--nj-bordure); }
+.etat-vide i { font-size: 2.4rem; color: var(--nj-lien); }
+.etat-vide p { color: var(--nj-encre-douce); margin: .5rem 0 1rem; }
+
+/* ---------- Pages ---------- */
+.pagination-offres { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem; margin: 2.5rem 0 1rem; }
+.page { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .2rem; padding: 0 .8rem;
+        border: 1px solid var(--nj-bordure); border-radius: 10px; background: var(--nj-surface); color: var(--nj-encre); text-decoration: none; font-weight: 600; }
+a.page:hover { border-color: var(--nj-encre); }
+.page.actuelle { background: var(--nj-encre); border-color: var(--nj-encre); color: var(--nj-fond); }
+.points { color: var(--nj-encre-douce); padding: 0 .2rem; }
+
+@media (max-width: 575.98px) {
+  .bandeau { padding: 1.5rem 0 1.25rem; }
+  .recherche { flex-direction: column; }
+  .recherche i { top: 1.45rem; }
+  .champ { min-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .squelette { transition: none; animation: none; }
+}
