@@ -19,6 +19,8 @@ export interface LienMenu {
   fragment?: string;
   /** Lien actif seulement si l'URL correspond exactement */
   exact?: boolean;
+  /** Pastille (ex. messages non lus) : cachée à 0 */
+  compteur?: number;
 }
 
 /**

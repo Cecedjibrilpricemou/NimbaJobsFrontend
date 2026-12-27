@@ -32,6 +32,7 @@
         <a [routerLink]="lien.route" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: !!lien.exact }"
           (click)="fermerMenu()">
           <i [class]="lien.icone"></i> {{ lien.libelle | t }}
+          @if (lien.compteur) { <span class="compteur-menu">{{ lien.compteur }}<span class="visually-hidden"> {{ 'à lire' | t }}</span></span> }
         </a>
         }
       </li>

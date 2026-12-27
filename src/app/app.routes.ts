@@ -32,6 +32,8 @@ export const routes: Routes = [
     { path: 'invitation/:jeton', loadComponent: () => import('./pages/invitation/invitation').then(m => m.InvitationPage) },
     // Lot 8.2 : lien de dépôt de documents envoyé par une entreprise à son client (7 jours, sans compte)
     { path: 'depot/:jeton', loadComponent: () => import('./pages/depot/depot').then(m => m.DepotPage) },
+    // Messagerie de contact : conversation du visiteur par le lien recu (30 jours, sans compte)
+    { path: 'contact/:jeton', loadComponent: () => import('./pages/contact-conversation/contact-conversation').then(m => m.ContactConversationPage) },
     // Lot C3 : le client d'un cabinet voit la liste courte et donne son avis (lien sans compte)
     { path: 'client/mandat/:jeton', loadComponent: () => import('./pages/mandat-client/mandat-client').then(m => m.MandatClientPage) },
     // Double authentification : saisie du code reçu par email après la connexion

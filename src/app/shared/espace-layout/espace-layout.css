@@ -30,6 +30,8 @@
 .liens a { display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; border-radius: 10px;
            color: var(--nj-sur-marque-doux); font-size: 1rem; text-decoration: none; transition: background-color .15s, color .15s; }
 .liens a i { font-size: 1.2rem; }
+.liens .compteur-menu { margin-left: auto; min-width: 1.5rem; padding: .05rem .45rem; border-radius: 50rem; text-align: center;
+                      background: var(--nj-or); color: var(--nj-sur-or); font-size: .78rem; font-weight: 700; }
 .liens a:hover { background: rgba(243, 246, 242, .08); color: var(--nj-sur-marque); }
 /* Page active : pastille claire, texte forêt, icône Fleuve */
 .liens a.actif { background: var(--nj-fond); color: var(--nj-encre); font-weight: 700; }

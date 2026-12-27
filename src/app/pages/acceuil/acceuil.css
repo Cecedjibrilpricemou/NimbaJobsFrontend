@@ -172,12 +172,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .faq-item.ouvert button i { transform: rotate(45deg); }
 .faq-item p { padding: 0 1.25rem 1.1rem; margin: 0; color: var(--nj-encre-douce); font-size: 1rem; }
 
-/* ---------- Contact ---------- */
+/* ---------- Écrivez-nous ---------- */
+.intro-contact { color: var(--nj-encre-douce); font-size: 1.1rem; max-width: 34rem; }
+.etapes-contact { list-style: none; padding: 0; margin: 1.75rem 0; display: grid; gap: 1rem; }
+.etapes-contact li { display: flex; gap: .85rem; align-items: flex-start; color: var(--nj-encre); }
+.etapes-contact i { flex-shrink: 0; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 50%;
+                    background: var(--nj-info-fond); color: var(--nj-lien); font-size: 1.15rem; }
+.etapes-contact span { padding-top: .45rem; }
+.autres-contacts { color: var(--nj-encre-douce); display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
+.autres-contacts a { color: var(--nj-lien); font-weight: 700; text-decoration: none; }
+.autres-contacts a:hover, .autres-contacts a:focus-visible { text-decoration: underline; }
 .carte-contact { padding: 2rem; border-radius: 20px; background: var(--nj-surface); border: 1px solid var(--nj-bordure); }
-.carte-contact h2 { color: var(--nj-encre); font-weight: 700 !important; }
-.carte-contact > p { color: var(--nj-encre-douce); }
+.carte-contact fieldset { border: 0; padding: 0; margin: 0; }
+.carte-contact legend { float: none; }
 .carte-contact .form-label { font-weight: 700; font-size: .95rem; color: var(--nj-encre); }
 .carte-contact .form-control { border-radius: 10px; border-color: var(--nj-bordure); padding: .7rem .9rem; background: var(--nj-fond); color: var(--nj-encre); }
+.choix-profil { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choix-profil input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.choix-profil .btn { border: 1.5px solid var(--nj-bordure); border-radius: 999px; padding: .45rem 1rem; color: var(--nj-encre); background: var(--nj-fond); font-weight: 600; }
+.choix-profil .btn:hover { border-color: var(--nj-encre); }
+.choix-profil .btn-check:checked + .btn { background: var(--nj-encre); border-color: var(--nj-encre); color: var(--nj-fond); }
+.choix-profil .btn-check:focus-visible + .btn { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
+.champ-piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- Appel à l'action final ---------- */
 .cta-final { padding: 4.5rem 0; background: var(--nj-marque); color: var(--nj-sur-marque); }
