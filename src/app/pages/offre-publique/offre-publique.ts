@@ -48,8 +48,8 @@ export class OffrePublique implements OnInit {
   /** Page ouverte depuis l'espace candidat (menu de l'espace autour) */
   readonly dansEspace = this.route.snapshot.data['espace'] === 'etudiant';
   /** Liste des offres : celle de l'espace, ou la section « offres » de l'accueil */
-  readonly lienListe = this.dansEspace ? ['/dashboardetudiant/offres'] : ['/'];
-  readonly fragmentListe = this.dansEspace ? undefined : 'stages';
+  readonly lienListe = this.dansEspace ? ['/dashboardetudiant/offres'] : ['/offres'];
+  readonly fragmentListe: string | undefined = undefined;
   private offreService = inject(OffreService);
   /** Lot 11.1 : vue comptée depuis le navigateur seulement (pas pendant le rendu serveur) */
   private cvtheque = inject(CvthequeService);

@@ -66,8 +66,8 @@ export class FormulaireCandidature implements OnInit {
 
   /** Formulaire ouvert depuis l'espace candidat (/dashboardetudiant/offres/:id/postuler) */
   readonly dansEspace = this.route.snapshot.data['espace'] === 'etudiant';
-  readonly lienListe = this.dansEspace ? ['/dashboardetudiant/offres'] : ['/'];
-  readonly fragmentListe = this.dansEspace ? undefined : 'stages';
+  readonly lienListe = this.dansEspace ? ['/dashboardetudiant/offres'] : ['/offres'];
+  readonly fragmentListe: string | undefined = undefined;
   /** Début de l'adresse d'une offre (page publique, ou détail dans l'espace) */
   readonly baseOffre = this.dansEspace ? '/dashboardetudiant/offres' : '/offres';
 
