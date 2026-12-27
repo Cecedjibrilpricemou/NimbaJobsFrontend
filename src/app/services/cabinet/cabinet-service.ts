@@ -110,7 +110,6 @@ export interface PresentationClient {
   niveau_etude: string | null;
   competences: string[];
   note_cabinet: string | null;
-  a_cv: boolean;
   statut: 'presente' | 'retenu' | 'ecarte';
   avis_client: string | null;
   decision_le: string | null;
@@ -219,10 +218,6 @@ export class CabinetService {
   // Client du cabinet (lien sans compte)
   pageClient(jeton: string): Observable<PageClient> {
     return this.http.get<PageClient>(`${environment.API_BASE}/public/mandat-client/${encodeURIComponent(jeton)}`);
-  }
-
-  urlCvClient(jeton: string, id: number): string {
-    return `${environment.API_BASE}/public/mandat-client/${encodeURIComponent(jeton)}/presentations/${id}/cv`;
   }
 
   avisClient(jeton: string, id: number, decision: 'retenu' | 'ecarte', avis: string | null): Observable<{ message: string; presentation: PresentationClient }> {

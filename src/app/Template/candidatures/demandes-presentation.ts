@@ -17,7 +17,7 @@ import { CabinetService, PresentationCandidat } from '../../services/cabinet/cab
   template: `
     @if (page()) {
       <h2 class="gs-titre-page">{{ 'Présentations aux clients des cabinets' | t }}</h2>
-      <p class="gs-sous-titre">{{ 'Un cabinet de recrutement ne montre votre profil à son client qu\\'avec votre accord. Vos contacts restent chez le cabinet.' | t }}</p>
+      <p class="gs-sous-titre">{{ 'Un cabinet de recrutement ne montre votre profil à son client qu\\'avec votre accord. Votre CV et vos contacts restent chez le cabinet.' | t }}</p>
     }
     @if (charge()) {
       @if (demandes().length) {
