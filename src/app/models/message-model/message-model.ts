@@ -1,6 +1,6 @@
 /** Messagerie de contact : messages de l'accueil, réponses de l'équipe et du visiteur */
 export type StatutMessage = 'nouveau' | 'lu' | 'repondu' | 'archive';
-export type ProfilContact = 'candidat' | 'entreprise' | 'ecole' | 'autre';
+export type ProfilContact = 'candidat' | 'entreprise' | 'cabinet' | 'ecole' | 'autre';
 
 /** Formulaire de l'accueil (site_web = piège anti-robots, laissé vide) */
 export interface NouveauMessage {
@@ -62,6 +62,7 @@ export interface ConversationPublique {
 export const PROFILS_CONTACT: { valeur: ProfilContact; libelle: string }[] = [
   { valeur: 'candidat', libelle: 'Candidat' },
   { valeur: 'entreprise', libelle: 'Entreprise' },
+  { valeur: 'cabinet', libelle: 'Cabinet' },
   { valeur: 'ecole', libelle: 'École' },
   { valeur: 'autre', libelle: 'Autre' },
 ];
