@@ -10,6 +10,8 @@ import { messageErreurApi } from '../../shared/statut-candidature';
 const URL_WEB = /^https?:\/\/.+/;
 
 import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+import { AuthService } from '../../services/Auth/auth-service';
+import { CompteCabinet } from '../cabinet/compte-cabinet';
 
 /**
  * Paramètres de l'entreprise (lot 4).
@@ -24,13 +26,14 @@ import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
 @Component({
   selector: 'app-parametreentreprise',
   standalone: true,
-  imports: [TPipe, ReactiveFormsModule, MotDePasse, MesDonnees],
+  imports: [TPipe, ReactiveFormsModule, MotDePasse, MesDonnees, CompteCabinet],
   templateUrl: './parametreentreprise.html',
 })
 export class Parametreentreprise implements OnInit {
   private fb = inject(FormBuilder);
   private entrepriseService = inject(Entrepriseservice);
   private notifications = inject(NotificationService);
+  readonly auth = inject(AuthService);
 
   readonly chargement = signal(true);
   readonly enregistrement = signal(false);

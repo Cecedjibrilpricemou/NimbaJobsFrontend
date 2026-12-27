@@ -95,6 +95,8 @@ export class AuthService {
   private readonly _droits = signal<DroitsEntreprise | null>(this.lireDroits());
   readonly droits = this._droits.asReadonly();
   readonly lectureSeule = computed(() => !!this._droits()?.lecture_seule);
+  /** Lot C1 : compte cabinet (pages Mandats) */
+  readonly estCabinet = computed(() => !!this._droits()?.cabinet);
 
   /** Sans droits connus (ancienne session), tout est affiché comme avant */
   peut(permission: PermissionEntreprise): boolean {

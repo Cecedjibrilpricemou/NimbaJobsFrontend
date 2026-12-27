@@ -73,6 +73,7 @@
   </div>
 </form>
 
+@if (auth.peut('profil')) { <app-compte-cabinet /> }
 <app-mot-de-passe />
 <div class="mt-4"><app-mes-donnees /></div>
 }
