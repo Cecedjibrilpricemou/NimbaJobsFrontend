@@ -160,7 +160,7 @@ export class Acceuil implements OnInit, AfterViewInit {
   private preremplirContact(): void {
     const s = this.session();
     if (!s || this.form.dirty) return;
-    const profil: ProfilContact | '' = s.role === 'etudiant' ? 'candidat' : s.role === 'entreprise' ? 'entreprise' : '';
+    const profil: ProfilContact | '' = s.role === 'etudiant' ? 'candidat' : s.role === 'entreprise' ? (this.auth.estCabinet() ? 'cabinet' : 'entreprise') : '';
     this.form.patchValue({ email: s.email ?? '', profil });
   }
 

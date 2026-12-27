@@ -20,6 +20,9 @@ test.describe('Messagerie de contact', () => {
     const section = page.locator('#contact');
     await expect(section.getByRole('heading', { name: 'Écrivez-nous' })).toBeVisible();
 
+    for (const profil of ['Candidat', 'Entreprise', 'Cabinet', 'École', 'Autre']) {
+      await expect(section.getByText(profil, { exact: true })).toBeVisible();
+    }
     await section.getByText('École', { exact: true }).click();
     await section.getByLabel('Nom').fill('Lycée de Kipé');
     await section.getByLabel('Email').fill('direction@lycee.test');
