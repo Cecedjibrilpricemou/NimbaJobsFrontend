@@ -222,7 +222,7 @@ test.describe('Cabinets : liste courte', () => {
     let avis: unknown;
     const jeton = 'a'.repeat(48);
     const personne = { id: 31, candidat: 'Fanta Camara', anonyme: false, niveau_etude: 'Licence', competences: ['Accueil', 'Excel'],
-      note_cabinet: 'Très bon contact', a_cv: true, statut: 'presente', avis_client: null, decision_le: null };
+      note_cabinet: 'Très bon contact', statut: 'presente', avis_client: null, decision_le: null };
     await simuler(page, {
       [`GET /api/public/mandat-client/${jeton}`]: { cabinet: 'Kaloum RH', client: 'Banque du Golfe', expire_le: '2027-02-16T10:00:00Z',
         mandat: { reference: 'M-1', poste: 'Chargé de clientèle', nombre_postes: 2, lieu: 'Conakry', type_contrat: 'cdi', date_limite: null },
@@ -238,7 +238,8 @@ test.describe('Cabinets : liste courte', () => {
     const carte = page.locator('[data-test=personne-client]');
     await expect(carte).toContainText('Fanta Camara');
     await expect(carte).toContainText('Excel');
-    await expect(carte.locator('[data-test=cv-client]')).toHaveAttribute('href', new RegExp(`/public/mandat-client/${jeton}/presentations/31/cv$`));
+    // Le CV (avec les coordonnées) n'est jamais proposé au client
+    await expect(carte.getByText('Voir le CV')).toHaveCount(0);
     await carte.locator('[data-test=avis-texte]').fill('Disponible jeudi ?');
     await carte.locator('[data-test=rencontrer]').click();
     await expect.poll(() => avis).toEqual({ decision: 'retenu', avis: 'Disponible jeudi ?' });

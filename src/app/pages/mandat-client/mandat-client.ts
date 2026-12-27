@@ -36,7 +36,7 @@ import { CabinetService, LIBELLES_CONTRATS, PageClient, PresentationClient } fro
               @if (i.mandat.type_contrat) { · {{ contrats[i.mandat.type_contrat] | t }} }
               @if (i.mandat.lieu) { · {{ i.mandat.lieu }} }
             </p>
-            <p class="aide">{{ 'Ces personnes ont accepté que leur profil vous soit montré. Pour les rencontrer, le cabinet organise le contact.' | t }}</p>
+            <p class="aide">{{ 'Ces personnes ont accepté que leur profil vous soit montré. Pour recevoir un CV ou les rencontrer, passez par le cabinet.' | t }}</p>
           </header>
 
           @if (i.presentations.length) {
@@ -55,11 +55,8 @@ import { CabinetService, LIBELLES_CONTRATS, PageClient, PresentationClient } fro
                     </ul>
                   }
                   @if (p.note_cabinet) { <p class="note"><strong>{{ 'Note du cabinet' | t }} :</strong> {{ p.note_cabinet }}</p> }
-                  @if (p.a_cv) {
-                    <a class="btn btn-light border btn-sm mb-2" [href]="urlCv(p)" target="_blank" rel="noopener noreferrer" data-test="cv-client">
-                      <i class="ri-file-pdf-2-line me-1" aria-hidden="true"></i>{{ 'Voir le CV' | t }}</a>
-                  } @else if (p.anonyme) {
-                    <p class="petit">{{ 'CV anonyme : le CV sera visible après l\\'entretien.' | t }}</p>
+                  @if (p.anonyme) {
+                    <p class="petit">{{ 'Profil anonyme : son nom est gardé par le cabinet.' | t }}</p>
                   }
 
                   <div class="avis">
@@ -139,10 +136,6 @@ export class MandatClientPage implements OnInit {
       },
       error: () => { this.invalide.set(true); this.chargement.set(false); },
     });
-  }
-
-  urlCv(p: PresentationClient): string {
-    return this.service.urlCvClient(this.jeton, p.id);
   }
 
   decider(p: PresentationClient, decision: 'retenu' | 'ecarte'): void {
