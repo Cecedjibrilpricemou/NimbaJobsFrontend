@@ -13,7 +13,7 @@ import { ListePlusAdmin, OngletPlus, Parrainage, PersonnePlus, PlusService, Sais
   imports: [TPipe, FormsModule],
   template: `
     <h2 class="gs-titre-page">{{ 'Plus et parrainages' | t }}</h2>
-    <p class="gs-sous-titre">{{ 'Vérifiez les paiements des candidats et créez les codes offerts par les organisations. Les prix se règlent dans Abonnements.' | t }}</p>
+    <p class="gs-sous-titre">{{ 'Vérifiez les paiements des candidats et créez les codes offerts par les organisations. Les prix se règlent dans Tarifs.' | t }}</p>
 
     <div class="onglets" role="tablist">
       @for (o of ONGLETS; track o.valeur) {

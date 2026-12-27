@@ -1,5 +1,9 @@
 <h2 class="gs-titre-page">{{ 'Paramètres du site' | t }}</h2>
 <p class="gs-sous-titre">{{ 'Tout ce qui est écrit sur le site se modifie ici. Les changements sont visibles immédiatement après l\'enregistrement.' | t }}</p>
+<!-- Lot tarifs : les prix ne sont pas dans les paramètres -->
+<p class="lien-tarifs mb-3"><i class="ri-price-tag-3-line" aria-hidden="true"></i>
+  {{ 'Les prix des formules et des packs se fixent dans la page Tarifs.' | t }}
+  <a routerLink="../tarifs">{{ 'Ouvrir les tarifs' | t }}</a></p>
 
 <!-- Onglets -->
 <div class="onglets mb-4" role="tablist" [aria-label]="'Sections des paramètres' | t">
