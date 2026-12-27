@@ -109,6 +109,10 @@
         } @else if (offre.publie_par) {
         <i class="ri-shield-user-fill gs-verifiee" aria-hidden="true" [title]="'Identité vérifiée' | t"></i><span class="visually-hidden">{{ 'Identité vérifiée' | t }}</span>
         }
+        <!-- Lot C2 : offre d'un cabinet pour un client -->
+        @if (offre.pour_client; as pc) {
+        <span class="pour-client">{{ pc.confidentiel ? ('pour un client confidentiel' | t) : ('pour {nom}' | t: { nom: pc.nom ?? '' }) }}</span>
+        }
       </p>
       <ul class="infos-offre">
         <li><i class="ri-map-pin-line"></i> {{ offre | lieuOffre }}</li>

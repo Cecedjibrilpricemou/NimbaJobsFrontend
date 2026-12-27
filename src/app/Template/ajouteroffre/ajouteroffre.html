@@ -216,6 +216,29 @@
       }
       }
     </div>
+
+    <!-- Lot C2 : offre d'un cabinet pour le mandat d'un client -->
+    @if (pourCabinet()) {
+    <div class="col-12" data-test="offre-mandat">
+      <label for="mandat_id" class="form-label fw-semibold">{{ 'Pour quel mandat ?' | t }}</label>
+      <select id="mandat_id" class="form-select" [value]="mandatId() ?? ''" (change)="choisirMandat($any($event.target).value)">
+        <option value="">{{ 'Aucun : offre du cabinet' | t }}</option>
+        @for (m of mandats(); track m.id) { <option [value]="m.id" [selected]="m.id === mandatId()">{{ m.reference }} · {{ m.poste }} ({{ m.client?.nom }})</option> }
+      </select>
+      <small style="color: var(--gs-texte-doux)">{{ 'Les candidatures de cette offre comptent dans l\'avancement du mandat.' | t }}</small>
+      @if (mandatId()) {
+      <div class="form-check mt-2">
+        <input id="client_confidentiel" type="checkbox" class="form-check-input" [checked]="clientConfidentiel()"
+          (change)="clientConfidentiel.set($any($event.target).checked)" aria-describedby="aide-confidentiel">
+        <label for="client_confidentiel" class="form-check-label fw-semibold">{{ 'Client confidentiel' | t }}</label>
+        <div id="aide-confidentiel" class="form-text">
+          {{ clientConfidentiel() ? ('L\'offre affichera « Recrute pour un client confidentiel ». Le nom du client n\'apparaît nulle part sur le site.' | t)
+            : ('L\'offre affichera « Recrute pour le compte de » suivi du nom du client.' | t) }}
+        </div>
+      </div>
+      }
+    </div>
+    }
   </div>
 
   @if (blocage(); as b) {

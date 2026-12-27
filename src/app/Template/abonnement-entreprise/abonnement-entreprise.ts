@@ -38,6 +38,8 @@ export class AbonnementEntreprise implements OnInit {
   readonly FORMULES: { valeur: Exclude<Formule, 'gratuit'>; icone: string; texte: string }[] = [
     { valeur: 'pro', icone: 'ri-briefcase-4-line', texte: 'Pour recruter souvent' },
     { valeur: 'entreprise', icone: 'ri-building-2-line', texte: 'Pour les grandes équipes de recrutement' },
+    // Lot C4 : proposé seulement aux comptes cabinet (l'API ne renvoie pas ce pass aux autres)
+    { valeur: 'cabinet', icone: 'ri-team-line', texte: 'Pour les cabinets qui recrutent pour leurs clients' },
   ];
 
   readonly chargement = signal(true);

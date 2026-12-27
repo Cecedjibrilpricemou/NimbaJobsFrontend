@@ -1,7 +1,7 @@
 import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   AbonnementAdmin, AbonnementService, DemandePaiement, OngletAdmin, libelleAchat, libelleFormule, montant,
 } from '../../services/abonnement/abonnement-service';
@@ -13,8 +13,8 @@ type Onglet = OngletAdmin | 'tarifs';
 type Action = 'refuser' | 'prolonger' | 'arreter';
 
 interface FormTarifs {
-  prix_pro_6: string; prix_pro_12: string; prix_entreprise_6: string; prix_entreprise_12: string; prix_plus_3: string; prix_plus_12: string;
-  credits_par_mois_pro: string; credits_par_mois_entreprise: string; devise_tarifs: string;
+  prix_pro_6: string; prix_pro_12: string; prix_entreprise_6: string; prix_entreprise_12: string; prix_cabinet_6: string; prix_cabinet_12: string; prix_plus_3: string; prix_plus_12: string;
+  credits_par_mois_pro: string; credits_par_mois_entreprise: string; credits_par_mois_cabinet: string; devise_tarifs: string;
   paiement_orange_money: string; paiement_mtn: string; paiement_titulaire: string;
 }
 
@@ -22,7 +22,8 @@ interface FormTarifs {
  * Lot 3.1 premium — page admin « Abonnements ».
  *  - Demandes : paiements déclarés à vérifier (valider / refuser avec motif) ;
  *  - Actifs, Expirent bientôt, Terminés : pass des entreprises (prolonger, arrêter) ;
- *  - Tarifs : prix des pass, packs de crédits et numéros de paiement.
+ *  - Tarifs : prix des pass, packs de crédits et numéros de paiement. Depuis le lot tarifs,
+ *    c'est une page à part du menu admin (/admin/tarifs), qui réutilise ce composant.
  * Chaque action est inscrite au journal de l'entreprise ; rien n'est supprimé.
  */
 @Component({
@@ -35,6 +36,12 @@ export class AbonnementsAdmin implements OnInit {
   private service = inject(AbonnementService);
   private parametres = inject(ParametresService);
   private notifications = inject(NotificationService);
+  private route = inject(ActivatedRoute);
+
+  /** Lot tarifs : vrai sur la page « Tarifs » du menu (sans les onglets des abonnements) */
+  readonly pageTarifs = this.route.snapshot.data['page'] === 'tarifs';
+  /** Lot tarifs : aucun prix entreprise enregistré, rien ne peut être commandé */
+  readonly rienEnVente = this.parametres.rienEnVente;
 
   readonly libelleAchat = libelleAchat;
   readonly libelleFormule = libelleFormule;
@@ -55,7 +62,7 @@ export class AbonnementsAdmin implements OnInit {
   readonly packs = signal<{ credits: string; prix: string }[]>([]);
 
   ngOnInit(): void {
-    this.ouvrir('demandes');
+    this.ouvrir(this.pageTarifs ? 'tarifs' : 'demandes');
   }
 
   ouvrir(onglet: Onglet): void {
@@ -153,8 +160,10 @@ export class AbonnementsAdmin implements OnInit {
     this.tarifs.set({
       prix_pro_6: texte(p.prix_pro_6), prix_pro_12: texte(p.prix_pro_12),
       prix_entreprise_6: texte(p.prix_entreprise_6), prix_entreprise_12: texte(p.prix_entreprise_12),
+      prix_cabinet_6: texte(p.prix_cabinet_6), prix_cabinet_12: texte(p.prix_cabinet_12),
       prix_plus_3: texte(p.prix_plus_3), prix_plus_12: texte(p.prix_plus_12),
       credits_par_mois_pro: texte(p.credits_par_mois_pro ?? 2), credits_par_mois_entreprise: texte(p.credits_par_mois_entreprise ?? 6),
+      credits_par_mois_cabinet: texte(p.credits_par_mois_cabinet ?? 10),
       devise_tarifs: texte(p.devise_tarifs ?? 'GNF'),
       paiement_orange_money: texte(p.paiement_orange_money), paiement_mtn: texte(p.paiement_mtn), paiement_titulaire: texte(p.paiement_titulaire),
     });
@@ -189,9 +198,11 @@ export class AbonnementsAdmin implements OnInit {
     const valeurs: Partial<ParametresSite> = {
       prix_pro_6: nombre(t.prix_pro_6), prix_pro_12: nombre(t.prix_pro_12),
       prix_entreprise_6: nombre(t.prix_entreprise_6), prix_entreprise_12: nombre(t.prix_entreprise_12),
+      prix_cabinet_6: nombre(t.prix_cabinet_6), prix_cabinet_12: nombre(t.prix_cabinet_12),
       prix_plus_3: nombre(t.prix_plus_3), prix_plus_12: nombre(t.prix_plus_12),
       packs_credits: packs,
       credits_par_mois_pro: nombre(t.credits_par_mois_pro) ?? 0, credits_par_mois_entreprise: nombre(t.credits_par_mois_entreprise) ?? 0,
+      credits_par_mois_cabinet: nombre(t.credits_par_mois_cabinet) ?? 0,
       devise_tarifs: t.devise_tarifs.trim().toUpperCase(),
       paiement_orange_money: t.paiement_orange_money.trim() || null, paiement_mtn: t.paiement_mtn.trim() || null,
       paiement_titulaire: t.paiement_titulaire.trim() || null,

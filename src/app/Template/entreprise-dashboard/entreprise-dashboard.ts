@@ -44,6 +44,8 @@ export class EntrepriseDashboard implements OnInit {
       this.auth.peut('candidatures') && { route: 'cvtheque', libelle: 'CVthèque', icone: 'ri-user-search-line' },
       { route: 'petits-boulots', libelle: 'Petits boulots', icone: 'ri-hand-heart-line' },
       { route: 'stages', libelle: 'Recrues', icone: 'ri-folder-user-line' },
+      this.auth.estCabinet() && this.auth.peut('mandats') && { route: 'cabinet', libelle: 'Tableau du cabinet', icone: 'ri-dashboard-3-line' },
+      this.auth.estCabinet() && this.auth.peut('mandats') && { route: 'mandats', libelle: 'Mandats', icone: 'ri-file-list-3-line' },
       this.auth.peut('bureau') && { route: 'bureau', libelle: 'Bureau', icone: 'ri-briefcase-2-line' },
       this.auth.peut('membres') && { route: 'membres', libelle: 'Membres', icone: 'ri-group-line' },
       this.auth.peut('historique') && { route: 'historique', libelle: 'Historique', icone: 'ri-history-line' },

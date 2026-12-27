@@ -32,6 +32,8 @@ export const routes: Routes = [
     { path: 'invitation/:jeton', loadComponent: () => import('./pages/invitation/invitation').then(m => m.InvitationPage) },
     // Lot 8.2 : lien de dépôt de documents envoyé par une entreprise à son client (7 jours, sans compte)
     { path: 'depot/:jeton', loadComponent: () => import('./pages/depot/depot').then(m => m.DepotPage) },
+    // Lot C3 : le client d'un cabinet voit la liste courte et donne son avis (lien sans compte)
+    { path: 'client/mandat/:jeton', loadComponent: () => import('./pages/mandat-client/mandat-client').then(m => m.MandatClientPage) },
     // Double authentification : saisie du code reçu par email après la connexion
     { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
@@ -95,6 +97,8 @@ export const routes: Routes = [
             { path: 'stages', data: { espace: 'etudiant' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
             { path: 'candidature', loadComponent: () => import('./Template/candidatures/candidatures').then(m => m.Candidatures) },
+            // Lot C3 : accord pour etre presente au client d'un cabinet
+            { path: 'presentations', loadComponent: () => import('./Template/candidatures/demandes-presentation').then(m => m.PagePresentations) },
             // Trouver une offre sans quitter l'espace : liste, détail et formulaire
             { path: 'offres', loadComponent: () => import('./Template/offres-candidat/offres-candidat').then(m => m.OffresCandidat) },
             // Petits boulots (A3.1) : v�rification d'identit� avant de publier
@@ -133,6 +137,11 @@ export const routes: Routes = [
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
             // Lot 3.1 premium : formule, crédits, pass et paiement
             { path: 'abonnement', loadComponent: () => import('./Template/abonnement-entreprise/abonnement-entreprise').then(m => m.AbonnementEntreprise) },
+            // Lot C1 : mandats des clients (compte cabinet)
+            // Lot C4 : tableau de bord du cabinet
+            { path: 'cabinet', loadComponent: () => import('./Template/cabinet/tableau-cabinet').then(m => m.TableauCabinetPage) },
+            { path: 'mandats', loadComponent: () => import('./Template/cabinet/mandats').then(m => m.Mandats) },
+            { path: 'mandats/:id', loadComponent: () => import('./Template/cabinet/mandat-fiche').then(m => m.MandatFiche) },
             // Lot 8.1 : NimbaJobs Bureau (clients et dossiers)
             { path: 'bureau', loadComponent: () => import('./Template/bureau/dossiers-bureau').then(m => m.DossiersBureau) },
             { path: 'bureau/dossiers/:id', loadComponent: () => import('./Template/bureau/dossier-bureau').then(m => m.DossierBureauPage) },
@@ -171,6 +180,8 @@ export const routes: Routes = [
             { path: 'parametre', loadComponent: () => import('./Template/parametreadmin/parametreadmin').then(m => m.Parametreadmin) },
             // Lot 3.1 premium : demandes de paiement, pass en cours et tarifs
             { path: 'abonnements', loadComponent: () => import('./Template/abonnements-admin/abonnements-admin').then(m => m.AbonnementsAdmin) },
+            // Lot tarifs : prix des formules, packs et numeros de paiement, dans une page a part
+            { path: 'tarifs', data: { page: 'tarifs' }, loadComponent: () => import('./Template/abonnements-admin/abonnements-admin').then(m => m.AbonnementsAdmin) },
             // Lot 11.2 : Plus et parrainages
             { path: 'plus', loadComponent: () => import('./Template/plus-admin/plus-admin').then(m => m.PlusAdmin) },
             // Lot 12 : établissements

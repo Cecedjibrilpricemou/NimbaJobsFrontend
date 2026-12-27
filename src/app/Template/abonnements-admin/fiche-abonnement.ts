@@ -52,6 +52,7 @@ const ACTIONS: Partial<Record<string, string>> = {
           <div><label class="form-label petit mb-1" for="ab-formule">{{ 'Formule' | t }}</label>
             <select id="ab-formule" class="form-select" [value]="formule()" (change)="formule.set($any($event.target).value)">
               <option value="pro">{{ 'Pass Pro' | t }}</option><option value="entreprise">{{ 'Pass Entreprise' | t }}</option>
+              <option value="cabinet">{{ 'Pass Cabinet' | t }}</option>
             </select></div>
           <div><label class="form-label petit mb-1" for="ab-mois">{{ 'Mois' | t }}</label>
             <input id="ab-mois" type="number" min="1" max="24" class="form-control nombre" [value]="nombre()" (input)="nombre.set(+$any($event.target).value)"></div>

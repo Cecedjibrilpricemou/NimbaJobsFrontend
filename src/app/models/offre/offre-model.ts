@@ -65,6 +65,11 @@ export interface OffreModel {
     vues_total?: number | string | null;
     /** Lot 6.1 : identité des candidats cachée jusqu'à l'entretien */
     cv_anonyme?: boolean;
+    /** Lot C2 : offre d'un cabinet pour le mandat d'un client */
+    mandat_id?: number | null;
+    client_confidentiel?: boolean;
+    /** Lot C2 : client tel que le public le voit (jamais de nom s'il est confidentiel) */
+    pour_client?: { confidentiel: boolean; nom: string | null } | null;
     candidatures_en_attente_count?: number;
     /** Lot 2 premium : candidatures sans réponse depuis plus de 10 jours */
     candidatures_en_retard_count?: number;

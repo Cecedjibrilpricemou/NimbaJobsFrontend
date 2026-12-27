@@ -72,3 +72,5 @@ h1, h2 { font-family: var(--nj-police-titre); }
 .motif.choisi { border-color: var(--nj-encre); background: var(--gs-teinte); }
 .motif:has(input:focus-visible) { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
 @media (hover: hover) { .motif:hover { border-color: var(--nj-encre); } }
+/* Lot C2 : offre d'un cabinet pour un client */
+.pour-client { display: flex; align-items: center; gap: .35rem; margin: .35rem 0 0; color: var(--nj-encre-douce); font-weight: 600; }

@@ -51,6 +51,9 @@ export interface ParametresSite {
   prix_pro_12?: number | string | null;
   prix_entreprise_6?: number | string | null;
   prix_entreprise_12?: number | string | null;
+  /** Lot C4 : Pass Cabinet (comptes cabinet seulement) */
+  prix_cabinet_6?: number | string | null;
+  prix_cabinet_12?: number | string | null;
   /** Lot 11.2 : formule candidat Plus */
   prix_plus_3?: number | string | null;
   prix_plus_12?: number | string | null;
@@ -59,6 +62,7 @@ export interface ParametresSite {
   packs_credits?: { credits: number; prix: number }[];
   credits_par_mois_pro?: number | string;
   credits_par_mois_entreprise?: number | string;
+  credits_par_mois_cabinet?: number | string;
   devise_tarifs?: string;
   paiement_orange_money?: string | null;
   paiement_mtn?: string | null;
@@ -123,6 +127,16 @@ export const PHOTOS_PAR_DEFAUT: Record<EmplacementPhoto, string> = {
   connexion_pro: '/assets/images/accueil/recruteuse.webp',
 };
 
+/**
+ * Lot tarifs : vrai quand aucune formule entreprise n'a de prix (ni pass Pro ou
+ * Entreprise, ni pack de crédits). Dans ce cas les entreprises ne peuvent rien commander.
+ */
+export function aucunPrixEntreprise(p: ParametresSite): boolean {
+  const fixe = (v: unknown) => v !== null && v !== undefined && String(v).trim() !== '';
+  const pass = [p.prix_pro_6, p.prix_pro_12, p.prix_entreprise_6, p.prix_entreprise_12, p.prix_cabinet_6, p.prix_cabinet_12].some(fixe);
+  return !pass && !(p.packs_credits ?? []).length;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ParametresService {
   private http = inject(HttpClient);
@@ -149,6 +163,12 @@ export class ParametresService {
     }
     return photos;
   });
+
+  /** Vrai une fois les paramètres reçus de l'API (et pas seulement les valeurs par défaut) */
+  private readonly _recus = signal(false);
+
+  /** Lot tarifs : paramètres reçus et aucun prix entreprise fixé (bandeau d'alerte admin) */
+  readonly rienEnVente = computed(() => this._recus() && aucunPrixEntreprise(this._p()));
 
   /** Lien WhatsApp "wa.me" construit à partir du numéro */
   readonly lienWhatsapp = computed(() => {
@@ -221,5 +241,6 @@ export class ParametresService {
   private appliquer(p: ParametresSite): void {
     // L'environnement n'est renvoyé que par la lecture publique : on le garde après une modification
     this._p.set({ ...PARAMETRES_PAR_DEFAUT, environnement: this._p().environnement, ...p });
+    this._recus.set(true);
   }
 }
