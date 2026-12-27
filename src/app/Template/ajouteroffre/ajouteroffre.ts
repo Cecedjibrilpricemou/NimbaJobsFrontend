@@ -1,5 +1,5 @@
 import { TPipe } from '../../shared/preferences/traduction';
-import { Component, ElementRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnInit, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { OffreService } from '../../services/offre/offre-service';
@@ -35,6 +35,8 @@ import { DEVISE_PAR_PAYS, DEVISES, libelleDevise, MODES_TRAVAIL, PERIODES_SALAIR
 import { PAYS } from '../../shared/profil-candidat';
 import { GroupePays, PAYS_DU_MONDE } from '../../shared/pays-du-monde';
 import { ChoixPays } from '../../shared/choix-pays/choix-pays';
+import { AuthService } from '../../services/Auth/auth-service';
+import { CabinetService, Mandat } from '../../services/cabinet/cabinet-service';
 
 /**
  * Formulaire d'offre — PUBLICATION et MODIFICATION (lot 4).
@@ -64,6 +66,8 @@ export class Ajouteroffre implements OnInit {
   private offreservice = inject(OffreService);
   private notifications = inject(NotificationService);
   private hote = inject(ElementRef<HTMLElement>);
+  private auth = inject(AuthService);
+  private cabinet = inject(CabinetService);
 
   readonly DESCRIPTION_MIN = 30;
   // Priorité 2 : type d'offre, domaine et niveau requis
@@ -96,6 +100,16 @@ export class Ajouteroffre implements OnInit {
   readonly listeOffres = this.espaceAdmin ? '/admin/offre' : '/entreprisedashboard/offre';
 
   readonly anonymeVerrouille = signal(false);
+
+  /** Lot C2 : offre d'un cabinet rattachée au mandat d'un client (client confidentiel possible) */
+  readonly pourCabinet = signal(false);
+  private readonly tousMandats = signal<Mandat[]>([]);
+  readonly mandatId = signal<number | null>(null);
+  /** Mandats en cours, plus celui déjà rattaché à l'offre (même clôturé) */
+  readonly mandats = computed(() => this.tousMandats().filter((m) => m.statut === 'ouvert' || m.statut === 'suspendu' || m.id === this.mandatId()));
+  readonly clientConfidentiel = signal(false);
+  /** Ouvert depuis la fiche d'un mandat : retour à cette fiche après publication */
+  private mandatOrigine: number | null = null;
 
   readonly formajoutoffre = this.fb.group(
     {
@@ -228,6 +242,7 @@ export class Ajouteroffre implements OnInit {
   }
 
   ngOnInit(): void {
+    this.chargerMandats();
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
 
@@ -266,6 +281,9 @@ export class Ajouteroffre implements OnInit {
         this.majReglesRemuneration();
         this.formajoutoffre.controls.devise.setValue(offre.devise ?? DEVISE_PAR_PAYS[offre.pays ?? ''] ?? 'GNF');
         this.formajoutoffre.controls.mode_travail.updateValueAndValidity();
+        // Lot C2 : mandat et client confidentiel
+        this.mandatId.set(offre.mandat_id ?? null);
+        this.clientConfidentiel.set(!!offre.client_confidentiel);
         this.chargement.set(false);
       },
       error: () => {
@@ -273,6 +291,29 @@ export class Ajouteroffre implements OnInit {
         this.router.navigate([this.listeOffres]);
       },
     });
+  }
+
+  /** Lot C2 : mandats proposés (en cours, plus celui déjà rattaché à l'offre) — compte cabinet seulement */
+  private chargerMandats(): void {
+    if (this.espaceAdmin || !this.auth.estCabinet() || !this.auth.peut('mandats')) return;
+    const depuis = Number(this.route.snapshot.queryParamMap.get('mandat')) || null;
+    this.cabinet.mandats({ statut: '' }).subscribe({
+      next: (r) => {
+        this.tousMandats.set(r.mandats);
+        if (depuis && !this.modeEdition && r.mandats.some((m) => m.id === depuis)) {
+          this.mandatId.set(depuis);
+          this.mandatOrigine = depuis;
+        }
+        this.pourCabinet.set(true);
+      },
+      error: () => {},
+    });
+  }
+
+  choisirMandat(valeur: string): void {
+    const id = Number(valeur) || null;
+    this.mandatId.set(id);
+    if (!id) this.clientConfidentiel.set(false);
   }
 
   /** Formulaire incomplet : message, puis la page remonte jusqu'au premier champ à corriger */
@@ -336,6 +377,11 @@ export class Ajouteroffre implements OnInit {
     if (this.pourOrganisme()) valeurs.organisme = valeurs.organisme.trim();
     else delete valeurs.organisme;
 
+    // Lot C2 : mandat du client (compte cabinet)
+    if (this.pourCabinet()) {
+      valeurs.mandat_id = this.mandatId();
+      valeurs.client_confidentiel = !!this.mandatId() && this.clientConfidentiel();
+    }
     if (utiliserCredit) valeurs.utiliser_credit = true;
     this.blocage.set(null);
     this.enregistrement.set(true);
@@ -348,7 +394,7 @@ export class Ajouteroffre implements OnInit {
         // Lot Confiance : une offre suspecte attend la vérification de l'équipe avant d'être en ligne
         if (reponse?.en_verification) this.notifications.info(reponse.message || 'Votre offre est enregistrée. Notre équipe la vérifie avant sa mise en ligne (sous 24 h).');
         else this.notifications.succes(this.modeEdition ? 'Offre mise à jour.' : 'Offre publiée ! Elle est visible sur l’accueil et partageable.');
-        this.router.navigate([this.listeOffres]);
+        this.router.navigate(this.mandatOrigine ? ['/entreprisedashboard/mandats', this.mandatOrigine] : [this.listeOffres]);
       },
       error: (err) => {
         this.enregistrement.set(false);

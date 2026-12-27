@@ -7,7 +7,7 @@ import { NotificationService } from '../../services/notification/notification-se
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { MembreEquipe } from '../../services/bureau/bureau-service';
 import {
-  badgeMandat, CabinetService, LIBELLES_CONTRATS, LIBELLES_STATUTS_MANDAT, Mandat, SaisieMandat, StatutMandat,
+  badgeMandat, CabinetService, LIBELLES_CONTRATS, LIBELLES_STATUTS_MANDAT, Mandat, OffreMandat, SaisieMandat, StatutMandat,
 } from '../../services/cabinet/cabinet-service';
 import { FormulaireMandat } from './formulaire-mandat';
 
@@ -62,6 +62,31 @@ import { FormulaireMandat } from './formulaire-mandat';
           }
         </section>
       }
+
+      <!-- Lot C2 : offres publiées pour ce mandat -->
+      <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-offres-mandat">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <h3 id="titre-offres-mandat" class="h6 fw-semibold mb-0">{{ 'Offres publiées' | t }}
+            <span class="compte">{{ (m.candidatures_count ?? 0) > 1 ? ('{n} candidatures' | t: { n: m.candidatures_count ?? 0 }) : ('{n} candidature' | t: { n: m.candidatures_count ?? 0 }) }}</span></h3>
+          @if (auth.peutAgir('offres') && (m.statut === 'ouvert' || m.statut === 'suspendu')) {
+            <a class="btn btn-primary btn-sm" routerLink="/entreprisedashboard/ajoutoffre" [queryParams]="{ mandat: m.id }">
+              <i class="ri-add-circle-line me-1" aria-hidden="true"></i>{{ 'Publier une offre pour ce mandat' | t }}</a>
+          }
+        </div>
+        @if (offres().length) {
+          <ul class="offres">
+            @for (o of offres(); track o.id) {
+              <li data-test="offre-mandat">
+                <a [routerLink]="['/entreprisedashboard/afficher', o.id]">{{ o.titre }}</a>
+                @if (o.client_confidentiel) { <span class="confidentiel"><i class="ri-lock-line" aria-hidden="true"></i> {{ 'Client confidentiel' | t }}</span> }
+                <span class="compte">{{ (o.candidatures_count > 1 ? '{n} candidatures' : '{n} candidature') | t: { n: o.candidatures_count } }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="mb-0 compte">{{ 'Aucune offre pour ce mandat. Publiez-en une : le client peut rester confidentiel.' | t }}</p>
+        }
+      </section>
     }
   `,
   styles: `
@@ -70,6 +95,11 @@ import { FormulaireMandat } from './formulaire-mandat';
     .details dt { font-size: .82rem; color: var(--nj-encre-douce); font-weight: 600; }
     .details dd { margin: 0; font-weight: 600; color: var(--nj-encre); }
     .conditions { white-space: pre-line; color: var(--nj-encre); }
+    .offres { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+    .offres li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; padding: .5rem 0; border-top: 1px solid var(--nj-bordure); }
+    .offres a { font-weight: 600; color: var(--nj-lien); }
+    .compte { font-size: .85rem; color: var(--nj-encre-douce); font-weight: 400; }
+    .confidentiel { font-size: .82rem; color: var(--nj-encre-douce); }
   `,
 })
 export class MandatFiche implements OnInit {
@@ -84,6 +114,7 @@ export class MandatFiche implements OnInit {
 
   readonly chargement = signal(true);
   readonly mandat = signal<Mandat | null>(null);
+  readonly offres = signal<OffreMandat[]>([]);
   readonly equipe = signal<MembreEquipe[]>([]);
   readonly edition = signal(false);
   /** Action en cours : 'modifier' ou le statut demandé */
@@ -111,7 +142,7 @@ export class MandatFiche implements OnInit {
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.service.mandat(id).subscribe({
-      next: (r) => { this.mandat.set(r.mandat); this.chargement.set(false); },
+      next: (r) => { this.mandat.set(r.mandat); this.offres.set(r.offres ?? []); this.chargement.set(false); },
       error: (e) => { this.chargement.set(false); this.notifications.erreur(messageErreurApi(e, 'Mandat introuvable.')); },
     });
     // L'équipe sert au choix du responsable
