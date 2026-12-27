@@ -34,8 +34,40 @@ const angularApp = new AngularNodeAppEngine({
 
 app.disable('x-powered-by');
 
-// Mêmes en-têtes de sécurité que l'ancienne configuration Nginx
+// Visio (LiveKit) sur le sous-domaine « visio. » du site ; CSP_CONNECT ajoute d'autres adresses si besoin
+const HOTE_SITE = SITE_URL ? new URL(SITE_URL).host : '';
+const CONNEXIONS = [
+  "'self'",
+  ...(HOTE_SITE ? [`https://visio.${HOTE_SITE}`, `wss://visio.${HOTE_SITE}`] : []),
+  ...(process.env['CSP_CONNECT'] ?? '').split(/[\s,]+/).filter(Boolean),
+];
+
+/**
+ * Politique de contenu : scripts, styles et appels seulement depuis le site
+ * (et la visio). « unsafe-inline » reste nécessaire pour les petits scripts
+ * et styles qu'Angular et l'index insèrent dans la page (thème, rejeu des
+ * clics, chargement du CSS) ; aucun script d'un autre site ne peut être chargé.
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src ${CONNEXIONS.join(' ')}`,
+  "media-src 'self' blob:",
+  "worker-src 'self' blob:",
+  "frame-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+// Mêmes en-têtes de sécurité que l'ancienne configuration Nginx, + CSP et HSTS
 app.use((_req, res, next) => {
+  res.setHeader('Content-Security-Policy', CSP);
+  if (SITE_URL.startsWith('https://')) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
