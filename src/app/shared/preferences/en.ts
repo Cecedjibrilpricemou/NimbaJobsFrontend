@@ -2886,7 +2886,7 @@ export const EN: Record<string, string> = {
   "Votre profil ces {n} derniers jours": "Your profile over the last {n} days",
   "Vous voyez l'aperçu. Pour enregistrer et télécharger ce modèle, prenez": "This is the preview. To save and download this template, get",
   "Vérifiez la réception sur le téléphone du compte Mobile Money avant de valider.": "Check the payment arrived on the Mobile Money phone before approving.",
-  "Vérifiez les paiements des candidats et créez les codes offerts par les organisations. Les prix se règlent dans Abonnements.": "Check candidate payments and create the codes given by organisations. Prices are set in Subscriptions.",
+  "Vérifiez les paiements des candidats et créez les codes offerts par les organisations. Les prix se règlent dans Tarifs.": "Check candidate payments and create the codes given by organisations. Prices are set in Prices.",
   "apparitions dans la CVthèque": "appearances in the CV library",
   "candidatures envoyées": "applications sent",
   "candidatures ouvertes par un recruteur": "applications opened by a recruiter",
@@ -2973,4 +2973,11 @@ export const EN: Record<string, string> = {
   "Le rapport d'impact n'est plus publié.": "The impact report is no longer published.",
   "Lien de l'espace copié.": "Space link copied.",
   "Lien de suivi copié.": "Tracking link copied.",
+  // Lot tarifs
+  "Fixez ici le prix des pass, des packs de crédits et du Plus candidat, et les numéros où vous recevez les paiements. Les nouveaux prix s'affichent dès l'enregistrement.": "Set the price of passes, credit packs and candidate Plus here, and the numbers where you receive payments. New prices show as soon as you save.",
+  "Aucun prix fixé : les entreprises ne peuvent rien commander.": "No price set: companies cannot order anything.",
+  "Saisissez au moins le prix d'un pass ou d'un pack de crédits, puis enregistrez.": "Enter the price of at least one pass or credit pack, then save.",
+  "Fixer les prix": "Set prices",
+  "Les prix des formules et des packs se fixent dans la page Tarifs.": "Plan and pack prices are set on the Prices page.",
+  "Ouvrir les tarifs": "Open prices",
 };

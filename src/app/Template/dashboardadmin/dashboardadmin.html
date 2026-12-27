@@ -1,6 +1,18 @@
 <h2 class="gs-titre-page">{{ 'Tableau de bord' | t }}</h2>
 <p class="gs-sous-titre">{{ 'Vue d\'ensemble de la plateforme' | t }} {{ parametres.p().nom_plateforme }}.</p>
 
+<!-- Lot tarifs : rien n'est en vente tant qu'aucun prix n'est enregistré -->
+@if (parametres.rienEnVente()) {
+<div class="alerte-retard mb-4" role="status">
+  <i class="ri-error-warning-line" aria-hidden="true"></i>
+  <div>
+    <strong>{{ 'Aucun prix fixé : les entreprises ne peuvent rien commander.' | t }}</strong>
+    <div>{{ 'Saisissez au moins le prix d\'un pass ou d\'un pack de crédits, puis enregistrez.' | t }}</div>
+  </div>
+  <a routerLink="../tarifs" class="btn btn-primary btn-sm ms-md-auto">{{ 'Fixer les prix' | t }}</a>
+</div>
+}
+
 @if (chargement()) {
 <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else {
