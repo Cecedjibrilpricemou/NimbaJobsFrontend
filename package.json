@@ -60,5 +60,17 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "purgecss": "^7.0.2",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "vite": "7.3.8",
+    "beasties": "0.5.5",
+    "semver@7": "7.8.6",
+    "tar": "8.1.8",
+    "minimatch@10 || 11": "11.0.13",
+    "glob@11 || 13": "14.0.9",
+    "hono": "4.13.26",
+    "brace-expansion@5": "5.1.2",
+    "@isaacs/nonrecursive-glob-match": "1.1.0",
+    "lru-cache@11": "11.5.4"
   }
 }
