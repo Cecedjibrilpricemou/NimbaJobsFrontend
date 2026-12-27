@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connecter, simuler } from './outils';
+import { connecter, OFFRES, simuler } from './outils';
 
 /** Lots C1 à C4 « Cabinets » : compte cabinet, mandats des clients. */
 const TOUTES = ['offres', 'candidatures', 'decider', 'stages', 'profil', 'membres', 'abonnement', 'historique', 'bureau', 'bureau_gerer', 'mandats'];
@@ -84,6 +84,59 @@ test.describe('Cabinets : compte cabinet et mandats', () => {
     await expect.poll(() => statut).toEqual({ statut: 'pourvu' });
     await expect(page.locator('[data-test=statut-mandat]')).toHaveText('Pourvu');
     await expect(page.getByRole('button', { name: 'Rouvrir' })).toBeVisible();
+  });
+
+  test('publier une offre confidentielle depuis la fiche du mandat', async ({ page }) => {
+    let envoi: Record<string, unknown> | undefined;
+    const offres: unknown[] = [];
+    await simuler(page, {
+      'GET /api/entreprise/me/droits': droits(true),
+      'GET /api/entreprise/me/mandats/7': () => ({ mandat: mandat({ offres_count: offres.length, candidatures_count: 0 }), offres }),
+      'GET /api/entreprise/me/mandats': liste([mandat(), mandat({ id: 9, reference: 'M-3', poste: 'Ancien poste', statut: 'pourvu' })]),
+      'POST /api/offre': (route) => {
+        envoi = route.request().postDataJSON();
+        offres.push({ id: 55, titre: 'Assistant marketing', statut: 'ouvert', type: 'stage', client_confidentiel: true, date_fin: '2027-03-10', candidatures_count: 0 });
+        return { statut: 201, corps: { message: 'Offre publiée.', offre: { id: 55 } } };
+      },
+    });
+    await page.goto('/entreprisedashboard/mandats/7');
+    await expect(page.getByText('Aucune offre pour ce mandat', { exact: false })).toBeVisible();
+    await page.getByRole('link', { name: 'Publier une offre pour ce mandat' }).click();
+    await expect(page).toHaveURL(/ajoutoffre\?mandat=7$/);
+    const choix = page.getByLabel('Pour quel mandat ?');
+    await expect(choix).toHaveValue('7');
+    // Un mandat clôturé n'est pas proposé
+    await expect(choix.locator('option')).toHaveCount(2);
+    await page.getByLabel('Client confidentiel').check();
+    await expect(page.getByText('Recrute pour un client confidentiel', { exact: false })).toBeVisible();
+
+    await page.getByLabel('Titre de l\'offre').fill('Assistant marketing');
+    await page.locator('#pays').fill('guin');
+    await page.keyboard.press('Enter');
+    await page.locator('#location').fill('Conakry');
+    await page.locator('#date_debut').fill('2027-01-10');
+    await page.locator('#date_fin').fill('2027-03-10');
+    await page.locator('#duree').fill('3 mois');
+    await page.locator('#description').fill('Participer aux campagnes de communication et aux réseaux sociaux du client.');
+    await page.locator('label[for=remuneration-a_negocier]').click();
+    await page.getByRole('button', { name: /Publier l'offre/ }).click();
+    await expect.poll(() => envoi).toEqual(expect.objectContaining({ mandat_id: 7, client_confidentiel: true }));
+    await expect(page).toHaveURL(/\/entreprisedashboard\/mandats\/7$/);
+    const ligne = page.locator('[data-test=offre-mandat]');
+    await expect(ligne).toHaveCount(1);
+    await expect(ligne).toContainText('Assistant marketing');
+    await expect(ligne).toContainText('Client confidentiel');
+  });
+
+  test('page publique : client confidentiel ou nommé', async ({ page }) => {
+    await simuler(page, {
+      'GET /api/public/offres/101': { ...OFFRES[0], mandat_id: 7, client_confidentiel: true, pour_client: { confidentiel: true, nom: null }, reactivite: null },
+      'GET /api/public/offres/102': { ...OFFRES[1], mandat_id: 8, pour_client: { confidentiel: false, nom: 'Banque du Golfe' }, reactivite: null },
+    });
+    await page.goto('/offres/101');
+    await expect(page.locator('[data-test=pour-client]')).toHaveText(/Recrute pour un client confidentiel/);
+    await page.goto('/offres/102');
+    await expect(page.locator('[data-test=pour-client]')).toHaveText(/Recrute pour le compte de Banque du Golfe/);
   });
 
   test('compte non cabinet : la page Mandats renvoie vers les paramètres', async ({ page }) => {

@@ -77,3 +77,5 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 @media (prefers-reduced-motion: reduce) {
   .btn, .carte-offre, .squelette { transition: none; animation: none; }
 }
+/* Lot C2 : offre d'un cabinet pour un client */
+.pour-client { display: block; font-size: .85rem; color: var(--nj-encre-douce); }

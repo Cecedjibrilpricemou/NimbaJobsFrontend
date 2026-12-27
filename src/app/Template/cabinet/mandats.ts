@@ -74,6 +74,7 @@ import { FormulaireMandat } from './formulaire-mandat';
                 <span>{{ (m.nombre_postes > 1 ? '{n} personnes' : '{n} personne') | t: { n: m.nombre_postes } }}</span>
                 @if (m.type_contrat) { <span>{{ libellesContrats[m.type_contrat] | t }}</span> }
                 @if (m.responsable) { <span><i class="ri-user-line" aria-hidden="true"></i> {{ m.responsable.nom }}</span> }
+                @if (m.offres_count) { <span>{{ (m.offres_count > 1 ? '{n} offres' : '{n} offre') | t: { n: m.offres_count } }} · {{ (m.candidatures_count ?? 0) > 1 ? ('{n} candidatures' | t: { n: m.candidatures_count ?? 0 }) : ('{n} candidature' | t: { n: m.candidatures_count ?? 0 }) }}</span> }
               </p>
             </div>
             <div class="droite">

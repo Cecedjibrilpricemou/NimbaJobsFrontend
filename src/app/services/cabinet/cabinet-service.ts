@@ -25,6 +25,20 @@ export interface Mandat {
   responsable: { id: number; nom: string; actif: boolean } | null;
   cree_le: string | null;
   cloture_le: string | null;
+  /** Lot C2 : avancement */
+  offres_count?: number;
+  candidatures_count?: number;
+}
+
+/** Lot C2 : offre publiée pour un mandat (fiche du mandat) */
+export interface OffreMandat {
+  id: number;
+  titre: string;
+  statut: string;
+  type: string;
+  client_confidentiel: boolean;
+  date_fin: string | null;
+  candidatures_count: number;
 }
 
 export interface ReponseMandats {
@@ -75,8 +89,8 @@ export class CabinetService {
     return this.http.get<ReponseMandats>(`${this.url}/mandats`, { params });
   }
 
-  mandat(id: number): Observable<{ mandat: Mandat }> {
-    return this.http.get<{ mandat: Mandat }>(`${this.url}/mandats/${id}`);
+  mandat(id: number): Observable<{ mandat: Mandat; offres?: OffreMandat[] }> {
+    return this.http.get<{ mandat: Mandat; offres?: OffreMandat[] }>(`${this.url}/mandats/${id}`);
   }
 
   creer(saisie: SaisieMandat): Observable<{ message: string; mandat: Mandat }> {

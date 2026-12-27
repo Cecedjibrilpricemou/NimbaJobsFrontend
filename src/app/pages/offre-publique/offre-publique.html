@@ -40,6 +40,11 @@
       } @else {
       <span class="entreprise organisme"><i class="ri-government-line"></i> {{ o.entreprise_nom }}</span>
       }
+      <!-- Lot C2 : offre d'un cabinet pour un client (jamais de nom si le client est confidentiel) -->
+      @if (o.pour_client; as pc) {
+      <p class="pour-client" data-test="pour-client"><i class="ri-briefcase-2-line" aria-hidden="true"></i>
+        {{ pc.confidentiel ? ('Recrute pour un client confidentiel' | t) : ('Recrute pour le compte de {nom}' | t: { nom: pc.nom ?? '' }) }}</p>
+      }
       <ul class="infos">
         <li><i class="ri-map-pin-line"></i> @if (bourse()) { {{ 'Études :' | t }} } {{ o | lieuOffre }}</li>
         <li><i class="ri-time-line"></i> {{ o.duree }}</li>
