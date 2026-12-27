@@ -51,6 +51,9 @@ export interface ParametresSite {
   prix_pro_12?: number | string | null;
   prix_entreprise_6?: number | string | null;
   prix_entreprise_12?: number | string | null;
+  /** Lot C4 : Pass Cabinet (comptes cabinet seulement) */
+  prix_cabinet_6?: number | string | null;
+  prix_cabinet_12?: number | string | null;
   /** Lot 11.2 : formule candidat Plus */
   prix_plus_3?: number | string | null;
   prix_plus_12?: number | string | null;
@@ -59,6 +62,7 @@ export interface ParametresSite {
   packs_credits?: { credits: number; prix: number }[];
   credits_par_mois_pro?: number | string;
   credits_par_mois_entreprise?: number | string;
+  credits_par_mois_cabinet?: number | string;
   devise_tarifs?: string;
   paiement_orange_money?: string | null;
   paiement_mtn?: string | null;
@@ -129,7 +133,7 @@ export const PHOTOS_PAR_DEFAUT: Record<EmplacementPhoto, string> = {
  */
 export function aucunPrixEntreprise(p: ParametresSite): boolean {
   const fixe = (v: unknown) => v !== null && v !== undefined && String(v).trim() !== '';
-  const pass = [p.prix_pro_6, p.prix_pro_12, p.prix_entreprise_6, p.prix_entreprise_12].some(fixe);
+  const pass = [p.prix_pro_6, p.prix_pro_12, p.prix_entreprise_6, p.prix_entreprise_12, p.prix_cabinet_6, p.prix_cabinet_12].some(fixe);
   return !pass && !(p.packs_credits ?? []).length;
 }
 

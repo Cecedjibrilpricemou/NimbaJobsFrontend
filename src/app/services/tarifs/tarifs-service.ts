@@ -16,7 +16,7 @@ export interface AvantagesFormule {
   modeles_messages?: number;
 }
 
-export interface PrixPass { formule: 'pro' | 'entreprise'; mois: number; prix: number; credits_inclus: number }
+export interface PrixPass { formule: 'pro' | 'entreprise' | 'cabinet'; mois: number; prix: number; credits_inclus: number }
 export interface PackCredits { credits: number; prix: number }
 
 /** Tarifs publics : jamais de numéro de paiement (visibles une fois connecté) */

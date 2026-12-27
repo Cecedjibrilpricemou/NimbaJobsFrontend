@@ -138,6 +138,8 @@ export const routes: Routes = [
             // Lot 3.1 premium : formule, crédits, pass et paiement
             { path: 'abonnement', loadComponent: () => import('./Template/abonnement-entreprise/abonnement-entreprise').then(m => m.AbonnementEntreprise) },
             // Lot C1 : mandats des clients (compte cabinet)
+            // Lot C4 : tableau de bord du cabinet
+            { path: 'cabinet', loadComponent: () => import('./Template/cabinet/tableau-cabinet').then(m => m.TableauCabinetPage) },
             { path: 'mandats', loadComponent: () => import('./Template/cabinet/mandats').then(m => m.Mandats) },
             { path: 'mandats/:id', loadComponent: () => import('./Template/cabinet/mandat-fiche').then(m => m.MandatFiche) },
             // Lot 8.1 : NimbaJobs Bureau (clients et dossiers)

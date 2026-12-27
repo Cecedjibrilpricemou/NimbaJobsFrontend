@@ -134,6 +134,17 @@ export function badgePresentation(statut: StatutPresentation): string {
     ecarte: 'badge-refusee', retire: 'badge-neutre' }[statut];
 }
 
+/** Lot C4 : tableau de bord du cabinet */
+export interface TableauCabinet {
+  compteurs: {
+    mandats_en_cours: number; mandats_en_retard: number; mandats_pourvus_90j: number; clients_actifs: number;
+    accords_en_attente: number; presentes: number; a_rencontrer: number;
+  };
+  echeances: Mandat[];
+  derniers_avis: { mandat_id: number; mandat: string | null; candidat: string | null; statut: 'retenu' | 'ecarte'; avis_client: string | null; decision_le: string | null }[];
+  jours_echeance: number;
+}
+
 export interface FiltresMandats { statut?: string; client_id?: number | null; q?: string }
 
 export const LIBELLES_STATUTS_MANDAT: Record<StatutMandat, string> = { ouvert: 'Ouvert', suspendu: 'Suspendu', pourvu: 'Pourvu', annule: 'Annulé' };
@@ -171,6 +182,10 @@ export class CabinetService {
 
   modifier(id: number, saisie: SaisieMandat): Observable<{ message: string; mandat: Mandat }> {
     return this.http.put<{ message: string; mandat: Mandat }>(`${this.url}/mandats/${id}`, saisie);
+  }
+
+  tableau(): Observable<TableauCabinet> {
+    return this.http.get<TableauCabinet>(`${this.url}/cabinet/tableau`);
   }
 
   // ---- Lot C3 : liste courte ----

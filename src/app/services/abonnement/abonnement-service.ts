@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { OffreModel } from '../../models/offre/offre-model';
 
-export type Formule = 'gratuit' | 'pro' | 'entreprise';
+export type Formule = 'gratuit' | 'pro' | 'entreprise' | 'cabinet';
 export type StatutDemande = 'a_payer' | 'a_verifier' | 'validee' | 'refusee' | 'annulee';
 export type Operateur = 'orange' | 'mtn';
 
@@ -101,7 +101,7 @@ export function libelleAchat(d: { objet: string; formule: string | null; duree_m
 }
 
 export function libelleFormule(f: string | null): string {
-  return f === 'pro' ? 'Pass Pro' : f === 'entreprise' ? 'Pass Entreprise' : 'Gratuit';
+  return f === 'pro' ? 'Pass Pro' : f === 'entreprise' ? 'Pass Entreprise' : f === 'cabinet' ? 'Pass Cabinet' : 'Gratuit';
 }
 
 /** Montant lisible : 150 000 GNF */
