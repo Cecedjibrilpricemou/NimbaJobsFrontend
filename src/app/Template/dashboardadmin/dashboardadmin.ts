@@ -2,7 +2,7 @@ import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { EntrepriseService } from '../../services/Inscription/entreprise-service';
 import { EtudiantService } from '../../services/Inscription/etudiant-service';
 import { OffreService } from '../../services/offre/offre-service';
@@ -48,14 +48,14 @@ export class Dashboardadmin implements OnInit {
       etudiants: this.etudiantService.getetudiantnombre().pipe(catchError(() => of({ nombre_etudiants: 0 }))),
       offres: this.offreService.getoffreliste().pipe(catchError(() => of([]))),
       candidatures: this.candidatureService.getlistecandidature().pipe(catchError(() => of([]))),
-      messages: this.messageService.getmessages().pipe(catchError(() => of([]))),
+      messages: this.messageService.liste({ statut: 'tous' }).pipe(map((p) => p.total), catchError(() => of(0))),
     }).subscribe((r) => {
       this.entreprises.set(r.entreprises.liste_des_entreprises);
       this.stats.set({
         etudiants: r.etudiants.nombre_etudiants,
         offres: r.offres.length,
         candidatures: r.candidatures.length,
-        messages: r.messages.length,
+        messages: r.messages,
       });
       this.chargement.set(false);
     });

@@ -95,6 +95,7 @@ app.get('/robots.txt', (req: Request, res: Response) => {
       'Disallow: /mot-de-passe-oublie',
       'Disallow: /alertes/',
       'Disallow: /offre/',
+      'Disallow: /contact/',
       '',
       `Sitemap: ${origine(req)}/sitemap.xml`,
       '',
