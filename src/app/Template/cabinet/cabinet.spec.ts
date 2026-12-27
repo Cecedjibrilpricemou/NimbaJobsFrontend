@@ -7,6 +7,7 @@ import { Mandats } from './mandats';
 import { MandatFiche } from './mandat-fiche';
 import { FormulaireMandat } from './formulaire-mandat';
 import { ListeCourte } from './liste-courte';
+import { TableauCabinetPage } from './tableau-cabinet';
 import { badgePresentation, Mandat } from '../../services/cabinet/cabinet-service';
 
 const MANDAT: Mandat = {
@@ -114,5 +115,18 @@ describe('Lot C3 — Liste courte', () => {
   it('badge selon le statut', () => {
     expect(badgePresentation('retenu')).toContain('badge-acceptee');
     expect(badgePresentation('en_attente_accord')).toContain('badge-attente');
+  });
+});
+
+describe('Lot C4 — Tableau du cabinet', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: FOURNISSEURS_TEST }));
+
+  it('affiche le refus si le compte n\'est pas un cabinet', () => {
+    const f = TestBed.createComponent(TableauCabinetPage);
+    f.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne((r) => r.url.endsWith('/entreprise/me/cabinet/tableau'))
+      .flush({ message: 'Cette page est réservée aux comptes cabinet.', cabinet_requis: true }, { status: 403, statusText: 'Forbidden' });
+    expect(f.componentInstance.refus()).toContain('réservée aux comptes cabinet');
+    expect(f.componentInstance.donnees()).toBeNull();
   });
 });

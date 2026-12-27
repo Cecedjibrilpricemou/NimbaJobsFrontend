@@ -252,3 +252,67 @@ test.describe('Cabinets : liste courte', () => {
     await expect(page.getByRole('heading', { name: 'Lien plus valable' })).toBeVisible();
   });
 });
+
+/** Lot C4 : tableau de bord du cabinet et Pass Cabinet */
+test.describe('Cabinets : tableau et Pass Cabinet', () => {
+  test('tableau du cabinet : compteurs, échéances et derniers avis', async ({ page }) => {
+    await connecter(page, 'entreprise');
+    await simuler(page, {
+      'GET /api/entreprise/me/droits': droits(true),
+      'GET /api/entreprise/me/cabinet/tableau': {
+        compteurs: { mandats_en_cours: 4, mandats_en_retard: 1, mandats_pourvus_90j: 2, clients_actifs: 3, accords_en_attente: 2, presentes: 1, a_rencontrer: 1 },
+        echeances: [mandat({ en_retard: true, jours_restants: -2, date_limite: '2027-01-15' }), mandat({ id: 8, reference: 'M-2', poste: 'Comptable', jours_restants: 4 })],
+        derniers_avis: [{ mandat_id: 7, mandat: 'M-1 · Chargé de clientèle', candidat: 'Fanta Camara', statut: 'retenu', avis_client: 'Disponible jeudi ?', decision_le: '2027-01-18T10:00:00Z' }],
+        jours_echeance: 14,
+      },
+    });
+    await page.goto('/entreprisedashboard/mandats');
+    await page.getByRole('navigation').first().getByRole('link', { name: 'Tableau du cabinet' }).click();
+    await expect(page).toHaveURL(/\/entreprisedashboard\/cabinet$/);
+    await expect(page.locator('[data-test=en-retard]')).toHaveText('1');
+    await expect(page.locator('[data-test=accords-attente]')).toHaveText('2');
+    const echeances = page.locator('[data-test=echeance]');
+    await expect(echeances).toHaveCount(2);
+    await expect(echeances.first()).toContainText('En retard depuis le');
+    await expect(echeances.nth(1)).toContainText('4 jours restants');
+    await expect(page.locator('[data-test=dernier-avis]')).toContainText('Disponible jeudi ?');
+  });
+
+  test('Mon abonnement : le compte cabinet choisit le Pass Cabinet', async ({ page }) => {
+    await connecter(page, 'entreprise');
+    let demande: unknown;
+    await simuler(page, {
+      'GET /api/entreprise/me/droits': droits(true),
+      'GET /api/entreprise/me/abonnement': {
+        formule: 'gratuit', abonnement: null, prochain: null, credits: { solde: 0, lots: [] }, offres_ouvertes: 1, limite_gratuite: 3, demandes: [],
+        tarifs: { pass: [{ formule: 'pro', mois: 6, prix: 300000, credits_inclus: 12 }, { formule: 'cabinet', mois: 6, prix: 2000000, credits_inclus: 60 }],
+          packs: [], devise: 'GNF', limite_gratuite: 3, validite_credits_mois: 12, paiement: { orange_money: '+224 620 00 00 01', mtn: null, titulaire: 'Nimba Jobs' } },
+      },
+      'POST /api/entreprise/me/demandes': (route) => {
+        demande = route.request().postDataJSON();
+        return { statut: 422, corps: { message: 'Arrêt du test.' } };
+      },
+    });
+    await page.goto('/entreprisedashboard/abonnement');
+    const carte = page.locator('[data-test=formule-cabinet]');
+    await expect(carte.getByRole('heading', { name: 'Pass Cabinet' })).toBeVisible();
+    await expect(carte).toContainText('10 crédit(s) inclus par mois');
+    await carte.getByRole('button', { name: /6 mois/ }).click();
+    await expect.poll(() => demande).toEqual({ objet: 'pass', formule: 'cabinet', duree_mois: 6 });
+  });
+
+  test('admin : prix du Pass Cabinet dans Tarifs', async ({ page }) => {
+    await connecter(page, 'admin');
+    let envoi: Record<string, unknown> | undefined;
+    await simuler(page, {
+      'PUT /api/parametres': (route) => { envoi = route.request().postDataJSON(); return { parametres: { ...envoi } }; },
+    });
+    await page.goto('/admin/tarifs');
+    await page.getByLabel('Pass Cabinet, 12 mois').fill('3 500 000');
+    await page.getByLabel('Crédits inclus par mois, Cabinet').fill('12');
+    await page.getByRole('button', { name: 'Enregistrer les tarifs' }).click();
+    await expect.poll(() => envoi?.['prix_cabinet_12']).toBe(3500000);
+    expect(envoi!['credits_par_mois_cabinet']).toBe(12);
+    expect(envoi!['prix_cabinet_6']).toBeNull();
+  });
+});

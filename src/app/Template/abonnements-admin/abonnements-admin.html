@@ -40,7 +40,8 @@
 @if (tarifs(); as t) {
 <section class="gs-carte p-3 p-md-4 mb-3">
   <h3 class="h6 fw-bold mb-1">{{ 'Pass' | t }}</h3>
-  <p class="petit mb-3">{{ 'Laissez un prix vide pour ne pas vendre cette durée. Rien n\'est en vente tant qu\'aucun prix n\'est saisi.' | t }}</p>
+  <p class="petit mb-3">{{ 'Laissez un prix vide pour ne pas vendre cette durée. Rien n\'est en vente tant qu\'aucun prix n\'est saisi.' | t }}
+    {{ 'Le Pass Cabinet n\'est proposé qu\'aux comptes cabinet, pas sur le site public.' | t }}</p>
   <div class="row g-3">
     <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_pro_6">{{ 'Pass Pro, 6 mois' | t }}</label>
       <input id="prix_pro_6" class="form-control" inputmode="numeric" [value]="t.prix_pro_6" (input)="champ('prix_pro_6', $any($event.target).value)"></div>
@@ -50,6 +51,10 @@
       <input id="prix_entreprise_6" class="form-control" inputmode="numeric" [value]="t.prix_entreprise_6" (input)="champ('prix_entreprise_6', $any($event.target).value)"></div>
     <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_entreprise_12">{{ 'Pass Entreprise, 12 mois' | t }}</label>
       <input id="prix_entreprise_12" class="form-control" inputmode="numeric" [value]="t.prix_entreprise_12" (input)="champ('prix_entreprise_12', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_cabinet_6">{{ 'Pass Cabinet, 6 mois' | t }}</label>
+      <input id="prix_cabinet_6" class="form-control" inputmode="numeric" [value]="t.prix_cabinet_6" (input)="champ('prix_cabinet_6', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_cabinet_12">{{ 'Pass Cabinet, 12 mois' | t }}</label>
+      <input id="prix_cabinet_12" class="form-control" inputmode="numeric" [value]="t.prix_cabinet_12" (input)="champ('prix_cabinet_12', $any($event.target).value)"></div>
     <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_plus_3">{{ 'Plus candidat, 3 mois' | t }}</label>
       <input id="prix_plus_3" class="form-control" inputmode="numeric" [value]="t.prix_plus_3" (input)="champ('prix_plus_3', $any($event.target).value)"></div>
     <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="prix_plus_12">{{ 'Plus candidat, 12 mois' | t }}</label>
@@ -58,6 +63,8 @@
       <input id="cpm_pro" class="form-control" inputmode="numeric" [value]="t.credits_par_mois_pro" (input)="champ('credits_par_mois_pro', $any($event.target).value)"></div>
     <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="cpm_ent">{{ 'Crédits inclus par mois, Entreprise' | t }}</label>
       <input id="cpm_ent" class="form-control" inputmode="numeric" [value]="t.credits_par_mois_entreprise" (input)="champ('credits_par_mois_entreprise', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="cpm_cab">{{ 'Crédits inclus par mois, Cabinet' | t }}</label>
+      <input id="cpm_cab" class="form-control" inputmode="numeric" [value]="t.credits_par_mois_cabinet" (input)="champ('credits_par_mois_cabinet', $any($event.target).value)"></div>
     <div class="col-6 col-md-3"><label class="form-label fw-semibold" for="devise">{{ 'Devise' | t }}</label>
       <input id="devise" class="form-control" maxlength="3" [value]="t.devise_tarifs" (input)="champ('devise_tarifs', $any($event.target).value)"></div>
   </div>
