@@ -174,6 +174,8 @@ export const routes: Routes = [
             { path: 'parametre', loadComponent: () => import('./Template/parametreadmin/parametreadmin').then(m => m.Parametreadmin) },
             // Lot 3.1 premium : demandes de paiement, pass en cours et tarifs
             { path: 'abonnements', loadComponent: () => import('./Template/abonnements-admin/abonnements-admin').then(m => m.AbonnementsAdmin) },
+            // Lot tarifs : prix des formules, packs et numeros de paiement, dans une page a part
+            { path: 'tarifs', data: { page: 'tarifs' }, loadComponent: () => import('./Template/abonnements-admin/abonnements-admin').then(m => m.AbonnementsAdmin) },
             // Lot 11.2 : Plus et parrainages
             { path: 'plus', loadComponent: () => import('./Template/plus-admin/plus-admin').then(m => m.PlusAdmin) },
             // Lot 12 : établissements

@@ -1,6 +1,24 @@
+@if (pageTarifs) {
+<h2 class="gs-titre-page">{{ 'Tarifs' | t }}</h2>
+<p class="gs-sous-titre">{{ 'Fixez ici le prix des pass, des packs de crédits et du Plus candidat, et les numéros où vous recevez les paiements. Les nouveaux prix s\'affichent dès l\'enregistrement.' | t }}</p>
+} @else {
 <h2 class="gs-titre-page">{{ 'Abonnements' | t }}</h2>
 <p class="gs-sous-titre">{{ 'Vérifiez les paiements Orange Money et MTN sur votre téléphone, puis activez-les. Chaque action est notée dans le journal de l\'entreprise.' | t }}</p>
+}
 
+<!-- Lot tarifs : rien n'est en vente tant qu'aucun prix n'est enregistré -->
+@if (rienEnVente()) {
+<div class="alerte-retard mb-3" role="status">
+  <i class="ri-error-warning-line" aria-hidden="true"></i>
+  <div>
+    <strong>{{ 'Aucun prix fixé : les entreprises ne peuvent rien commander.' | t }}</strong>
+    <div>{{ 'Saisissez au moins le prix d\'un pass ou d\'un pack de crédits, puis enregistrez.' | t }}</div>
+  </div>
+  @if (!pageTarifs) { <a routerLink="../tarifs" class="btn btn-primary btn-sm ms-md-auto">{{ 'Fixer les prix' | t }}</a> }
+</div>
+}
+
+@if (!pageTarifs) {
 <div class="gs-filtres mb-3" role="tablist" [aria-label]="'Abonnements' | t">
   <button type="button" role="tab" [class.actif]="onglet() === 'demandes'" [attr.aria-selected]="onglet() === 'demandes'" (click)="ouvrir('demandes')">
     {{ 'Demandes' | t }} @if (compteurs()) { <span class="compteur">{{ compteurs()!.demandes }}</span> }
@@ -12,8 +30,8 @@
     {{ 'Expirent bientôt' | t }} @if (compteurs()) { <span class="compteur">{{ compteurs()!.bientot }}</span> }
   </button>
   <button type="button" role="tab" [class.actif]="onglet() === 'termines'" [attr.aria-selected]="onglet() === 'termines'" (click)="ouvrir('termines')">{{ 'Terminés' | t }}</button>
-  <button type="button" role="tab" [class.actif]="onglet() === 'tarifs'" [attr.aria-selected]="onglet() === 'tarifs'" (click)="ouvrir('tarifs')">{{ 'Tarifs' | t }}</button>
 </div>
+}
 
 @if (chargement()) {
 <div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>

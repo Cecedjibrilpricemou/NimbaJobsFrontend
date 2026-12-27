@@ -24,6 +24,7 @@ export class Admin {
     { route: 'signalements', libelle: 'Signalements', icone: 'ri-flag-line' },
     { route: 'identites', libelle: 'Identités', icone: 'ri-shield-user-line' },
     { route: 'abonnements', libelle: 'Abonnements', icone: 'ri-vip-crown-line' },
+    { route: 'tarifs', libelle: 'Tarifs', icone: 'ri-price-tag-3-line' },
     { route: 'plus', libelle: 'Plus', icone: 'ri-vip-diamond-line' },
     { route: 'etablissements', libelle: 'Établissements', icone: 'ri-school-line' },
     { route: 'avis', libelle: 'Avis', icone: 'ri-star-smile-line' },

@@ -1,7 +1,7 @@
 import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   AbonnementAdmin, AbonnementService, DemandePaiement, OngletAdmin, libelleAchat, libelleFormule, montant,
 } from '../../services/abonnement/abonnement-service';
@@ -22,7 +22,8 @@ interface FormTarifs {
  * Lot 3.1 premium — page admin « Abonnements ».
  *  - Demandes : paiements déclarés à vérifier (valider / refuser avec motif) ;
  *  - Actifs, Expirent bientôt, Terminés : pass des entreprises (prolonger, arrêter) ;
- *  - Tarifs : prix des pass, packs de crédits et numéros de paiement.
+ *  - Tarifs : prix des pass, packs de crédits et numéros de paiement. Depuis le lot tarifs,
+ *    c'est une page à part du menu admin (/admin/tarifs), qui réutilise ce composant.
  * Chaque action est inscrite au journal de l'entreprise ; rien n'est supprimé.
  */
 @Component({
@@ -35,6 +36,12 @@ export class AbonnementsAdmin implements OnInit {
   private service = inject(AbonnementService);
   private parametres = inject(ParametresService);
   private notifications = inject(NotificationService);
+  private route = inject(ActivatedRoute);
+
+  /** Lot tarifs : vrai sur la page « Tarifs » du menu (sans les onglets des abonnements) */
+  readonly pageTarifs = this.route.snapshot.data['page'] === 'tarifs';
+  /** Lot tarifs : aucun prix entreprise enregistré, rien ne peut être commandé */
+  readonly rienEnVente = this.parametres.rienEnVente;
 
   readonly libelleAchat = libelleAchat;
   readonly libelleFormule = libelleFormule;
@@ -55,7 +62,7 @@ export class AbonnementsAdmin implements OnInit {
   readonly packs = signal<{ credits: string; prix: string }[]>([]);
 
   ngOnInit(): void {
-    this.ouvrir('demandes');
+    this.ouvrir(this.pageTarifs ? 'tarifs' : 'demandes');
   }
 
   ouvrir(onglet: Onglet): void {

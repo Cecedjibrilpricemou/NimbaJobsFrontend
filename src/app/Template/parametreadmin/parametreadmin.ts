@@ -1,6 +1,7 @@
 import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { EmplacementPhoto, ParametresService, ParametresSite } from '../../services/parametres/parametres-service';
@@ -29,7 +30,7 @@ const TELEPHONE = /^\+?[0-9 ()-]{6,30}$/;
  */
 @Component({
   selector: 'app-parametreadmin',
-  imports: [TPipe, ReactiveFormsModule, MotDePasse, Logo],
+  imports: [TPipe, ReactiveFormsModule, MotDePasse, Logo, RouterLink],
   templateUrl: './parametreadmin.html',
   styleUrl: './parametreadmin.css',
 })
