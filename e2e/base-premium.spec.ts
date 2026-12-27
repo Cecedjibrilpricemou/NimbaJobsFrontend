@@ -159,7 +159,7 @@ test.describe('Back-office : abonnements', () => {
     await expect.poll(() => motif).toEqual({ motif: 'Aucun paiement reçu avec cette référence.' });
   });
 
-  test('tarifs : prix et packs enregistrés dans Paramètres', async ({ page }) => {
+  test('tarifs : page à part du menu, alerte sans prix, prix et packs enregistrés', async ({ page }) => {
     let envoi: Record<string, unknown> | undefined;
     await simuler(page, {
       'GET /api/admin/abonnements': { onglet: 'demandes', compteurs: COMPTEURS, lignes: [] },
@@ -169,7 +169,14 @@ test.describe('Back-office : abonnements', () => {
       },
     });
     await page.goto('/admin/abonnements');
-    await page.getByRole('tab', { name: 'Tarifs' }).click();
+    await expect(page.getByRole('tab', { name: 'Demandes' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Tarifs' })).toHaveCount(0);
+    const alerte = page.getByText('Aucun prix fixé : les entreprises ne peuvent rien commander.');
+    await expect(alerte).toBeVisible();
+    await page.getByRole('link', { name: 'Fixer les prix' }).click();
+    await expect(page).toHaveURL(/\/admin\/tarifs$/);
+    await expect(page.getByRole('heading', { name: 'Tarifs', level: 2 })).toBeVisible();
+    await expect(page.getByRole('tab')).toHaveCount(0);
     await page.getByLabel('Pass Pro, 12 mois').fill('500 000');
     await page.getByRole('button', { name: 'Ajouter un pack' }).click();
     await page.locator('#pack-c-0').fill('5');
@@ -180,6 +187,7 @@ test.describe('Back-office : abonnements', () => {
     expect(envoi!['prix_pro_6']).toBeNull();
     expect(envoi!['packs_credits']).toEqual([{ credits: 5, prix: 100000 }]);
     expect(envoi!['paiement_orange_money']).toBe('+224 620 00 00 01');
+    await expect(alerte).toHaveCount(0);
   });
 
   test('fiche entreprise : offrir des crédits, journal', async ({ page }) => {
