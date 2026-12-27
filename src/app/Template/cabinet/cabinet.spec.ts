@@ -6,7 +6,8 @@ import { FOURNISSEURS_TEST } from '../../../testing/fournisseurs-test';
 import { Mandats } from './mandats';
 import { MandatFiche } from './mandat-fiche';
 import { FormulaireMandat } from './formulaire-mandat';
-import { Mandat } from '../../services/cabinet/cabinet-service';
+import { ListeCourte } from './liste-courte';
+import { badgePresentation, Mandat } from '../../services/cabinet/cabinet-service';
 
 const MANDAT: Mandat = {
   id: 7, numero: 1, reference: 'M-1', client: { id: 3, nom: 'Banque du Golfe' }, poste: 'Chargé de clientèle', nombre_postes: 3,
@@ -82,5 +83,36 @@ describe('Lot C1 — Mandats', () => {
     f.valider();
     expect(envoye).toEqual(jasmine.objectContaining({ client_id: 3 }));
     expect((envoye as Record<string, unknown>)['nouveau_client']).toBeUndefined();
+  });
+});
+
+describe('Lot C3 — Liste courte', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: FOURNISSEURS_TEST }));
+
+  it('ajoute la candidature choisie et la retire des candidatures disponibles', () => {
+    const f = TestBed.createComponent(ListeCourte);
+    f.componentRef.setInput('mandatId', 7);
+    f.componentRef.setInput('fiche', {
+      mandat: MANDAT, presentations: [], lien_client: { actif: false, expire_le: null },
+      candidatures_disponibles: [{ id: 55, candidat: 'Fanta Camara', offre: 'Chargé de clientèle', status: 'vue' }],
+    });
+    f.detectChanges();
+    const c = f.componentInstance;
+    expect(c.disponibles().length).toBe(1);
+    c.choix = 55;
+    c.note = '  Très bon contact  ';
+    c.ajouter();
+    const req = TestBed.inject(HttpTestingController).expectOne((r) => r.url.endsWith('/entreprise/me/mandats/7/presentations'));
+    expect(req.request.body).toEqual({ candidature_id: 55, note: 'Très bon contact' });
+    req.flush({ message: 'Ajoutée.', presentation: { id: 31, candidature_id: 55, candidat: 'Fanta Camara', offre: null, statut: 'en_attente_accord',
+      note_cabinet: 'Très bon contact', accord_le: null, decision_le: null, avis_client: null, cree_le: null } });
+    expect(c.presentations().length).toBe(1);
+    expect(c.disponibles().length).toBe(0);
+    expect(c.choix).toBeNull();
+  });
+
+  it('badge selon le statut', () => {
+    expect(badgePresentation('retenu')).toContain('badge-acceptee');
+    expect(badgePresentation('en_attente_accord')).toContain('badge-attente');
   });
 });

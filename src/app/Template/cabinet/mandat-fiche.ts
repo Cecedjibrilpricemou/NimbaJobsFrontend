@@ -7,14 +7,15 @@ import { NotificationService } from '../../services/notification/notification-se
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { MembreEquipe } from '../../services/bureau/bureau-service';
 import {
-  badgeMandat, CabinetService, LIBELLES_CONTRATS, LIBELLES_STATUTS_MANDAT, Mandat, OffreMandat, SaisieMandat, StatutMandat,
+  badgeMandat, CabinetService, FicheMandat, LIBELLES_CONTRATS, LIBELLES_STATUTS_MANDAT, Mandat, OffreMandat, SaisieMandat, StatutMandat,
 } from '../../services/cabinet/cabinet-service';
 import { FormulaireMandat } from './formulaire-mandat';
+import { ListeCourte } from './liste-courte';
 
 /** Lot C1 « Cabinets » : fiche d'un mandat (détails, modification, statut) */
 @Component({
   selector: 'app-mandat-fiche',
-  imports: [TPipe, RouterLink, DatePipe, FormulaireMandat],
+  imports: [TPipe, RouterLink, DatePipe, FormulaireMandat, ListeCourte],
   template: `
     <a routerLink="/entreprisedashboard/mandats" class="retour"><i class="ri-arrow-left-line" aria-hidden="true"></i> {{ 'Tous les mandats' | t }}</a>
 
@@ -87,6 +88,9 @@ import { FormulaireMandat } from './formulaire-mandat';
           <p class="mb-0 compte">{{ 'Aucune offre pour ce mandat. Publiez-en une : le client peut rester confidentiel.' | t }}</p>
         }
       </section>
+
+      <!-- Lot C3 : liste courte et avis du client -->
+      <app-liste-courte [mandatId]="m.id" [enCours]="m.statut === 'ouvert' || m.statut === 'suspendu'" [fiche]="fiche()" />
     }
   `,
   styles: `
@@ -115,6 +119,7 @@ export class MandatFiche implements OnInit {
   readonly chargement = signal(true);
   readonly mandat = signal<Mandat | null>(null);
   readonly offres = signal<OffreMandat[]>([]);
+  readonly fiche = signal<FicheMandat | null>(null);
   readonly equipe = signal<MembreEquipe[]>([]);
   readonly edition = signal(false);
   /** Action en cours : 'modifier' ou le statut demandé */
@@ -142,7 +147,7 @@ export class MandatFiche implements OnInit {
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.service.mandat(id).subscribe({
-      next: (r) => { this.mandat.set(r.mandat); this.offres.set(r.offres ?? []); this.chargement.set(false); },
+      next: (r) => { this.mandat.set(r.mandat); this.offres.set(r.offres ?? []); this.fiche.set(r); this.chargement.set(false); },
       error: (e) => { this.chargement.set(false); this.notifications.erreur(messageErreurApi(e, 'Mandat introuvable.')); },
     });
     // L'équipe sert au choix du responsable

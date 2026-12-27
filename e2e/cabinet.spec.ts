@@ -150,3 +150,105 @@ test.describe('Cabinets : compte cabinet et mandats', () => {
     await expect(page.getByRole('link', { name: 'Mandats' })).toHaveCount(0);
   });
 });
+
+/** Lot C3 : liste courte avec l'accord de la personne candidate, avis du client par lien */
+const presentation = (extra = {}) => ({
+  id: 31, candidature_id: 55, candidat: 'Fanta Camara', offre: 'Chargé de clientèle', statut: 'en_attente_accord', note_cabinet: 'Très bon contact',
+  accord_le: null, decision_le: null, avis_client: null, cree_le: '2027-01-17T10:00:00Z', ...extra,
+});
+
+test.describe('Cabinets : liste courte', () => {
+  test('ajouter une candidature à la liste courte et créer le lien du client', async ({ page }) => {
+    await connecter(page, 'entreprise');
+    let ajout: unknown;
+    await simuler(page, {
+      'GET /api/entreprise/me/droits': droits(true),
+      'GET /api/entreprise/me/mandats': liste(),
+      'GET /api/entreprise/me/mandats/7': {
+        mandat: mandat(), offres: [], lien_client: { actif: false, expire_le: null },
+        presentations: [presentation({ id: 30, candidature_id: 54, candidat: 'Alpha Diallo', statut: 'retenu', avis_client: 'À rencontrer mardi' })],
+        candidatures_disponibles: [{ id: 55, candidat: 'Fanta Camara', offre: 'Chargé de clientèle', status: 'vue' }],
+      },
+      'POST /api/entreprise/me/mandats/7/presentations': (route) => {
+        ajout = route.request().postDataJSON();
+        return { statut: 201, corps: { message: 'Ajoutée à la liste courte. La personne doit donner son accord avant que le client voie son profil.', presentation: presentation() } };
+      },
+      'POST /api/entreprise/me/mandats/7/lien-client': { statut: 201, corps: { message: 'Lien créé.', url: 'http://localhost/client/mandat/abc',
+        lien_client: { actif: true, expire_le: '2027-02-16T10:00:00Z' } } },
+    });
+    await page.goto('/entreprisedashboard/mandats/7');
+    const bloc = page.locator('[data-test=liste-courte]');
+    await expect(bloc.locator('[data-test=presentation]')).toHaveCount(1);
+    await expect(bloc.locator('[data-test=avis-client]')).toContainText('À rencontrer mardi');
+
+    await bloc.getByLabel('Candidature à présenter').selectOption({ label: 'Fanta Camara — Chargé de clientèle' });
+    await bloc.getByLabel('Note pour le client (facultatif)').fill('Très bon contact');
+    await bloc.getByRole('button', { name: 'Demander l\'accord' }).click();
+    await expect.poll(() => ajout).toEqual({ candidature_id: 55, note: 'Très bon contact' });
+    await expect(bloc.locator('[data-test=presentation]')).toHaveCount(2);
+    await expect(bloc.locator('[data-test=statut-presentation]').nth(1)).toHaveText('En attente de l\'accord');
+    await expect(bloc.getByLabel('Candidature à présenter')).toHaveCount(0);
+
+    await bloc.locator('[data-test=creer-lien-client]').click();
+    await expect(bloc.locator('[data-test=url-client]')).toHaveValue('http://localhost/client/mandat/abc');
+  });
+
+  test('la personne candidate donne puis retire son accord', async ({ page }) => {
+    await connecter(page, 'etudiant');
+    const reponses: unknown[] = [];
+    const demande = { id: 31, statut: 'en_attente_accord', poste: 'Chargé de clientèle', offre: 'Chargé de clientèle', cabinet: 'Kaloum RH',
+      client: null, client_confidentiel: true, cree_le: '2027-01-17T10:00:00Z', accord_le: null };
+    await simuler(page, {
+      'GET /api/presentations': { presentations: [demande] },
+      'PUT /api/presentations/31': (route) => {
+        const corps = route.request().postDataJSON() as { accord: boolean };
+        reponses.push(corps);
+        return corps.accord
+          ? { message: 'Merci : le cabinet peut maintenant présenter votre candidature au client.', presentation: { ...demande, statut: 'presente', accord_le: '2027-01-18T10:00:00Z' } }
+          : { message: 'C\'est noté : votre profil ne sera pas montré au client.', presentation: { ...demande, statut: 'accord_refuse' } };
+      },
+    });
+    await page.goto('/dashboardetudiant/presentations');
+    const ligne = page.locator('[data-test=demande]');
+    await expect(ligne).toContainText('Kaloum RH souhaite présenter votre candidature « Chargé de clientèle » à un client confidentiel.');
+    await ligne.getByRole('button', { name: 'J\'accepte' }).click();
+    await expect(ligne.locator('[data-test=etat-demande]')).toContainText('Accord donné le');
+    await ligne.getByRole('button', { name: 'Retirer mon accord' }).click();
+    await expect(ligne.locator('[data-test=etat-demande]')).toContainText('le client ne voit pas votre profil');
+    expect(reponses).toEqual([{ accord: true }, { accord: false }]);
+  });
+
+  test('le client voit la liste courte sans contacts et donne son avis', async ({ page }) => {
+    let avis: unknown;
+    const jeton = 'a'.repeat(48);
+    const personne = { id: 31, candidat: 'Fanta Camara', anonyme: false, niveau_etude: 'Licence', competences: ['Accueil', 'Excel'],
+      note_cabinet: 'Très bon contact', a_cv: true, statut: 'presente', avis_client: null, decision_le: null };
+    await simuler(page, {
+      [`GET /api/public/mandat-client/${jeton}`]: { cabinet: 'Kaloum RH', client: 'Banque du Golfe', expire_le: '2027-02-16T10:00:00Z',
+        mandat: { reference: 'M-1', poste: 'Chargé de clientèle', nombre_postes: 2, lieu: 'Conakry', type_contrat: 'cdi', date_limite: null },
+        presentations: [personne] },
+      [`PUT /api/public/mandat-client/${jeton}/presentations/31`]: (route) => {
+        avis = route.request().postDataJSON();
+        return { message: 'Avis enregistré. Le cabinet est prévenu.', presentation: { ...personne, statut: 'retenu', avis_client: 'Disponible jeudi ?' } };
+      },
+    });
+    await page.goto(`/client/mandat/${jeton}`);
+    await expect(page.getByRole('heading', { name: 'Chargé de clientèle' })).toBeVisible();
+    await expect(page.getByText('Proposé par Kaloum RH')).toBeVisible();
+    const carte = page.locator('[data-test=personne-client]');
+    await expect(carte).toContainText('Fanta Camara');
+    await expect(carte).toContainText('Excel');
+    await expect(carte.locator('[data-test=cv-client]')).toHaveAttribute('href', new RegExp(`/public/mandat-client/${jeton}/presentations/31/cv$`));
+    await carte.locator('[data-test=avis-texte]').fill('Disponible jeudi ?');
+    await carte.locator('[data-test=rencontrer]').click();
+    await expect.poll(() => avis).toEqual({ decision: 'retenu', avis: 'Disponible jeudi ?' });
+    await expect(carte.getByText('À rencontrer', { exact: true })).toBeVisible();
+  });
+
+  test('lien du client expiré', async ({ page }) => {
+    const jeton = 'b'.repeat(48);
+    await simuler(page, { [`GET /api/public/mandat-client/${jeton}`]: { statut: 404, corps: { message: 'Ce lien n\'est plus valable.' } } });
+    await page.goto(`/client/mandat/${jeton}`);
+    await expect(page.getByRole('heading', { name: 'Lien plus valable' })).toBeVisible();
+  });
+});

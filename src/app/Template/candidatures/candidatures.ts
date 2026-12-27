@@ -10,6 +10,7 @@ import { estEnCours, etapesPetitBoulot, etapesSuivi, infoStatut, infoStatutPetit
 import { LieuOffrePipe } from '../../shared/lieu-offre';
 import { PetitBoulotService } from '../../services/petit-boulot/petit-boulot-service';
 import { Confirmation } from '../../shared/confirmation/confirmation';
+import { DemandesPresentation } from './demandes-presentation';
 
 /**
  * "Mes candidatures" (espace étudiant).
@@ -26,7 +27,7 @@ import { Confirmation } from '../../shared/confirmation/confirmation';
  */
 @Component({
   selector: 'app-candidatures',
-  imports: [TPipe, DatePipe, RouterLink, LieuOffrePipe, Confirmation],
+  imports: [TPipe, DatePipe, RouterLink, LieuOffrePipe, Confirmation, DemandesPresentation],
   templateUrl: './candidatures.html',
   styleUrl: './candidatures.css'
 })
