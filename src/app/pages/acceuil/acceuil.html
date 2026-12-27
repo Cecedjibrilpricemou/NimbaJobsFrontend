@@ -219,11 +219,11 @@
   </section>
   }
 
-  <!-- ========== 6. FAQ + Contact ========== -->
+  <!-- ========== 6. FAQ ========== -->
   <section class="section-accueil" id="faq" aria-labelledby="titre-faq">
     <div class="container">
-      <div class="row g-5">
-        <div class="col-lg-6">
+      <div class="row">
+        <div class="col-lg-8">
           <h2 id="titre-faq" class="titre-section-gauche">{{ 'Questions fréquentes' | t }}</h2>
 
           <div class="faq">
@@ -243,11 +243,42 @@
             }
           </div>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="col-lg-6" id="contact">
+  <!-- ========== 6 bis. Écrivez-nous ========== -->
+  <section class="section-accueil fond-clair" id="contact" aria-labelledby="titre-contact">
+    <div class="container">
+      <div class="row g-5 align-items-start">
+        <div class="col-lg-5">
+          <h2 id="titre-contact" class="titre-section-gauche">{{ 'Écrivez-nous' | t }}</h2>
+          <p class="intro-contact">{{ 'Une question sur une offre, votre compte ou un partenariat ? Notre équipe lit chaque message.' | t }}</p>
+          <ol class="etapes-contact">
+            <li><i class="ri-mail-check-line" aria-hidden="true"></i><span>{{ 'Vous recevez tout de suite un email de confirmation.' | t }}</span></li>
+            <li><i class="ri-chat-smile-2-line" aria-hidden="true"></i><span>{{ 'Nous vous répondons par email.' | t }}</span></li>
+            <li><i class="ri-reply-line" aria-hidden="true"></i><span>{{ 'Un lien dans notre réponse vous permet de continuer la conversation, sans compte.' | t }}</span></li>
+          </ol>
+          @if (p().telephone || parametres.lienWhatsapp()) {
+          <p class="autres-contacts">
+            {{ 'Vous préférez parler ?' | t }}
+            @if (p().telephone) { <a [href]="'tel:' + telephoneLien()"><i class="ri-phone-line" aria-hidden="true"></i> {{ p().telephone }}</a> }
+            @if (parametres.lienWhatsapp(); as wa) { <a [href]="wa" target="_blank" rel="noopener"><i class="ri-whatsapp-line" aria-hidden="true"></i> {{ 'WhatsApp' | t }}</a> }
+          </p>
+          }
+        </div>
+
+        <div class="col-lg-7">
           <form class="carte-contact" [formGroup]="form" (ngSubmit)="envoyer()" novalidate aria-labelledby="titre-contact">
-            <h2 id="titre-contact" class="h4">{{ 'Une autre question ?' | t }}</h2>
-            <p class="mb-4">{{ 'Écrivez-nous, nous répondons par email.' | t }}</p>
+            <fieldset class="mb-3">
+              <legend class="form-label">{{ 'Vous êtes' | t }}</legend>
+              <div class="choix-profil">
+                @for (choix of profilsContact; track choix.valeur) {
+                <input type="radio" class="btn-check" [id]="'profil-' + choix.valeur" formControlName="profil" [value]="choix.valeur">
+                <label class="btn" [for]="'profil-' + choix.valeur">{{ choix.libelle | t }}</label>
+                }
+              </div>
+            </fieldset>
             <div class="row g-3">
               <div class="col-md-6">
                 <label for="contact-nom" class="form-label">{{ 'Nom' | t }}</label>
@@ -261,13 +292,18 @@
               </div>
               <div class="col-12">
                 <label for="contact-sujet" class="form-label">{{ 'Sujet' | t }}</label>
-                <input id="contact-sujet" class="form-control" formControlName="sujet" [class.is-invalid]="invalide('sujet')">
+                <input id="contact-sujet" class="form-control" formControlName="sujet" [class.is-invalid]="invalide('sujet')" maxlength="150">
                 <div class="invalid-feedback">{{ '3 caractères minimum.' | t }}</div>
               </div>
               <div class="col-12">
                 <label for="contact-message" class="form-label">{{ 'Message' | t }}</label>
-                <textarea id="contact-message" rows="5" class="form-control" formControlName="message" [class.is-invalid]="invalide('message')"></textarea>
+                <textarea id="contact-message" rows="5" class="form-control" formControlName="message" [class.is-invalid]="invalide('message')" maxlength="2000"></textarea>
                 <div class="invalid-feedback">{{ '10 caractères minimum.' | t }}</div>
+              </div>
+              <!-- Piège anti-robots : invisible et ignoré par les lecteurs d'écran -->
+              <div class="champ-piege" aria-hidden="true">
+                <label for="contact-site">Site web</label>
+                <input id="contact-site" type="text" formControlName="site_web" tabindex="-1" autocomplete="off">
               </div>
               <div class="col-12">
                 <button type="submit" class="btn btn-foret w-100" [disabled]="envoiEnCours()">
@@ -322,6 +358,7 @@
           <li><a routerLink="/tarifs">{{ 'Tarifs' | t }}</a></li>
           @if (parametres.p().impact_public) { <li><a routerLink="/impact">{{ 'Notre impact' | t }}</a></li> }
           <li><button type="button" (click)="allerA('faq')">{{ 'FAQ' | t }}</button></li>
+          <li><button type="button" (click)="allerA('contact')">{{ 'Nous écrire' | t }}</button></li>
         </ul>
       </div>
       <div class="col-6 col-lg-2">

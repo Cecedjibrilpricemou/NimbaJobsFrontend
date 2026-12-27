@@ -15,7 +15,7 @@ import { EtudiantService } from '../../services/Inscription/etudiant-service';
 import { EntrepriseService } from '../../services/Inscription/entreprise-service';
 import { AuthService } from '../../services/Auth/auth-service';
 import { OffreModel } from '../../models/offre/offre-model';
-import { MessageModel } from '../../models/message-model/message-model';
+import { NouveauMessage, PROFILS_CONTACT, ProfilContact } from '../../models/message-model/message-model';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ParametresService } from '../../services/parametres/parametres-service';
 import { EconomieDonnees } from '../../shared/preferences/economie';
@@ -146,12 +146,23 @@ export class Acceuil implements OnInit, AfterViewInit {
 
   // ---------------- Contact ----------------
   readonly envoiEnCours = signal(false);
+  readonly profilsContact = PROFILS_CONTACT;
   readonly form = this.fb.nonNullable.group({
+    profil: ['' as ProfilContact | ''],
     nom: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     sujet: ['', [Validators.required, Validators.minLength(3)]],
     message: ['', [Validators.required, Validators.minLength(10)]],
+    site_web: [''], // piège anti-robots
   });
+
+  /** Compte connecté : email et profil déjà remplis */
+  private preremplirContact(): void {
+    const s = this.session();
+    if (!s || this.form.dirty) return;
+    const profil: ProfilContact | '' = s.role === 'etudiant' ? 'candidat' : s.role === 'entreprise' ? 'entreprise' : '';
+    this.form.patchValue({ email: s.email ?? '', profil });
+  }
 
   // ---------------- Nos formules (prix lus dans le back-office) ----------------
   private tarifsService = inject(TarifsService);
@@ -159,6 +170,7 @@ export class Acceuil implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.chargerOffres();
+    this.preremplirContact();
     // Sans réponse de l'API, la section reste cachée
     this.tarifsService.charger().subscribe({ next: (t) => this.tarifs.set(t), error: () => this.tarifs.set(null) });
     // Point 2 : description et aperçu de partage de la page d'accueil
@@ -215,11 +227,14 @@ export class Acceuil implements OnInit, AfterViewInit {
     if (this.form.invalid || this.envoiEnCours()) return;
 
     this.envoiEnCours.set(true);
-    this.messageService.sendmessage(this.form.getRawValue() as unknown as MessageModel).subscribe({
+    const v = this.form.getRawValue();
+    const donnees: NouveauMessage = { ...v, profil: v.profil || null };
+    this.messageService.sendmessage(donnees).subscribe({
       next: () => {
         this.envoiEnCours.set(false);
-        this.notifications.succes('Message envoyé ! Nous vous répondrons par email.');
+        this.notifications.succes('Message envoyé ! Un email de confirmation vient de partir, nous vous répondrons par email.');
         this.form.reset();
+        this.preremplirContact();
       },
       error: (err) => {
         this.envoiEnCours.set(false);
