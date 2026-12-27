@@ -1,5 +1,7 @@
 <h2 class="gs-titre-page">{{ 'Mes candidatures' | t }}</h2>
 <p class="gs-sous-titre">{{ 'Suivez chaque candidature : consultation par l\'entreprise, entretien, décision.' | t }}</p>
+<!-- Lot C3 : demandes d'accord des cabinets (affiché seulement s'il y en a) -->
+<app-demandes-presentation />
 
 <!-- Rappel des entretiens à venir -->
 @for (c of prochainsEntretiens(); track c.id) {

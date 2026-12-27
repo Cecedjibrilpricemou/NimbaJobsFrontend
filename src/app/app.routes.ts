@@ -32,6 +32,8 @@ export const routes: Routes = [
     { path: 'invitation/:jeton', loadComponent: () => import('./pages/invitation/invitation').then(m => m.InvitationPage) },
     // Lot 8.2 : lien de dépôt de documents envoyé par une entreprise à son client (7 jours, sans compte)
     { path: 'depot/:jeton', loadComponent: () => import('./pages/depot/depot').then(m => m.DepotPage) },
+    // Lot C3 : le client d'un cabinet voit la liste courte et donne son avis (lien sans compte)
+    { path: 'client/mandat/:jeton', loadComponent: () => import('./pages/mandat-client/mandat-client').then(m => m.MandatClientPage) },
     // Double authentification : saisie du code reçu par email après la connexion
     { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
@@ -95,6 +97,8 @@ export const routes: Routes = [
             { path: 'stages', data: { espace: 'etudiant' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
             { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
             { path: 'candidature', loadComponent: () => import('./Template/candidatures/candidatures').then(m => m.Candidatures) },
+            // Lot C3 : accord pour etre presente au client d'un cabinet
+            { path: 'presentations', loadComponent: () => import('./Template/candidatures/demandes-presentation').then(m => m.PagePresentations) },
             // Trouver une offre sans quitter l'espace : liste, détail et formulaire
             { path: 'offres', loadComponent: () => import('./Template/offres-candidat/offres-candidat').then(m => m.OffresCandidat) },
             // Petits boulots (A3.1) : v�rification d'identit� avant de publier

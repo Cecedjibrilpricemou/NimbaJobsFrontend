@@ -69,6 +69,8 @@ const PAR_DEFAUT: Simulations = {
   'GET /api/offre': OFFRES,
   'GET /api/nombre-etudiants': { nombre_etudiants: 12 },
   'GET /api/nombre-entreprises': { nombre_entreprises: 3 },
+  // Lot C3 : demandes d'accord des cabinets (bloc de « Mes candidatures »)
+  'GET /api/presentations': { presentations: [] },
 };
 
 /** Intercepte /api/** : simulations du test, puis valeurs par défaut, sinon 404 (repéré par le test). */
