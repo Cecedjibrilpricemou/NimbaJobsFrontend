@@ -64,14 +64,23 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+/**
+ * Pages de compte (connexion, inscription, mot de passe oublié) : rendues
+ * dans le navigateur, jamais dans les résultats de recherche. L'en-tête
+ * suffit aux moteurs, sans exécuter le JavaScript.
+ */
+const PAGES_DE_COMPTE = new Set(['/connexion', '/pro/connexion', '/back-office/connexion', '/inscriptionetudiant',
+  '/pro/inscription', '/mot-de-passe-oublie', '/mot-de-passe-oublie/code', '/mot-de-passe-oublie/nouveau', '/verification']);
+const estPageDeCompte = (chemin: string): boolean => PAGES_DE_COMPTE.has(chemin.replace(/\/+$/, '').toLowerCase());
+
 // Mêmes en-têtes de sécurité que l'ancienne configuration Nginx, + CSP et HSTS
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
   res.setHeader('Content-Security-Policy', CSP);
   if (SITE_URL.startsWith('https://')) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  if (!INDEXABLE) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  if (!INDEXABLE || estPageDeCompte(req.path)) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   next();
 });
 
