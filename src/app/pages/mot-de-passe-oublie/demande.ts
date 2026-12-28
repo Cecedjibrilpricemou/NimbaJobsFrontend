@@ -1,4 +1,5 @@
 import { TPipe } from '../../shared/preferences/traduction';
+import { pageDeCompte } from '../../shared/seo';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -56,6 +57,8 @@ import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
 })
 export class MdpDemande implements OnInit {
   private fb = inject(FormBuilder);
+  /** Référencement : titre de la page, jamais dans les résultats de recherche */
+  private readonly _seo = pageDeCompte('Mot de passe oublié');
   private service = inject(MotDePasseService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);

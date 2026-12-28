@@ -1,4 +1,5 @@
 import { TPipe } from '../../shared/preferences/traduction';
+import { pageDeCompte } from '../../shared/seo';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -83,6 +84,8 @@ function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null
 })
 export class MdpNouveau implements OnInit {
   private fb = inject(FormBuilder);
+  /** Référencement : titre de la page, jamais dans les résultats de recherche */
+  private readonly _seo = pageDeCompte('Nouveau mot de passe');
   private service = inject(MotDePasseService);
   private router = inject(Router);
   private notifications = inject(NotificationService);

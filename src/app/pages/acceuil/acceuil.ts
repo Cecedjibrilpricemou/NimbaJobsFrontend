@@ -54,6 +54,9 @@ import { TarifsPublics, TarifsService } from '../../services/tarifs/tarifs-servi
  *  - barre de navigation qui s'adapte à la session (Se connecter / Mon espace) ;
  *  - plus aucun lien mort (#!) ni forfait payant fictif sans paiement derrière.
  */
+/** Éditeur de la plateforme (lien du pied de page et données structurées) */
+export const LIEN_EDITEUR = 'https://pariso.tech/';
+
 @Component({
   selector: 'app-acceuil',
   standalone: true,
@@ -100,6 +103,7 @@ export class Acceuil implements OnInit, AfterViewInit {
   readonly telephoneLien = computed(() => (this.p().telephone ?? '').replace(/[^0-9+]/g, ''));
   /** Lot Confiance : règle d'or rappelée dans le pied de page */
   readonly REGLE_OR = REGLE_OR;
+  readonly lienEditeur = LIEN_EDITEUR;
   readonly annee = new Date().getFullYear(); // (un <script> ne s'exécute pas dans un template Angular)
 
   // ---------------- Session ----------------
@@ -183,6 +187,17 @@ export class Acceuil implements OnInit, AfterViewInit {
       url: this.seo.origine() + '/',
       description: p.description_courte,
       inLanguage: 'fr',
+    });
+    // Référencement : qui édite le site (lien avec Pariso Tech) et ses réseaux
+    const logo = this.parametres.logoUrl();
+    this.seo.donneesStructurees('ld-organisation', {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: p.nom_plateforme,
+      url: this.seo.origine() + '/',
+      ...(logo ? { logo: logo.startsWith('/') ? this.seo.origine() + logo : logo } : {}),
+      sameAs: [p.facebook, p.linkedin, p.instagram].filter((lien): lien is string => !!lien),
+      parentOrganization: { '@type': 'Organization', name: 'Pariso Tech', url: LIEN_EDITEUR },
     });
   }
 
