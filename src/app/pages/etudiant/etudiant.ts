@@ -1,4 +1,5 @@
 import { TPipe } from '../../shared/preferences/traduction';
+import { pageDeCompte } from '../../shared/seo';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -36,6 +37,8 @@ const CHAMPS_ETAPE_ACCES = ['email', 'password', 'cgu'];
 })
 export class Etudiant {
   private etudiantservice = inject(EtudiantService);
+  /** Référencement : titre de la page, jamais dans les résultats de recherche */
+  private readonly _seo = pageDeCompte('Créer mon compte candidat');
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);

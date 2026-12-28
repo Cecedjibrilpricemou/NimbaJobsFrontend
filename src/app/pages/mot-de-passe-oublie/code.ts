@@ -1,4 +1,5 @@
 import { TPipe } from '../../shared/preferences/traduction';
+import { pageDeCompte } from '../../shared/seo';
 import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MotDePasseService } from '../../services/Auth/mot-de-passe-service';
@@ -62,6 +63,8 @@ import { EtatReinitialisation, lireReinitialisation, majReinitialisation, oublie
 })
 export class MdpCode implements OnInit {
   private service = inject(MotDePasseService);
+  /** Référencement : titre de la page, jamais dans les résultats de recherche */
+  private readonly _seo = pageDeCompte('Mot de passe oublié');
   private router = inject(Router);
   private notifications = inject(NotificationService);
   private destroyRef = inject(DestroyRef);

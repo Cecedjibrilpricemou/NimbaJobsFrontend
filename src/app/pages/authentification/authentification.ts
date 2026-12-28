@@ -7,6 +7,7 @@ import { LoginUser } from '../../models/user/user-model';
 import { AuthLayout } from '../../shared/auth-layout/auth-layout';
 import { Espace, ESPACE_PAR_ROLE, memoriserConnexion, PAGE_CONNEXION, urlRetourSure } from '../../shared/connexion';
 import { PORTAILS } from './portails';
+import { pageDeCompte } from '../../shared/seo';
 
 /**
  * Connexion — refonte de l'écran (mise en page partagée AuthLayout).
@@ -41,6 +42,8 @@ export class Authentification implements OnInit {
   /** Portail courant (candidat, pro ou admin) et ses textes */
   readonly espace: Espace = this.route.snapshot.data['espace'] ?? 'candidat';
   readonly portail = PORTAILS[this.espace];
+  /** Référencement : titre de la page, jamais dans les résultats de recherche */
+  private readonly _seo = pageDeCompte(({ candidat: 'Connexion candidat', pro: 'Connexion entreprise', admin: 'Connexion' } as const)[this.espace]);
   readonly PAGE_CONNEXION = PAGE_CONNEXION;
   /** Bon portail, quand le compte n'appartient pas à celui-ci */
   readonly espaceAttendu = signal<Espace | null>(null);

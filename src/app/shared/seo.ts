@@ -3,6 +3,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID, REQUEST, RESPONSE_INIT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { SITE_URL } from '../interceptors/api-serveur';
+import { ParametresService } from '../services/parametres/parametres-service';
 
 export interface InfosPage {
   titre: string;
@@ -15,6 +16,12 @@ export interface InfosPage {
   /** true = "titre" est déjà le titre complet de l'onglet (sans " | nom du site") */
   titreComplet?: boolean;
 }
+
+/**
+ * Image des aperçus de partage (1200 × 630, aux couleurs du site). Photo
+ * Pexels « diplomee » de l'accueil (voir public/images/accueil/CREDITS.md).
+ */
+export const IMAGE_PARTAGE = { chemin: '/assets/partage.jpg', largeur: 1200, hauteur: 630 };
 
 /**
  * Point 2 (référencement) — titre, description, aperçus de partage
@@ -60,10 +67,26 @@ export class Seo {
     this.balise('property', 'og:description', description);
     this.balise('property', 'og:url', adresse);
     this.balise('property', 'og:locale', 'fr_FR');
-    this.balise('name', 'twitter:card', 'summary');
+    this.balise('property', 'og:image', this.origine() + IMAGE_PARTAGE.chemin);
+    this.balise('property', 'og:image:width', String(IMAGE_PARTAGE.largeur));
+    this.balise('property', 'og:image:height', String(IMAGE_PARTAGE.hauteur));
+    this.balise('property', 'og:image:alt', nomSite);
+    this.balise('name', 'twitter:card', 'summary_large_image');
     this.balise('name', 'twitter:title', page.titre);
     this.balise('name', 'twitter:description', description);
+    this.balise('name', 'twitter:image', this.origine() + IMAGE_PARTAGE.chemin);
     this.canonique(adresse);
+  }
+
+  /**
+   * Page de compte (connexion, inscription, mot de passe oublié…) : son
+   * propre titre, jamais dans les résultats de recherche.
+   */
+  pagePrivee(titre: string, nomSite: string): void {
+    this.document.head.querySelectorAll('script[data-seo]').forEach((s) => s.remove());
+    this.titre.setTitle(`${this.trad.t(titre)} | ${nomSite}`);
+    this.balise('name', 'robots', 'noindex, nofollow');
+    this.document.head.querySelector('link[rel="canonical"]')?.remove();
   }
 
   /** Données structurées (ex. JobPosting pour Google for Jobs) ; null = retire le bloc */
@@ -98,6 +121,15 @@ export class Seo {
     }
     lien.href = adresse;
   }
+}
+
+/**
+ * Page de compte : à appeler à la création du composant (contexte d'injection).
+ * Exemple : `private readonly _seo = pageDeCompte('Mot de passe oublié');`
+ */
+export function pageDeCompte(titre: string): true {
+  inject(Seo).pagePrivee(titre, inject(ParametresService).p().nom_plateforme);
+  return true;
 }
 
 /** Texte brut sur une ligne, coupé proprement à "max" caractères */

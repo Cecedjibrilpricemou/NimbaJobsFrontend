@@ -1,4 +1,5 @@
 import { TPipe } from '../../shared/preferences/traduction';
+import { pageDeCompte } from '../../shared/seo';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { HttpEventType } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -34,6 +35,8 @@ const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
 })
 export class Entreprise {
   private kyc = inject(KycService);
+  /** Référencement : titre de la page, jamais dans les résultats de recherche */
+  private readonly _seo = pageDeCompte('Inscrire mon entreprise');
   private router = inject(Router);
   private fb = inject(FormBuilder);
 

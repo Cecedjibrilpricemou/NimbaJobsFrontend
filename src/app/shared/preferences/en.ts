@@ -3191,6 +3191,9 @@ export const EN: Record<string, string> = {
   "Vous pouvez répondre jusqu'au {d}.": "You can reply until {d}.",
   "Notre équipe": "Our team",
   "Réponse envoyée. Nous vous répondrons par email.": "Reply sent. We will reply by email.",
+  // ----- Référencement : titres des pages de compte, éditeur -----
+  "Une plateforme": "A platform by",
+  "Connexion entreprise": "Company sign-in",
   // ----- Application d'authentification des admins -----
   "Confirmer": "Confirm",
   "Activer": "Turn on",
