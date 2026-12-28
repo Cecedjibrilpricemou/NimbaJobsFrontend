@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { DemandeOtp, DroitsEntreprise, LoginUser, PermissionEntreprise, TokenUser } from '../../models/user/user-model';
+import { ConfigurationApplication, DemandeOtp, DroitsEntreprise, LoginUser, PermissionEntreprise, TokenUser } from '../../models/user/user-model';
 import { pageConnexionDuRole } from '../../shared/connexion';
 import { stockage } from '../../shared/stockage';
 
@@ -65,6 +65,11 @@ export class AuthService {
       // Entreprise pas encore validée : email vérifié, mais aucune session
       tap((reponse) => { if (reponse.access_token) this.ouvrirSession(reponse); })
     );
+  }
+
+  /** Admins : QR code de la première connexion avec l'application d'authentification. */
+  configurerApplication(challenge: string): Observable<ConfigurationApplication> {
+    return this.httpClient.post<ConfigurationApplication>(`${this.apiUrl}/login/application/configurer`, { challenge });
   }
 
   /** Demande un nouveau code (possible après 60 s). */

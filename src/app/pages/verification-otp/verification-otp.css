@@ -4,3 +4,13 @@
 .verification-suite i { font-size: 1.2rem; line-height: 1.3; color: var(--nj-lien); }
 .verification-suite li:first-child i { color: var(--nj-succes); }
 a.auth-bouton { text-decoration: none; }
+
+/* Application d'authentification : QR code et codes de secours (admins) */
+.qr-application { display: grid; justify-items: center; gap: .75rem; margin: 0 0 1.25rem; }
+.qr-application img { background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--gs-bordure, #d9dee3); }
+.qr-application summary { cursor: pointer; color: var(--nj-lien); font-size: .9rem; }
+.cle-application { display: block; margin-top: .5rem; font-size: 1rem; letter-spacing: .06em; word-break: break-all; text-align: center; }
+.codes-secours { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+.codes-secours code { display: block; text-align: center; padding: .45rem; border-radius: 8px; font-size: 1rem; letter-spacing: .05em;
+  background: color-mix(in srgb, var(--nj-lien) 8%, transparent); color: var(--gs-texte); }
+.codes-actions { display: flex; gap: .5rem; justify-content: center; margin-bottom: 1.25rem; }
