@@ -1,0 +1,23 @@
+.interrupteur { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border-radius: 12px;
+  border: 1px solid var(--gs-bordure, #d9dee3); }
+.interrupteur.actif { border-color: color-mix(in srgb, var(--nj-succes) 55%, transparent);
+  background: color-mix(in srgb, var(--nj-succes) 7%, transparent); }
+.interrupteur .pastille { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; flex: none;
+  font-size: 1.2rem; color: var(--gs-icone); background: color-mix(in srgb, var(--gs-icone) 12%, transparent); }
+.interrupteur.actif .pastille { color: var(--nj-succes); background: color-mix(in srgb, var(--nj-succes) 14%, transparent); }
+.confirmation { margin-top: 1rem; padding: 1rem; border-radius: 12px; border: 1px dashed var(--gs-bordure, #d9dee3); }
+.qr-securite { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 1rem; }
+.qr-securite img { background: #fff; padding: 6px; border-radius: 10px; border: 1px solid var(--gs-bordure, #d9dee3); }
+.qr-securite .small { flex: 1 1 14rem; }
+.qr-securite summary { cursor: pointer; color: var(--nj-lien); }
+.codes-secours { margin-top: 1rem; padding: 1rem; border-radius: 12px; background: color-mix(in srgb, var(--nj-lien) 7%, transparent); }
+.codes-secours ul { list-style: none; padding: 0; margin: 0 0 .75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem; }
+.codes-secours code { display: block; text-align: center; padding: .35rem; border-radius: 6px; color: var(--gs-texte);
+  background: var(--gs-surface, #fff); letter-spacing: .05em; }
+.ligne-compte { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; flex-wrap: wrap; }
+.liste-admins { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.liste-admins li { display: flex; align-items: center; gap: .6rem; padding: .55rem .75rem; border-radius: 10px;
+  border: 1px solid var(--gs-bordure, #d9dee3); min-width: 0; }
+.liste-admins i { color: var(--gs-texte-doux); }
+.liste-admins i.fait { color: var(--nj-succes); }
+.liste-admins small { color: var(--gs-texte-doux); }

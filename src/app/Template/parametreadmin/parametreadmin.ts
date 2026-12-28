@@ -6,6 +6,7 @@ import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { EmplacementPhoto, ParametresService, ParametresSite } from '../../services/parametres/parametres-service';
 import { MotDePasse } from '../../shared/mot-de-passe/mot-de-passe';
+import { SecuriteApplication } from '../../shared/securite-application/securite-application';
 import { Logo } from '../../shared/logo/logo';
 import { messageErreurApi } from '../../shared/statut-candidature';
 
@@ -30,7 +31,7 @@ const TELEPHONE = /^\+?[0-9 ()-]{6,30}$/;
  */
 @Component({
   selector: 'app-parametreadmin',
-  imports: [TPipe, ReactiveFormsModule, MotDePasse, Logo, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, MotDePasse, SecuriteApplication, Logo, RouterLink],
   templateUrl: './parametreadmin.html',
   styleUrl: './parametreadmin.css',
 })

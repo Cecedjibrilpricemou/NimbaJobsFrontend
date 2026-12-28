@@ -112,6 +112,16 @@ export interface DemandeOtp {
     /** secondes */
     expire_dans: number
     renvoi_dans: number
+    /** Admins, application d'authentification exigée : le code vient de l'application (pas d'email) */
+    mode?: 'email' | 'application'
+    /** Application pas encore configurée : QR code à scanner d'abord */
+    configuration_requise?: boolean
+}
+
+/** QR code de l'application d'authentification, et clé à taper à la main. */
+export interface ConfigurationApplication {
+    qr: string
+    cle: string
 }
 
 export type TokenUser = {
@@ -129,6 +139,8 @@ export type TokenUser = {
     message?: string;
     /** Lot 4.1 : rôle et permissions dans l'entreprise (propriétaire ou membre) */
     droits?: DroitsEntreprise | null;
+    /** Application d'authentification configurée à l'instant : codes de secours, montrés une seule fois */
+    codes_secours?: string[] | null;
 }
 
 /** Lot 4.1 : permissions d'un membre d'entreprise (mêmes clés que l'API) */
