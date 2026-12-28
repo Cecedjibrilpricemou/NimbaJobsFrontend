@@ -1,11 +1,9 @@
 import { Component, computed, input, output } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { TPipe } from '../preferences/traduction';
 import { OffreModel } from '../../models/offre/offre-model';
-import { infoStatutOffre } from '../statut-offre';
-import { EXPERIENCES, infoExperience, infoTypeOffre, libellesCouverture, TypeOffre, TYPES_FILTRE } from '../type-offre';
-import { infoMode, LieuOffrePipe, MODES_TRAVAIL, RemunerationPipe } from '../lieu-offre';
+import { EXPERIENCES, TypeOffre, TYPES_FILTRE } from '../type-offre';
+import { MODES_TRAVAIL } from '../lieu-offre';
+import { CarteOffre } from '../carte-offre/carte-offre';
 import { FiltresOffres } from './filtres-offres';
 
 /**
@@ -16,7 +14,7 @@ import { FiltresOffres } from './filtres-offres';
  */
 @Component({
   selector: 'app-liste-offres',
-  imports: [TPipe, RouterLink, DatePipe, LieuOffrePipe, RemunerationPipe],
+  imports: [TPipe, CarteOffre],
   templateUrl: './liste-offres.html',
   styleUrl: './liste-offres.css',
 })
@@ -31,11 +29,6 @@ export class ListeOffres {
   readonly postulees = input<ReadonlySet<number>>(new Set());
   readonly reessayer = output<void>();
 
-  readonly infoStatutOffre = infoStatutOffre;
-  readonly infoTypeOffre = infoTypeOffre;
-  readonly infoExperience = infoExperience;
-  readonly libellesCouverture = libellesCouverture;
-  readonly infoMode = infoMode;
   readonly EXPERIENCES = EXPERIENCES;
   /** Lot A3.2 : les petits boulots ont aussi leur pastille de filtre */
   readonly TYPES_OFFRE = TYPES_FILTRE;
