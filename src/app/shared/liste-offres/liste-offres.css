@@ -20,8 +20,6 @@ h3 { font-family: var(--nj-police-titre); }
 .btn-contour { background: transparent; color: var(--nj-encre); border: 1.5px solid var(--nj-encre); }
 .btn-contour:hover, .btn-contour:focus-visible { background: var(--nj-encre); color: var(--nj-fond); }
 .btn-lien-texte { border: 0; background: none; padding: 0; color: var(--nj-lien); font-weight: 700; text-decoration: underline; }
-/* Offre expirée : bouton neutre non cliquable */
-.btn-ferme { background: var(--nj-fond); color: var(--nj-encre-douce); border: 1px solid var(--nj-bordure); cursor: not-allowed; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--nj-lien); outline-offset: 2px; box-shadow: none !important; }
 
 /* ---------- Filtres des offres ---------- */
@@ -40,25 +38,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .grille-offres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1.5rem; }
 .carte-offre { position: relative; display: flex; flex-direction: column; padding: 1.4rem; background: var(--nj-surface); border-radius: 16px;
                border: 1px solid var(--nj-bordure); transition: border-color .15s; }
-.carte-offre:hover { border-color: var(--nj-encre); }
-.carte-offre.expiree { opacity: .72; }
-/* Lot 3.2 : offre « À la une » */
-.carte-offre.a-la-une { border-color: var(--nj-or); box-shadow: inset 0 3px 0 var(--nj-or); }
-/* Toute la carte est cliquable (lien étendu sur le titre, accessible au clavier) */
-.lien-etendu { color: inherit; text-decoration: none; }
-.lien-etendu::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
-.lien-etendu:focus-visible { outline: none; }
-.carte-offre:has(.lien-etendu:focus-visible) { outline: 3px solid var(--nj-lien); outline-offset: 2px; }
-.avatar-entreprise { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
-                     background: var(--nj-fond); color: var(--nj-encre); border: 1px solid var(--nj-bordure);
-                     font-family: var(--nj-police-titre); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; }
-.titre-offre { font-size: 1.15rem; font-weight: 700 !important; color: var(--nj-encre); margin: 0 0 .2rem; line-height: 1.3; }
-.entreprise-offre { color: var(--nj-encre); font-size: .98rem; margin: 0 0 .75rem; }
-.infos-offre { list-style: none; padding: 0; margin: 0 0 .75rem; display: grid; gap: .25rem; }
-.infos-offre li { color: var(--nj-encre-douce); font-size: .92rem; }
-.infos-offre i { color: var(--nj-lien); margin-right: .25rem; }
-.description-offre { color: var(--nj-encre-douce); font-size: .95rem; margin-bottom: 1.25rem; display: -webkit-box; -webkit-line-clamp: 3;
-                     line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 /* Squelette de chargement animé */
 .squelette { height: 340px; border: 0; background-size: 200% 100%; animation: chargement 1.2s infinite;
              background-image: linear-gradient(90deg, var(--nj-fond) 25%, var(--nj-surface) 50%, var(--nj-fond) 75%); }
@@ -67,9 +46,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .etat-vide i { font-size: 2.4rem; color: var(--nj-lien); }
 .etat-vide p { color: var(--nj-encre-douce); margin: .5rem 0 1rem; }
 
-/* Lot « offres dans l'espace candidat » : offre à laquelle le candidat a déjà répondu */
-.badge-postule { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem; border-radius: 6px; font-size: .82rem;
-                 font-weight: 700; background: var(--nj-succes-fond); color: var(--nj-succes); }
 
 @media (max-width: 575.98px) {
   .champ-filtre { min-width: 100%; }
@@ -77,5 +53,3 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 @media (prefers-reduced-motion: reduce) {
   .btn, .carte-offre, .squelette { transition: none; animation: none; }
 }
-/* Lot C2 : offre d'un cabinet pour un client */
-.pour-client { display: block; font-size: .85rem; color: var(--nj-encre-douce); }

@@ -24,7 +24,7 @@ import { AuthService } from '../../services/Auth/auth-service';
       <a routerLink="/" class="logo" [aria-label]="'Accueil' | t"><app-logo /></a>
       <nav class="liens" [attr.aria-label]="'Navigation' | t">
         <app-preferences-affichage />
-        <a routerLink="/" fragment="stages" class="lien"><i class="ri-search-line"></i><span>{{ 'Toutes les offres' | t }}</span></a>
+        <a routerLink="/offres" class="lien"><i class="ri-search-line"></i><span>{{ 'Toutes les offres' | t }}</span></a>
         <a routerLink="/tarifs" class="lien"><i class="ri-price-tag-3-line"></i><span>{{ 'Tarifs' | t }}</span></a>
         @if (!auth.estConnecte()) {
           <a routerLink="/connexion" class="btn btn-success btn-sm fw-semibold">{{ 'Se connecter' | t }}</a>
@@ -40,7 +40,7 @@ import { AuthService } from '../../services/Auth/auth-service';
 
       @if (menuOuvert()) {
         <div id="menu-public" class="menu-public">
-          <a routerLink="/" fragment="stages" class="lien-menu" (click)="menuOuvert.set(false)">
+          <a routerLink="/offres" class="lien-menu" (click)="menuOuvert.set(false)">
             <i class="ri-search-line" aria-hidden="true"></i> {{ 'Toutes les offres' | t }}</a>
           <a routerLink="/tarifs" class="lien-menu" (click)="menuOuvert.set(false)">
             <i class="ri-price-tag-3-line" aria-hidden="true"></i> {{ 'Tarifs' | t }}</a>

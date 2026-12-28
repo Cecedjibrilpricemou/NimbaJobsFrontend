@@ -1,0 +1,134 @@
+<div class="page-offres">
+  <app-entete-publique />
+
+  <header class="bandeau">
+    <div class="container">
+      <h1>{{ titre() }}</h1>
+      <p class="sous-titre">{{ 'Les offres ouvertes apparaissent en premier. Chaque recherche a sa propre adresse : vous pouvez la partager.' | t }}</p>
+
+      <!-- Recherche par mot-clé : envoyée avec « Entrée » ou le bouton -->
+      <form class="recherche" role="search" (submit)="rechercher($event, champ.value)">
+        <label for="offres-recherche" class="visually-hidden">{{ 'Mot-clé' | t }}</label>
+        <i class="ri-search-line" aria-hidden="true"></i>
+        <input #champ id="offres-recherche" type="search" name="q" maxlength="100" [value]="criteres().q ?? ''"
+          [placeholder]="'Métier, compétence, entreprise…' | t">
+        <button type="submit" class="btn btn-foret">{{ 'Rechercher' | t }}</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container py-4">
+    <!-- Type d'offre : de vrais liens (les robots suivent chaque catégorie) -->
+    <nav class="gs-filtres types mb-3" [attr.aria-label]="'Type d\'offre' | t">
+      <a routerLink="/offres" [queryParams]="avec({ type: undefined })" [class.actif]="!criteres().type"
+        [attr.aria-current]="!criteres().type ? 'page' : null">{{ 'Toutes' | t }}</a>
+      @for (t of TYPES; track t.valeur) {
+      <a routerLink="/offres" [queryParams]="avec({ type: t.valeur })" [class.actif]="criteres().type === t.valeur"
+        [attr.aria-current]="criteres().type === t.valeur ? 'page' : null"><i [class]="t.icone" aria-hidden="true"></i> {{ t.libelle | t }}</a>
+      }
+    </nav>
+
+    <div class="filtres">
+      <div class="champ">
+        <i class="ri-earth-line" aria-hidden="true"></i>
+        <label for="offres-pays" class="visually-hidden">{{ 'Pays' | t }}</label>
+        <select id="offres-pays" (change)="changer({ pays: $any($event.target).value || undefined })">
+          <option value="" [selected]="!criteres().pays">{{ 'Tous les pays' | t }}</option>
+          @for (p of page()?.filtres_disponibles?.pays ?? []; track p) { <option [value]="p" [selected]="criteres().pays === p">{{ p }}</option> }
+        </select>
+      </div>
+      <div class="champ">
+        <i class="ri-map-pin-line" aria-hidden="true"></i>
+        <label for="offres-ville" class="visually-hidden">{{ 'Ville' | t }}</label>
+        <select id="offres-ville" (change)="changer({ ville: $any($event.target).value || undefined })">
+          <option value="" [selected]="!criteres().ville">{{ 'Toutes les villes' | t }}</option>
+          @for (v of page()?.filtres_disponibles?.villes ?? []; track v) { <option [value]="v" [selected]="criteres().ville === v">{{ v }}</option> }
+        </select>
+      </div>
+      <div class="champ">
+        <i class="ri-home-wifi-line" aria-hidden="true"></i>
+        <label for="offres-mode" class="visually-hidden">{{ 'Mode de travail' | t }}</label>
+        <select id="offres-mode" (change)="changer({ mode: $any($event.target).value || undefined })">
+          <option value="" [selected]="!criteres().mode">{{ 'Sur site ou à distance' | t }}</option>
+          @for (m of MODES; track m.valeur) { <option [value]="m.valeur" [selected]="criteres().mode === m.valeur">{{ m.libelle | t }}</option> }
+        </select>
+      </div>
+      <div class="champ">
+        <i class="ri-medal-line" aria-hidden="true"></i>
+        <label for="offres-experience" class="visually-hidden">{{ 'Expérience demandée' | t }}</label>
+        <select id="offres-experience" (change)="changer({ experience: $any($event.target).value || undefined })">
+          <option value="" [selected]="!criteres().experience">{{ 'Toute expérience' | t }}</option>
+          @for (e of EXPERIENCES; track e.valeur) { <option [value]="e.valeur" [selected]="criteres().experience === e.valeur">{{ e.libelle | t }}</option> }
+        </select>
+      </div>
+      <label class="interrupteur">
+        <input type="checkbox" [checked]="!!criteres().expirees" (change)="changer({ expirees: $any($event.target).checked || undefined })">
+        <span>{{ 'Inclure les offres expirées' | t }}</span>
+      </label>
+    </div>
+
+    @if (page(); as p) {
+    <p class="resultat" aria-live="polite">
+      {{ (p.total > 1 ? '{n} offres' : '{n} offre') | t: { n: p.total } }}
+      @if (actifs()) { · <a routerLink="/offres" class="lien-texte">{{ 'Effacer les filtres' | t }}</a> }
+    </p>
+    }
+
+    @switch (resultat().etat) {
+    @case ('chargement') {
+    <div class="grille" aria-hidden="true">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="squelette"></div> }
+    </div>
+    }
+    @case ('erreur') {
+    <div class="etat-vide">
+      <i class="ri-wifi-off-line" aria-hidden="true"></i>
+      <p>{{ 'Impossible de charger les offres pour le moment.' | t }}</p>
+      <button type="button" class="btn btn-foret" (click)="reessayer()">{{ 'Réessayer' | t }}</button>
+    </div>
+    }
+    @default {
+    @if (page(); as p) {
+    @if (p.data.length === 0) {
+    <div class="etat-vide">
+      <i class="ri-search-line" aria-hidden="true"></i>
+      @if (p.total > 0) {
+      <p>{{ 'Il n\'y a plus d\'offres sur cette page.' | t }}</p>
+      <a routerLink="/offres" [queryParams]="versPage(1)" class="btn btn-foret">{{ 'Revenir à la première page' | t }}</a>
+      } @else if (actifs()) {
+      <p>{{ 'Aucune offre ne correspond à votre recherche.' | t }}</p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a routerLink="/offres" class="btn btn-foret">{{ 'Effacer les filtres' | t }}</a>
+        <a routerLink="/InscriptionEtudiant" class="btn btn-contour">{{ 'Recevoir les nouvelles offres par email' | t }}</a>
+      </div>
+      } @else {
+      <p>{{ 'Aucune offre ouverte pour le moment. Revenez bientôt !' | t }}</p>
+      <a routerLink="/InscriptionEtudiant" class="btn btn-contour">{{ 'Recevoir les nouvelles offres par email' | t }}</a>
+      }
+    </div>
+    } @else {
+    <div class="grille">
+      @for (offre of p.data; track offre.id) { <app-carte-offre [offre]="offre" /> }
+    </div>
+
+    @if (numeros().length) {
+    <nav class="pagination-offres" [attr.aria-label]="'Pages de résultats' | t">
+      @if (p.current_page > 1) {
+      <a routerLink="/offres" [queryParams]="versPage(p.current_page - 1)" rel="prev" class="page"><i class="ri-arrow-left-s-line" aria-hidden="true"></i> {{ 'Précédente' | t }}</a>
+      }
+      @for (n of numeros(); track $index) {
+      @if (n === null) { <span class="points" aria-hidden="true">…</span> }
+      @else if (n === p.current_page) { <span class="page actuelle" aria-current="page">{{ n }}</span> }
+      @else { <a routerLink="/offres" [queryParams]="versPage(n)" class="page" [attr.aria-label]="'Page {n}' | t: { n: n }">{{ n }}</a> }
+      }
+      @if (p.current_page < p.last_page) {
+      <a routerLink="/offres" [queryParams]="versPage(p.current_page + 1)" rel="next" class="page">{{ 'Suivante' | t }} <i class="ri-arrow-right-s-line" aria-hidden="true"></i></a>
+      }
+    </nav>
+    }
+    }
+    }
+    }
+    }
+  </main>
+</div>
