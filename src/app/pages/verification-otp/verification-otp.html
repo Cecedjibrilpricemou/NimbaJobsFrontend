@@ -1,5 +1,5 @@
 <app-auth-layout accroche="Une dernière étape pour sécuriser votre compte."
-  [arguments]="arguments">
+  [arguments]="application() ? argumentsApplication : arguments">
 
   @if (verificationEntreprise(); as v) {
   <div class="auth-icone" aria-hidden="true"><i [class]="v.statut === 'a_completer' ? 'ri-folder-warning-line' : 'ri-hourglass-2-line'"></i></div>
@@ -13,6 +13,91 @@
   </ol>
   }
   <a routerLink="/" class="auth-bouton">{{ 'Retour à l\'accueil' | t }}</a>
+  } @else if (codesSecours(); as codes) {
+  <!-- Application configurée à l'instant : codes de secours, montrés une seule fois -->
+  <div class="auth-icone" aria-hidden="true"><i class="ri-key-2-line"></i></div>
+  <h2 class="auth-titre">{{ 'Gardez vos codes de secours' | t }}</h2>
+  <p class="auth-sous-titre">{{ 'Votre application est configurée. Si vous perdez votre téléphone, chaque code remplace une fois le code de l’application. Ils ne seront plus affichés.' | t }}</p>
+  <ul class="codes-secours" [attr.aria-label]="'Codes de secours' | t">
+    @for (code of codes; track code) { <li><code>{{ code }}</code></li> }
+  </ul>
+  <div class="codes-actions">
+    <button type="button" class="btn btn-light border" (click)="telechargerCodes()"><i class="ri-download-2-line me-1" aria-hidden="true"></i>{{ 'Télécharger' | t }}</button>
+    <button type="button" class="btn btn-light border" (click)="copierCodes()">
+      <i [class]="codesCopies() ? 'ri-check-line me-1' : 'ri-file-copy-line me-1'" aria-hidden="true"></i>{{ (codesCopies() ? 'Copiés' : 'Copier') | t }}
+    </button>
+  </div>
+  <button type="button" class="auth-bouton" (click)="continuer()">{{ 'J’ai gardé mes codes, continuer' | t }}</button>
+  } @else if (application() && connexion(); as c) {
+  <!-- Admins : code de l'application d'authentification (rien n'est envoyé par email) -->
+  <div class="auth-icone" aria-hidden="true"><i class="ri-smartphone-line"></i></div>
+  @if (c.configuration_requise) {
+  <h2 class="auth-titre">{{ 'Configurez votre application' | t }}</h2>
+  <p class="auth-sous-titre">{{ 'L’application d’authentification est obligatoire pour les administrateurs. Scannez ce QR code avec Google Authenticator, Microsoft Authenticator ou une application semblable, puis tapez le code à 6 chiffres affiché.' | t }}</p>
+  @if (chargementQr()) {
+  <p class="text-center my-3"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Préparation du QR code…' | t }}</p>
+  } @else if (configuration(); as conf) {
+  <div class="qr-application">
+    <img [src]="conf.qr" width="220" height="220" [alt]="'QR code à scanner avec votre application' | t">
+    <details>
+      <summary>{{ 'Impossible de scanner ? Tapez cette clé' | t }}</summary>
+      <code class="cle-application">{{ conf.cle }}</code>
+    </details>
+  </div>
+  }
+  } @else {
+  <h2 class="auth-titre">{{ 'Code de votre application' | t }}</h2>
+  <p class="auth-sous-titre">{{ 'Ouvrez votre application d’authentification et tapez le code à 6 chiffres affiché pour Nimba Jobs.' | t }}</p>
+  }
+
+  @if (erreur()) {
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
+  }
+
+  <form (submit)="$event.preventDefault(); valider()" novalidate>
+    @if (avecCodeSecours()) {
+    <div class="auth-champ">
+      <label for="code-secours">{{ 'Code de secours' | t }}</label>
+      <div class="auth-saisie">
+        <i class="ri-key-2-line" aria-hidden="true"></i>
+        <input id="code-secours" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="11"
+          placeholder="ABCDE-FGHJK" [value]="codeSecours()" (input)="codeSecours.set($any($event.target).value); erreur.set(null)">
+      </div>
+    </div>
+    } @else {
+    <app-saisie-code #saisie libelle="Code de l’application à 6 chiffres" [enCours]="enCours()" [desactive]="expire()"
+      [erreur]="!!erreur()" (complet)="code.set($event); valider()" (saisie)="erreur.set(null); code.set('')" />
+    }
+
+    <p class="auth-minuterie" [class.alerte]="secondesAvantExpiration() <= 60" aria-live="polite">
+      @if (expire()) {
+      <i class="ri-time-line"></i> {{ 'Cette demande a expiré. Reconnectez-vous.' | t }}
+      } @else {
+      <i class="ri-time-line"></i> {{ 'Temps restant' | t }} <strong>{{ formatDuree(secondesAvantExpiration()) }}</strong>
+      }
+    </p>
+
+    <button type="submit" class="auth-bouton" [disabled]="(avecCodeSecours() ? !codeSecoursValide() : !code()) || enCours() || expire()">
+      @if (enCours()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Vérification…' | t }}
+      } @else {
+      {{ 'Valider et me connecter' | t }}
+      }
+    </button>
+  </form>
+
+  @if (!c.configuration_requise) {
+  <div class="auth-renvoi">
+    <button type="button" class="auth-lien-bouton" (click)="basculerCodeSecours()">
+      {{ (avecCodeSecours() ? 'Revenir au code de l’application' : 'Téléphone perdu ? Utiliser un code de secours') | t }}
+    </button>
+  </div>
+  }
+
+  <p class="auth-mention">
+    {{ 'Ce n\'est pas votre compte ?' | t }}
+    <a [routerLink]="PAGE_CONNEXION[c.espace]" class="auth-lien" (click)="changerDeCompte()">{{ 'Changer de compte' | t }}</a>
+  </p>
   } @else if (connexion(); as c) {
   <div class="auth-icone" aria-hidden="true"><i class="ri-mail-send-line"></i></div>
   <h2 class="auth-titre">{{ 'Vérifiez votre email' | t }}</h2>
@@ -24,7 +109,7 @@
   <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
   }
 
-  <form (ngSubmit)="valider()" novalidate>
+  <form (submit)="$event.preventDefault(); valider()" novalidate>
     <app-saisie-code #saisie libelle="Code de connexion à 6 chiffres" [enCours]="enCours()" [desactive]="expire()"
       [erreur]="!!erreur()" (complet)="code.set($event); valider()" (saisie)="erreur.set(null); code.set('')" />
 

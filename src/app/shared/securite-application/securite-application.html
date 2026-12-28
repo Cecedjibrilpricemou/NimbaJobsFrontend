@@ -1,0 +1,147 @@
+<section class="gs-carte p-3 p-md-4 mt-4" aria-labelledby="titre-application">
+  <h5 id="titre-application" class="text-primary fw-semibold mb-1">
+    <i class="ri-smartphone-line me-1" style="color:var(--gs-icone)" aria-hidden="true"></i> {{ 'Application d’authentification des administrateurs' | t }}
+  </h5>
+  <p class="small mb-3" style="color: var(--gs-texte-doux)">
+    {{ 'Une fois exigée, chaque administrateur tape le code de son application (Google Authenticator, Microsoft Authenticator…) à la place du code reçu par email. Les candidats et les entreprises gardent le code par email.' | t }}
+  </p>
+
+  @if (erreurChargement()) {
+  <div class="alert alert-warning d-flex align-items-center gap-2 mb-0" role="alert">
+    <i class="ri-error-warning-line" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ 'La sécurité n’a pas pu être chargée.' | t }}</span>
+    <button type="button" class="btn btn-sm btn-light border" (click)="charger()">{{ 'Réessayer' | t }}</button>
+  </div>
+  } @else if (!etat()) {
+  <p class="mb-0"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Chargement…' | t }}</p>
+  } @else if (etat(); as e) {
+
+  <!-- Interrupteur -->
+  <div class="interrupteur" [class.actif]="e.application_exigee">
+    <span class="pastille" aria-hidden="true"><i [class]="e.application_exigee ? 'ri-shield-check-line' : 'ri-mail-line'"></i></span>
+    <div class="flex-grow-1">
+      <div class="fw-semibold">{{ (e.application_exigee ? 'Application exigée pour tous les administrateurs' : 'Code par email (application non exigée)') | t }}</div>
+      <div class="small" style="color: var(--gs-texte-doux)">
+        {{ (e.application_exigee
+          ? 'Les administrateurs qui ne l’ont pas encore scanneront un QR code à leur prochaine connexion.'
+          : 'À l’activation, chaque autre administrateur est prévenu par email.') | t }}
+      </div>
+    </div>
+    @if (action()?.type !== 'interrupteur') {
+    <button type="button" [class]="e.application_exigee ? 'btn btn-light border' : 'btn btn-primary'" (click)="ouvrir({ type: 'interrupteur' })">
+      {{ (e.application_exigee ? 'Désactiver' : 'Activer') | t }}
+    </button>
+    }
+  </div>
+
+  <!-- Confirmation : mot de passe, QR code si besoin, puis code -->
+  @if (action(); as a) {
+  <form class="confirmation" (submit)="$event.preventDefault(); etapeQr() ? afficherQr() : confirmer()" novalidate>
+    <h6 class="fw-semibold mb-1">
+      @switch (a.type) {
+      @case ('interrupteur') { {{ (e.application_exigee ? 'Ne plus exiger l’application ?' : 'Exiger l’application pour tous ?') | t }} }
+      @case ('codes') { {{ 'Nouveaux codes de secours ?' | t }} }
+      @case ('reinitialiser') { {{ 'Remettre à zéro l’application de' | t }} {{ a.email }} ? }
+      }
+    </h6>
+    <p class="small mb-3" style="color: var(--gs-texte-doux)">
+      {{ (configuree() ? 'Confirmez avec votre mot de passe et le code de votre application.'
+        : 'Configurez d’abord votre propre application : votre mot de passe affiche un QR code à scanner.') | t }}
+    </p>
+
+    @if (erreur()) {
+    <div class="alert alert-danger py-2 small" role="alert"><i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ erreur() | t }}</div>
+    }
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="securite-mdp">{{ 'Votre mot de passe' | t }}</label>
+        <input id="securite-mdp" type="password" class="form-control" autocomplete="current-password" [disabled]="!!qr()"
+          [value]="motDePasse()" (input)="motDePasse.set(valeur($event)); erreur.set(null)">
+      </div>
+      @if (!etapeQr()) {
+      <div class="col-md-6">
+        <label class="form-label" for="securite-code">{{ 'Code de votre application' | t }}</label>
+        <input id="securite-code" type="text" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="11"
+          [placeholder]="'6 chiffres' | t" [value]="code()" (input)="code.set(valeur($event)); erreur.set(null)">
+        <div class="form-text">{{ 'Téléphone perdu : un de vos codes de secours.' | t }}</div>
+      </div>
+      }
+    </div>
+
+    @if (qr(); as conf) {
+    <div class="qr-securite">
+      <img [src]="conf.qr" width="200" height="200" [alt]="'QR code à scanner avec votre application' | t">
+      <div class="small">
+        <p class="mb-2">{{ 'Scannez ce QR code avec votre application, puis tapez le code à 6 chiffres affiché.' | t }}</p>
+        <details>
+          <summary>{{ 'Impossible de scanner ? Tapez cette clé' | t }}</summary>
+          <code class="d-block mt-1">{{ conf.cle }}</code>
+        </details>
+      </div>
+    </div>
+    }
+
+    <div class="d-flex gap-2 mt-3">
+      @if (etapeQr()) {
+      <button type="submit" class="btn btn-primary" [disabled]="!motDePasse() || enCours()">
+        @if (enCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+        {{ 'Afficher le QR code' | t }}
+      </button>
+      } @else {
+      <button type="submit" class="btn btn-primary" [disabled]="!motDePasse() || !codeValide() || enCours()">
+        @if (enCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+        {{ 'Confirmer' | t }}
+      </button>
+      }
+      <button type="button" class="btn btn-light border" (click)="fermer()" [disabled]="enCours()">{{ 'Annuler' | t }}</button>
+    </div>
+  </form>
+  }
+
+  <!-- Codes de secours, montrés une seule fois -->
+  @if (codesSecours(); as codes) {
+  <div class="codes-secours" role="status">
+    <div class="fw-semibold mb-1"><i class="ri-key-2-line me-1" aria-hidden="true"></i>{{ 'Vos codes de secours' | t }}</div>
+    <p class="small mb-2">{{ 'Gardez-les en lieu sûr : chacun remplace une fois le code de l’application si vous perdez votre téléphone. Ils ne seront plus affichés.' | t }}</p>
+    <ul>
+      @for (c of codes; track c) { <li><code>{{ c }}</code></li> }
+    </ul>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-sm btn-light border" (click)="telechargerCodes()"><i class="ri-download-2-line me-1" aria-hidden="true"></i>{{ 'Télécharger' | t }}</button>
+      <button type="button" class="btn btn-sm btn-primary" (click)="codesSecours.set(null)">{{ 'J’ai gardé mes codes' | t }}</button>
+    </div>
+  </div>
+  }
+
+  <!-- Mon application -->
+  @if (configuree()) {
+  <div class="ligne-compte">
+    <i class="ri-checkbox-circle-fill" style="color: var(--nj-succes)" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ 'Votre application est configurée.' | t }}
+      <span style="color: var(--gs-texte-doux)">{{ e.moi.codes_secours_restants }} {{ 'code(s) de secours restant(s).' | t }}</span></span>
+    @if (!action()) {
+    <button type="button" class="btn btn-sm btn-light border" (click)="ouvrir({ type: 'codes' })">{{ 'Nouveaux codes de secours' | t }}</button>
+    }
+  </div>
+  }
+
+  <!-- Où en sont les autres administrateurs -->
+  @if (e.admins.length) {
+  <h6 class="fw-semibold mt-4 mb-2">{{ 'Où en sont les autres administrateurs' | t }}</h6>
+  <ul class="liste-admins">
+    @for (admin of e.admins; track admin.id) {
+    <li>
+      <i [class]="statut(admin).fait ? 'ri-checkbox-circle-fill fait' : 'ri-time-line'" aria-hidden="true"></i>
+      <span class="flex-grow-1 text-truncate">{{ admin.email }}<small class="d-block">{{ statut(admin).libelle | t }}</small></span>
+      @if (admin.application_configuree && configuree() && !action()) {
+      <button type="button" class="btn btn-sm btn-light border" (click)="ouvrir({ type: 'reinitialiser', id: admin.id, email: admin.email })">
+        {{ 'Remettre à zéro' | t }}
+      </button>
+      }
+    </li>
+    }
+  </ul>
+  }
+  }
+</section>
