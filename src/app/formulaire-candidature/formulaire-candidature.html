@@ -155,12 +155,24 @@
           <div class="mb-4">
             <span class="form-label fw-semibold d-block" id="libelle-lettre">{{ 'Lettre de motivation' | t }} <span class="text-danger">*</span></span>
             <div class="gs-choix mb-2" role="radiogroup" aria-labelledby="libelle-lettre">
+              @if (aUneLettreProfil()) {
+              <input type="radio" id="lettre-profil" name="mode-lettre" [checked]="modeLettre() === 'profil'" (change)="changerModeLettre('profil')">
+              <label for="lettre-profil"><i class="ri-file-text-line"></i>{{ 'Ma lettre enregistrée' | t }}</label>
+              }
               <input type="radio" id="lettre-ecrire" name="mode-lettre" [checked]="modeLettre() === 'ecrire'" (change)="changerModeLettre('ecrire')">
               <label for="lettre-ecrire"><i class="ri-edit-line"></i>{{ 'L\'écrire ici' | t }}</label>
               <input type="radio" id="lettre-joindre" name="mode-lettre" [checked]="modeLettre() === 'joindre'" (change)="changerModeLettre('joindre')">
               <label for="lettre-joindre"><i class="ri-attachment-2"></i>{{ 'Joindre un PDF' | t }}</label>
             </div>
-            @if (modeLettre() === 'joindre') {
+            @if (modeLettre() === 'profil') {
+            <div class="fichier" data-test="lettre-profil">
+              <i class="ri-file-text-line"></i>
+              <div class="flex-grow-1">
+                <div class="nom">{{ 'Lettre de votre profil' | t }}</div>
+                <small>{{ 'Jointe automatiquement.' | t }} <a routerLink="/dashboardetudiant/profil">{{ 'La modifier' | t }}</a></small>
+              </div>
+            </div>
+            } @else if (modeLettre() === 'joindre') {
             @if (fichierLettre(); as f) {
             <div class="fichier">
               <i class="ri-file-text-line"></i>
