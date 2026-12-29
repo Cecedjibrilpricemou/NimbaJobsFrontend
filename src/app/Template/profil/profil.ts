@@ -13,7 +13,7 @@ import {
 } from '../../shared/profil-candidat';
 
 const CHAMPS_PROFIL = ['etablissement', 'faculte', 'filiere', 'niveau_etude', 'domaine', 'annee_diplome', 'poste', 'experience'];
-import { erreurFichierCv } from '../../shared/fichier-cv';
+import { erreurFichierCv, erreurFichierLettre } from '../../shared/fichier-cv';
 
 const COMPETENCES_MAX = 20;
 const PRESENTATION_MAX = 1500;
@@ -112,6 +112,11 @@ export class Profil implements OnInit {
   readonly cvEnCours = signal(false);
   readonly erreurCv = signal<string | null>(null);
 
+  // Lettre de motivation type
+  readonly aUneLettre = signal(false);
+  readonly lettreEnCours = signal(false);
+  readonly erreurLettre = signal<string | null>(null);
+
   /** Type de profil : décide des champs du parcours affichés et exigés */
   readonly typeProfil = signal<TypeProfil>('etudiant');
   readonly profil = computed(() => PROFILS[this.typeProfil()]);
@@ -121,7 +126,7 @@ export class Profil implements OnInit {
 
     this.userservice.getProfil().subscribe({
       next: (data) => {
-        const { competences, a_un_cv, alertes_email, ...reste } = data ?? ({} as any);
+        const { competences, a_un_cv, a_une_lettre, alertes_email, ...reste } = data ?? ({} as any);
         // On remplace les null par des valeurs vides pour les champs texte
         const propre = Object.fromEntries(
           Object.entries(reste).map(([cle, valeur]) => [cle, valeur ?? ''])
@@ -134,6 +139,7 @@ export class Profil implements OnInit {
         this.appliquerType(propre['type_profil'] as TypeProfil, false);
         this.competences.set(competences ?? []);
         this.aUnCv.set(!!a_un_cv);
+        this.aUneLettre.set(!!a_une_lettre);
         this.alertesEmail.set(alertes_email !== false);
         this.chargement.set(false);
       },
@@ -311,6 +317,52 @@ export class Profil implements OnInit {
       error: (err) => {
         this.cvEnCours.set(false);
         this.notifications.erreur(messageErreurApi(err, 'Le CV n’a pas pu être retiré.'));
+      },
+    });
+  }
+  // ---------- Lettre de motivation type ----------
+  onLettreChoisie(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0];
+    input.value = '';
+    if (!fichier) return;
+
+    const erreur = erreurFichierLettre(fichier);
+    this.erreurLettre.set(erreur);
+    if (erreur) return;
+
+    this.lettreEnCours.set(true);
+    this.userservice.envoyerLettreProfil(fichier).subscribe({
+      next: () => {
+        this.aUneLettre.set(true);
+        this.lettreEnCours.set(false);
+        this.notifications.succes('Lettre enregistrée : vous pourrez la joindre en un clic quand vous postulez.');
+      },
+      error: (err) => {
+        this.lettreEnCours.set(false);
+        this.erreurLettre.set(messageErreurApi(err, "La lettre n'a pas pu être enregistrée."));
+      },
+    });
+  }
+
+  telechargerLettre(): void {
+    this.userservice.telechargerLettreProfil().subscribe({
+      next: (blob) => enregistrerFichier(blob, 'ma-lettre-de-motivation.pdf'),
+      error: () => this.notifications.erreur('Impossible de télécharger la lettre.'),
+    });
+  }
+
+  supprimerLettre(): void {
+    this.lettreEnCours.set(true);
+    this.userservice.supprimerLettreProfil().subscribe({
+      next: () => {
+        this.aUneLettre.set(false);
+        this.lettreEnCours.set(false);
+        this.notifications.info('Lettre retirée de votre profil. Vos candidatures déjà envoyées gardent la leur.');
+      },
+      error: (err) => {
+        this.lettreEnCours.set(false);
+        this.notifications.erreur(messageErreurApi(err, 'La lettre n’a pas pu être retirée.'));
       },
     });
   }

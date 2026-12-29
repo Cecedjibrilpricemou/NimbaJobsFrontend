@@ -102,6 +102,8 @@ export class FormulaireCandidature implements OnInit {
   /** CV enregistré dans le profil, et choix de l'utiliser */
   readonly aUnCvProfil = signal(false);
   readonly utiliserCvProfil = signal(false);
+  /** Lettre de motivation type enregistrée dans le profil */
+  readonly aUneLettreProfil = signal(false);
   /** Enregistrer le fichier envoyé dans le profil (pour la prochaine fois) */
   readonly garderDansProfil = signal(true);
 
@@ -139,6 +141,9 @@ export class FormulaireCandidature implements OnInit {
       next: (profil) => {
         this.aUnCvProfil.set(!!profil?.a_un_cv);
         this.utiliserCvProfil.set(!!profil?.a_un_cv);
+        this.aUneLettreProfil.set(!!profil?.a_une_lettre);
+        // Lettre enregistrée : proposée d'office, comme le CV (le candidat peut en écrire une autre)
+        if (profil?.a_une_lettre && this.modeLettre() === 'ecrire' && !this.lettre.value) this.changerModeLettre('profil');
         if (!profil?.telephone) {
           this.telephoneRequis.set(true);
           this.formPb.controls.telephone.addValidators(Validators.required);
@@ -153,12 +158,12 @@ export class FormulaireCandidature implements OnInit {
     return this.formulaire.controls.lettre_motivation;
   }
 
-  // ---------- Lettre : écrite OU jointe en PDF ----------
-  readonly modeLettre = signal<'ecrire' | 'joindre'>('ecrire');
+  // ---------- Lettre : écrite, jointe en PDF, ou reprise du profil ----------
+  readonly modeLettre = signal<'ecrire' | 'joindre' | 'profil'>('ecrire');
   readonly fichierLettre = signal<File | null>(null);
   readonly erreurLettre = signal<string | null>(null);
 
-  changerModeLettre(mode: 'ecrire' | 'joindre'): void {
+  changerModeLettre(mode: 'ecrire' | 'joindre' | 'profil'): void {
     this.modeLettre.set(mode);
     this.erreurLettre.set(null);
     // Lettre jointe : le texte n'est plus demandé
@@ -222,7 +227,7 @@ export class FormulaireCandidature implements OnInit {
       this.erreurCv.set('Ajoutez votre CV au format PDF.');
     }
     const lettreJointe = this.modeLettre() === 'joindre' ? this.fichierLettre() : null;
-    const lettrePrete = this.modeLettre() === 'ecrire' || !!lettreJointe;
+    const lettrePrete = this.modeLettre() !== 'joindre' || !!lettreJointe;
     if (!lettrePrete) {
       this.erreurLettre.set('Joignez votre lettre de motivation au format PDF.');
     }
@@ -234,6 +239,7 @@ export class FormulaireCandidature implements OnInit {
     const donnees = new FormData();
     donnees.append('offre_id', String(this.offreId));
     if (lettreJointe) donnees.append('lettre', lettreJointe);
+    else if (this.modeLettre() === 'profil') donnees.append('lettre_profil', '1');
     else donnees.append('lettre_motivation', this.lettre.value.trim());
     // Sans fichier, l'API reprend le CV enregistré dans le profil
     const fichier = this.utiliserCvProfil() ? null : this.fichierCv();

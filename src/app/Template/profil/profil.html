@@ -31,6 +31,33 @@
   </div>
 </section>
 
+<!-- Lettre de motivation type, reprise en un clic quand vous postulez -->
+<section class="gs-carte p-3 p-md-4 mb-3 bloc-cv" aria-labelledby="titre-lettre" data-test="bloc-lettre">
+  <i class="ri-file-edit-line icone-cv" [class.present]="aUneLettre()" aria-hidden="true"></i>
+  <div class="flex-grow-1">
+    <h5 id="titre-lettre" class="section-form mb-1">{{ 'Ma lettre de motivation' | t }}</h5>
+    <p class="aide mb-0">
+      @if (aUneLettre()) { {{ 'Lettre enregistrée. Vous pouvez la joindre en un clic quand vous postulez.' | t }} }
+      @else { {{ 'Enregistrez une lettre type (PDF, 2 Mo max) pour la joindre en un clic. Vous pourrez toujours en écrire une autre pour une offre.' | t }} }
+    </p>
+    @if (erreurLettre()) { <small class="text-danger d-block mt-1">{{ erreurLettre()! | t }}</small> }
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (aUneLettre()) {
+    <button type="button" class="btn btn-light border btn-sm" (click)="telechargerLettre()"><i class="ri-download-2-line me-1"></i>{{ 'Voir' | t }}</button>
+    <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="lettreEnCours()" (click)="supprimerLettre()" [aria-label]="'Retirer la lettre' | t">
+      <i class="ri-delete-bin-line"></i></button>
+    }
+    <label class="btn btn-primary btn-sm mb-0" [class.disabled]="lettreEnCours()">
+      @if (lettreEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+      @else { <i class="ri-upload-cloud-2-line me-1"></i> }
+      {{ (aUneLettre() ? 'Remplacer' : 'Ajouter ma lettre') | t }}
+      <input type="file" accept="application/pdf,.pdf" class="visually-hidden" (change)="onLettreChoisie($event)" [disabled]="lettreEnCours()"
+        [attr.aria-label]="'Choisir ma lettre de motivation (PDF)' | t">
+    </label>
+  </div>
+</section>
+
 <!-- Point 1 : alertes email sur les nouvelles offres -->
 <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-alertes">
   <div class="form-check form-switch mb-0">
