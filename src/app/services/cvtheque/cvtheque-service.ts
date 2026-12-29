@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -21,6 +21,8 @@ export interface ProfilCvtheque {
   presentation_courte: string | null;
   experiences_verifiees: number;
   deja_contacte_le: string | null;
+  /** La personne autorise le téléchargement de son CV */
+  cv_telechargeable?: boolean;
 }
 
 export interface ResultatCvtheque {
@@ -33,14 +35,25 @@ export interface ResultatCvtheque {
   quota?: number;
   contacts_utilises?: number;
   offres?: { id: number; titre: string }[];
+  /** CV téléchargeables pour cette recherche (null sans mot-clé) */
+  cv_disponibles?: number | null;
+  telechargements_jour?: number;
+  plafond_jour?: number;
+  cv_par_zip?: number;
 }
 
-export interface FiltresCvtheque { q?: string; ville?: string; type_profil?: string; verifie?: boolean; page?: number }
+export interface FiltresCvtheque { q?: string; ville?: string; type_profil?: string; verifie?: boolean; cv?: boolean; page?: number }
+
+/** Réglages du candidat : visible dans la CVthèque, CV téléchargeable */
+export interface ReglageCvtheque { visible?: boolean; cv?: boolean }
 
 export interface MaCvtheque {
   visible: boolean;
   depuis: string | null;
   apercu: ProfilCvtheque;
+  cv_telechargeable: boolean;
+  a_un_cv: boolean;
+  telechargements?: { id: number; entreprise: { id: number; nom: string } | null; le: string }[];
   contacts: { id: number; entreprise: { id: number; nom: string } | null; offre: { id: number; titre: string } | null; message: string; le: string }[];
 }
 
@@ -67,8 +80,8 @@ export class CvthequeService {
     return this.http.get<MaCvtheque>(`${this.url}/cvtheque`);
   }
 
-  regler(visible: boolean): Observable<{ message: string; visible: boolean }> {
-    return this.http.put<{ message: string; visible: boolean }>(`${this.url}/cvtheque`, { visible });
+  regler(reglage: ReglageCvtheque): Observable<{ message: string; visible: boolean; cv_telechargeable: boolean }> {
+    return this.http.put<{ message: string; visible: boolean; cv_telechargeable: boolean }>(`${this.url}/cvtheque`, reglage);
   }
 
   /* Entreprise */
@@ -78,6 +91,20 @@ export class CvthequeService {
       if (valeur !== undefined && valeur !== null && valeur !== '' && valeur !== false) params = params.set(cle, valeur === true ? '1' : String(valeur));
     }
     return this.http.get<ResultatCvtheque>(`${this.url}/entreprise/me/cvtheque`, { params });
+  }
+
+  /** CV d'une personne (si elle l'a autorisé) */
+  telechargerCv(id: number): Observable<HttpResponse<Blob>> {
+    return this.http.get(`${this.url}/entreprise/me/cvtheque/${id}/cv`, { responseType: 'blob', observe: 'response' });
+  }
+
+  /** ZIP des CV d'une recherche par mot-clé, sans les fiches décochées */
+  telechargerZip(filtres: FiltresCvtheque, exclus: number[]): Observable<HttpResponse<Blob>> {
+    const corps: Record<string, unknown> = { exclus };
+    for (const [cle, valeur] of Object.entries(filtres)) {
+      if (cle !== 'page' && valeur !== undefined && valeur !== null && valeur !== '' && valeur !== false) corps[cle] = valeur;
+    }
+    return this.http.post(`${this.url}/entreprise/me/cvtheque/cv-zip`, corps, { responseType: 'blob', observe: 'response' });
   }
 
   contacter(id: number, message: string, offre_id: number | null): Observable<{ message: string; contacts_utilises: number; deja_contacte_le: string }> {
