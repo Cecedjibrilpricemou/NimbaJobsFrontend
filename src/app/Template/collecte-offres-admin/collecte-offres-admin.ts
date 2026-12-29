@@ -5,15 +5,24 @@ import { NotificationService } from '../../services/notification/notification-se
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { PAYS } from '../../shared/profil-candidat';
 import { PAYS_DU_MONDE } from '../../shared/pays-du-monde';
-import { libellesCouverture, TYPES_OFFRE } from '../../shared/type-offre';
+import { libellesCouverture, TYPES_OFFRE, TypeOffre } from '../../shared/type-offre';
 import {
-  AnnonceCollectee, ChampsPublication, ChampsSource, CollecteOffresService, EtatIa, ReglagesIa, SourceOffre, StatutAnnonce,
+  AnnonceCollectee, ChampsPublication, ChampsSource, CollecteOffresService, EtatIa, FormatSource, ReglagesIa, SourceOffre, StatutAnnonce,
 } from '../../services/collecte-offres/collecte-offres-service';
 
 type Onglet = StatutAnnonce | 'sources';
 
+/** Source proposée, ajoutée en un clic (puis vérifiée dans le formulaire) */
+export interface SourceProposee {
+  nom: string;
+  url: string;
+  pays: string | null;
+  format?: FormatSource;
+  type_offre?: TypeOffre;
+}
+
 /** Sites officiels proposés : flux ReliefWeb (ONU) des offres des ONG et agences, par pays */
-export const SOURCES_PROPOSEES: { nom: string; url: string; pays: string }[] = [
+export const SOURCES_PROPOSEES: SourceProposee[] = [
   { nom: 'ReliefWeb (ONU) - Guinée', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C110%29', pays: 'Guinée' },
   { nom: 'ReliefWeb (ONU) - Sierra Leone', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C211%29', pays: 'Sierra Leone' },
   { nom: 'ReliefWeb (ONU) - Libéria', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C139%29', pays: 'Libéria' },
@@ -22,6 +31,20 @@ export const SOURCES_PROPOSEES: { nom: string; url: string; pays: string }[] = [
   { nom: "ReliefWeb (ONU) - Côte d'Ivoire", url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C69%29', pays: "Côte d'Ivoire" },
   { nom: 'ReliefWeb (ONU) - Burkina Faso', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C46%29', pays: 'Burkina Faso' },
 ];
+
+/**
+ * Pages officielles de bourses, lues par l'IA. Vérifiées le 29/12/2026 :
+ * autorisées par robots.txt, lisibles sans JavaScript, liens vers les bourses.
+ */
+export const BOURSES_PROPOSEES: SourceProposee[] = [
+  { nom: 'Campus France Guinée - bourses', url: 'https://www.guinee.campusfrance.org/les-bourses-destinees-aux-etudiants-internationaux', pays: 'France' },
+  { nom: 'Campus France - bourses pour étudiants étrangers', url: 'https://www.campusfrance.org/fr/bourses-etudiants-etrangers', pays: 'France' },
+  { nom: 'Chevening (gouvernement britannique)', url: 'https://www.chevening.org/scholarships/', pays: 'Royaume-Uni' },
+  { nom: 'Bourses du Commonwealth (Royaume-Uni)', url: 'https://cscuk.fcdo.gov.uk/scholarships/', pays: 'Royaume-Uni' },
+  { nom: 'Türkiye Bursları (gouvernement turc)', url: 'https://www.turkiyeburslari.gov.tr/', pays: 'Turquie' },
+  { nom: 'Mastercard Foundation Scholars', url: 'https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/', pays: null },
+  { nom: 'Banque islamique de développement - bourses', url: 'https://www.isdb.org/scholarships', pays: null },
+].map((b) => ({ ...b, format: 'page' as const, type_offre: 'bourse' as const }));
 
 /** Modèles de l'IA proposés, du moins cher au plus précis */
 export const MODELES_IA: Record<string, string> = {
@@ -81,9 +104,11 @@ export class CollecteOffresAdmin implements OnInit {
 
   readonly aValider = computed(() => this.sources().reduce((n, s) => n + s.a_valider, 0));
   readonly propositions = computed(() => SOURCES_PROPOSEES.filter((p) => !this.sources().some((s) => s.url === p.url)));
+  readonly boursesProposees = computed(() => BOURSES_PROPOSEES.filter((p) => !this.sources().some((s) => s.url === p.url)));
 
   ngOnInit(): void {
     this.chargerSources();
+    this.chargerIa();
     this.choisir('a_valider');
   }
 
@@ -129,6 +154,24 @@ export class CollecteOffresAdmin implements OnInit {
       next: (r) => this.ia.set(r),
       error: (e) => this.notifications.erreur(messageErreurApi(e, 'La lecture par l\'IA n\'a pas pu être chargée.')),
     });
+  }
+
+  /** Où en est la traduction par l'IA d'une annonce de flux */
+  traduction(a: AnnonceCollectee): { texte: string; icone: string; alerte: boolean } | null {
+    switch (a.traduction) {
+      case 'a_faire':
+        return this.ia() && !this.ia()!.cle_presente
+          ? { texte: 'À traduire : la clé de l\'IA n\'est pas configurée', icone: 'ri-key-2-line', alerte: true }
+          : { texte: 'Traduction en cours', icone: 'ri-translate-2', alerte: false };
+      case 'en_cours':
+        return { texte: 'Traduction en cours', icone: 'ri-translate-2', alerte: false };
+      case 'faite':
+        return { texte: 'Traduite et résumée par l\'IA : vérifiez avant de publier', icone: 'ri-sparkling-line', alerte: false };
+      case 'echec':
+        return { texte: 'Traduction impossible : corrigez l\'annonce avant de publier', icone: 'ri-error-warning-line', alerte: true };
+      default:
+        return null;
+    }
   }
 
   couverture(a: AnnonceCollectee): string {
@@ -231,14 +274,15 @@ export class CollecteOffresAdmin implements OnInit {
 
   // ----- Sources -----
 
-  nouvelleSource(proposee?: { nom: string; url: string; pays: string }): void {
+  nouvelleSource(proposee?: SourceProposee): void {
     this.erreursSource.set({});
-    this.formulaireSource.set({ id: null, nom: proposee?.nom ?? '', format: 'rss', url: proposee?.url ?? '', type_offre: 'emploi', pays: proposee?.pays ?? 'Guinée', active: true });
+    this.formulaireSource.set({ id: null, nom: proposee?.nom ?? '', format: proposee?.format ?? 'rss', url: proposee?.url ?? '',
+      type_offre: proposee?.type_offre ?? 'emploi', pays: proposee ? proposee.pays : 'Guinée', active: true, traduire: true });
   }
 
   modifierSource(s: SourceOffre): void {
     this.erreursSource.set({});
-    this.formulaireSource.set({ id: s.id, nom: s.nom, format: s.format, url: s.url, type_offre: s.type_offre, pays: s.pays, active: s.active });
+    this.formulaireSource.set({ id: s.id, nom: s.nom, format: s.format, url: s.url, type_offre: s.type_offre, pays: s.pays, active: s.active, traduire: s.traduire });
   }
 
   champSource<K extends keyof ChampsSource>(champ: K, valeur: ChampsSource[K]): void {
@@ -249,7 +293,7 @@ export class CollecteOffresAdmin implements OnInit {
   enregistrerSource(): void {
     const f = this.formulaireSource();
     if (!f) return;
-    const champs: ChampsSource = { nom: f.nom.trim(), format: f.format, url: f.url.trim(), type_offre: f.type_offre, pays: f.pays || null, active: f.active };
+    const champs: ChampsSource = { nom: f.nom.trim(), format: f.format, url: f.url.trim(), type_offre: f.type_offre, pays: f.pays || null, active: f.active, traduire: f.traduire };
     this.enCours.set('source');
     const requete = f.id ? this.service.modifierSource(f.id, champs) : this.service.creerSource(champs);
     requete.subscribe({
@@ -264,7 +308,7 @@ export class CollecteOffresAdmin implements OnInit {
 
   basculer(s: SourceOffre): void {
     this.enCours.set('source-' + s.id);
-    this.service.modifierSource(s.id, { nom: s.nom, format: s.format, url: s.url, type_offre: s.type_offre, pays: s.pays, active: !s.active }).subscribe({
+    this.service.modifierSource(s.id, { nom: s.nom, format: s.format, url: s.url, type_offre: s.type_offre, pays: s.pays, active: !s.active, traduire: s.traduire }).subscribe({
       next: () => { this.enCours.set(null); this.notifications.succes(s.active ? 'Source mise en pause.' : 'Source reprise.'); this.chargerSources(); },
       error: (e) => this.echec(e, 'La source n\'a pas pu être modifiée.'),
     });
