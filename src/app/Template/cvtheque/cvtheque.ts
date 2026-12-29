@@ -1,4 +1,4 @@
-import { Component, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,20 +6,22 @@ import { TPipe } from '../../shared/preferences/traduction';
 import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
-import { CvthequeService, ProfilCvtheque, ResultatCvtheque } from '../../services/cvtheque/cvtheque-service';
+import { CvthequeService, FiltresCvtheque, ProfilCvtheque, ResultatCvtheque } from '../../services/cvtheque/cvtheque-service';
+import { enregistrerFichier } from '../../services/candidature/candidature-service';
 
 const TYPES: Record<string, string> = { etudiant: 'Étudiant', diplome: 'Jeune diplômé', professionnel: 'Professionnel' };
 
 /**
  * Lot 11.1 : CVthèque côté entreprise. Seules les personnes qui l'ont choisi y figurent.
  * Avec un pass : recherche et contact par email (quota sur 30 jours).
+ * CV autorisés par la personne : téléchargement un par un, ou en ZIP pour une recherche par mot-clé.
  */
 @Component({
   selector: 'app-cvtheque',
   imports: [TPipe, FormsModule, RouterLink],
   template: `
     <h2 class="gs-titre-page">{{ 'CVthèque' | t }}</h2>
-    <p class="gs-sous-titre">{{ 'Des personnes qui ont choisi d\\'être trouvées par les entreprises. Vous voyez leur profil, jamais leurs coordonnées : vous leur écrivez, elles répondent si elles le souhaitent.' | t }}</p>
+    <p class="gs-sous-titre">{{ 'Des personnes qui ont choisi d\\'être trouvées par les entreprises. Vous voyez leur profil, jamais leurs coordonnées : vous leur écrivez, elles répondent si elles le souhaitent.' | t }} {{ 'Certaines acceptent aussi que vous téléchargiez leur CV.' | t }}</p>
 
     @if (resultat(); as r) {
       @if (r.pass_requis) {
@@ -52,6 +54,10 @@ const TYPES: Record<string, string> = { etudiant: 'Étudiant', diplome: 'Jeune d
             <input id="cv-verifie" type="checkbox" class="form-check-input" name="verifie" [(ngModel)]="verifie">
             <label class="form-check-label" for="cv-verifie">{{ 'Avec une expérience vérifiée' | t }}</label>
           </div>
+          <div class="form-check verifie">
+            <input id="cv-telechargeable" type="checkbox" class="form-check-input" name="cv" [(ngModel)]="avecCv">
+            <label class="form-check-label" for="cv-telechargeable">{{ 'Avec un CV téléchargeable' | t }}</label>
+          </div>
           <button type="submit" class="btn btn-primary" [disabled]="chargement()">{{ 'Rechercher' | t }}</button>
         </form>
 
@@ -59,6 +65,28 @@ const TYPES: Record<string, string> = { etudiant: 'Étudiant', diplome: 'Jeune d
           <span>{{ (r.total === 1 ? '1 profil' : '{n} profils') | t: { n: r.total } }}</span>
           <span>{{ 'Contacts utilisés sur 30 jours : {u} sur {q}' | t: { u: r.contacts_utilises ?? 0, q: r.quota ?? 0 } }}</span>
         </p>
+
+        @if (motCle() && (r.cv_disponibles ?? 0) > 0) {
+          <div class="gs-carte p-3 mb-3 lot-cv" data-test="lot-cv">
+            <div class="min-w-0">
+              <p class="fw-bold mb-1">{{ ((r.cv_disponibles ?? 0) > 1 ? '{n} CV téléchargeables pour « {q} »' : '1 CV téléchargeable pour « {q} »') | t: { n: r.cv_disponibles ?? 0, q: motCle() } }}</p>
+              <p class="aide mb-0">{{ 'Décochez les fiches à laisser de côté. Jusqu\\'à {z} CV par fichier ZIP et {p} par jour : {u} téléchargés aujourd\\'hui.' | t: { z: r.cv_par_zip ?? 0, p: r.plafond_jour ?? 0, u: r.telechargements_jour ?? 0 } }}</p>
+            </div>
+            <div class="actions-lot">
+              @if (cvDeLaPage(r).length) {
+                <button type="button" class="btn btn-light border btn-sm" (click)="cocherPage(r, toutCoche(r) ? false : true)" data-test="cocher-page">
+                  {{ (toutCoche(r) ? 'Tout décocher sur cette page' : 'Tout cocher sur cette page') | t }}</button>
+              }
+              <button type="button" class="btn btn-primary" (click)="telechargerZip()" data-test="telecharger-zip"
+                [disabled]="telechargement() !== null || nombreZip(r) === 0">
+                @if (telechargement() === 'zip') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+                @else { <i class="ri-file-zip-line" aria-hidden="true"></i> }
+                {{ 'Télécharger les CV de cette recherche ({n})' | t: { n: nombreZip(r) } }}</button>
+            </div>
+          </div>
+        } @else if (!motCle() && aDesCv(r)) {
+          <p class="aide astuce"><i class="ri-lightbulb-line" aria-hidden="true"></i>{{ 'Cherchez un métier ou une compétence pour télécharger plusieurs CV d\\'un coup.' | t }}</p>
+        }
 
         @if (r.profils.length) {
           <ul class="profils">
@@ -83,6 +111,21 @@ const TYPES: Record<string, string> = { etudiant: 'Étudiant', diplome: 'Jeune d
                 @if (p.presentation_courte) { <p class="presentation">{{ p.presentation_courte }}</p> }
                 @if (p.competences.length) {
                   <ul class="competences">@for (c of p.competences; track c) { <li>{{ c }}</li> }</ul>
+                }
+                @if (p.cv_telechargeable) {
+                  <div class="cv" data-test="cv-telechargeable">
+                    @if (motCle()) {
+                      <div class="form-check m-0">
+                        <input class="form-check-input" type="checkbox" [id]="'zip-' + p.id" [checked]="!exclus().has(p.id)" (change)="basculer(p.id)">
+                        <label class="form-check-label" [for]="'zip-' + p.id">{{ 'Dans le ZIP' | t }}</label>
+                      </div>
+                    }
+                    <button type="button" class="btn btn-light border btn-sm" (click)="telechargerCv(p)" [disabled]="telechargement() !== null"
+                      data-test="telecharger-cv">
+                      @if (telechargement() === p.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+                      @else { <i class="ri-download-2-line" aria-hidden="true"></i> }
+                      {{ 'Télécharger le CV' | t }}</button>
+                  </div>
                 }
                 @if (p.deja_contacte_le) {
                   <p class="contacte"><i class="ri-mail-check-line" aria-hidden="true"></i>{{ 'Contacté le {d}' | t: { d: date(p.deja_contacte_le) } }}</p>
@@ -151,6 +194,14 @@ const TYPES: Record<string, string> = { etudiant: 'Étudiant', diplome: 'Jeune d
     .contacte i { margin-right: .3rem; }
     .contact { border-top: 1px solid var(--nj-bordure); padding-top: .6rem; }
     .contact .btn { white-space: nowrap; }
+    .lot-cv { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem 1.2rem;
+              border-left: 4px solid var(--nj-or); }
+    .actions-lot { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .actions-lot .btn i { margin-right: .3rem; }
+    .aide { font-size: .88rem; color: var(--nj-encre-douce); }
+    .astuce i { margin-right: .35rem; color: var(--nj-or); }
+    .cv { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; border-top: 1px solid var(--nj-bordure); padding-top: .55rem; }
+    .cv .btn i { margin-right: .25rem; }
     .pages { display: flex; justify-content: center; align-items: center; gap: .8rem; margin-top: 1rem; }
     .min-w-0 { min-width: 0; }
   `,
@@ -167,11 +218,18 @@ export class Cvtheque implements OnInit {
   readonly aContacter = signal<number | null>(null);
   readonly envoi = signal(false);
   readonly erreur = signal<string | null>(null);
+  /** Filtres de la recherche affichée (et non ceux en cours de saisie) */
+  readonly filtresActifs = signal<FiltresCvtheque>({});
+  readonly motCle = computed(() => (this.filtresActifs().q ?? '').trim());
+  /** Fiches décochées : laissées hors du ZIP */
+  readonly exclus = signal<ReadonlySet<number>>(new Set());
+  readonly telechargement = signal<number | 'zip' | null>(null);
 
   q = '';
   ville = '';
   type = '';
   verifie = false;
+  avecCv = false;
   message = '';
   offreId: number | null = null;
 
@@ -181,8 +239,16 @@ export class Cvtheque implements OnInit {
 
   chercher(page: number): void {
     this.chargement.set(true);
-    this.service.chercher({ q: this.q.trim(), ville: this.ville.trim(), type_profil: this.type, verifie: this.verifie, page }).subscribe({
-      next: (r) => { this.resultat.set(r); this.chargement.set(false); },
+    // Changer de page garde la recherche affichée ; une nouvelle recherche repart de zéro
+    const filtres: FiltresCvtheque = page === 1
+      ? { q: this.q.trim(), ville: this.ville.trim(), type_profil: this.type, verifie: this.verifie, cv: this.avecCv }
+      : this.filtresActifs();
+    this.service.chercher({ ...filtres, page }).subscribe({
+      next: (r) => {
+        this.resultat.set(r);
+        this.chargement.set(false);
+        if (page === 1) { this.filtresActifs.set(filtres); this.exclus.set(new Set()); }
+      },
       error: (e) => { this.chargement.set(false); this.notifications.erreur(messageErreurApi(e, 'Impossible de charger la CVthèque.')); },
     });
   }
@@ -210,6 +276,91 @@ export class Cvtheque implements OnInit {
       },
       error: (e) => { this.envoi.set(false); this.erreur.set(messageErreurApi(e, 'Le message n\'a pas pu être envoyé.')); },
     });
+  }
+
+  /* ----- Téléchargement des CV ----- */
+
+  cvDeLaPage(r: ResultatCvtheque): ProfilCvtheque[] {
+    return r.profils.filter((p) => p.cv_telechargeable);
+  }
+
+  aDesCv(r: ResultatCvtheque): boolean {
+    return r.profils.some((p) => p.cv_telechargeable);
+  }
+
+  toutCoche(r: ResultatCvtheque): boolean {
+    return this.cvDeLaPage(r).every((p) => !this.exclus().has(p.id));
+  }
+
+  basculer(id: number): void {
+    this.exclus.update((s) => {
+      const copie = new Set(s);
+      if (copie.has(id)) copie.delete(id); else copie.add(id);
+      return copie;
+    });
+  }
+
+  cocherPage(r: ResultatCvtheque, cocher: boolean): void {
+    this.exclus.update((s) => {
+      const copie = new Set(s);
+      for (const p of this.cvDeLaPage(r)) { if (cocher) copie.delete(p.id); else copie.add(p.id); }
+      return copie;
+    });
+  }
+
+  /** CV qui iront dans le ZIP : ceux de la recherche, moins les décochés, sous les plafonds */
+  nombreZip(r: ResultatCvtheque): number {
+    const restantJour = Math.max(0, (r.plafond_jour ?? 0) - (r.telechargements_jour ?? 0));
+    return Math.max(0, Math.min((r.cv_disponibles ?? 0) - this.exclus().size, r.cv_par_zip ?? 0, restantJour));
+  }
+
+  telechargerCv(p: ProfilCvtheque): void {
+    if (this.telechargement() !== null) return;
+    this.telechargement.set(p.id);
+    this.service.telechargerCv(p.id).subscribe({
+      next: (rep) => {
+        this.telechargement.set(null);
+        if (rep.body) enregistrerFichier(rep.body, this.nomFichier(rep.headers.get('Content-Disposition'), `CV - ${p.nom}.pdf`));
+        this.compterTelechargements(1);
+      },
+      error: (e) => this.erreurTelechargement(e, 'Le CV n\'a pas pu être téléchargé.'),
+    });
+  }
+
+  telechargerZip(): void {
+    if (this.telechargement() !== null) return;
+    this.telechargement.set('zip');
+    this.service.telechargerZip(this.filtresActifs(), [...this.exclus()]).subscribe({
+      next: (rep) => {
+        this.telechargement.set(null);
+        if (rep.body) enregistrerFichier(rep.body, this.nomFichier(rep.headers.get('Content-Disposition'), 'CV.zip'));
+        const n = Number(rep.headers.get('X-Nombre-Cv') ?? 0);
+        this.compterTelechargements(n);
+        this.notifications.succes(n > 1 ? `${n} CV téléchargés.` : '1 CV téléchargé.');
+      },
+      error: (e) => this.erreurTelechargement(e, 'Les CV n\'ont pas pu être téléchargés.'),
+    });
+  }
+
+  private compterTelechargements(n: number): void {
+    this.resultat.update((res) => res && ({ ...res, telechargements_jour: (res.telechargements_jour ?? 0) + n }));
+  }
+
+  /** Nom donné par le serveur (forme UTF-8 en priorité) */
+  private nomFichier(entete: string | null, parDefaut: string): string {
+    const utf8 = /filename\*=utf-8''([^;]+)/i.exec(entete ?? '')?.[1];
+    if (utf8) { try { return decodeURIComponent(utf8); } catch { /* nom simple ci-dessous */ } }
+    return /filename="?([^";]+)"?/.exec(entete ?? '')?.[1] ?? parDefaut;
+  }
+
+  /** Erreur reçue comme fichier : on lit le message JSON */
+  private async erreurTelechargement(e: any, parDefaut: string): Promise<void> {
+    this.telechargement.set(null);
+    let corps = e?.error;
+    if (corps instanceof Blob) {
+      try { corps = JSON.parse(await corps.text()); } catch { corps = null; }
+    }
+    this.notifications.erreur(messageErreurApi({ ...e, error: corps }, parDefaut));
   }
 
   libelleType(t: string | null): string {
