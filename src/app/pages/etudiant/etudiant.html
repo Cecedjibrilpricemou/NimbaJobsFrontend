@@ -1,7 +1,7 @@
 <app-auth-layout [accroche]="profil().titre" [arguments]="arguments">
 
   <h2 class="auth-titre">{{ 'Créer mon compte' | t }}</h2>
-  <p class="auth-sous-titre">{{ 'Gratuit, en une minute. Déjà inscrit ?' | t }} <a routerLink="/connexion">{{ 'Se connecter' | t }}</a></p>
+  <p class="auth-sous-titre">{{ 'Gratuit, en une minute. Déjà inscrit ?' | t }} <a routerLink="/connexion" [queryParams]="retour">{{ 'Se connecter' | t }}</a></p>
 
   <ol class="auth-progression" [aria-label]="'Étapes de l\'inscription' | t">
     @for (libelle of ETAPES; track libelle; let i = $index) {

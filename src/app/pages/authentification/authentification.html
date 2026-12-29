@@ -65,7 +65,7 @@
   @switch (espace) {
   @case ('candidat') {
   <div class="auth-separateur">{{ 'Pas encore de compte ?' | t }}</div>
-  <a routerLink="/InscriptionEtudiant" class="auth-raccourci">
+  <a routerLink="/InscriptionEtudiant" [queryParams]="retourInscription" class="auth-raccourci">
     <i class="ri-user-3-line"></i>
     <span class="flex-grow-1"><strong>{{ 'Créer mon compte candidat' | t }}</strong><small>{{ 'Étudiant, jeune diplômé ou professionnel' | t }}</small></span>
     <i class="ri-arrow-right-s-line"></i>
