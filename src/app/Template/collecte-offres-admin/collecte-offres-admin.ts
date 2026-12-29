@@ -1,13 +1,13 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { TPipe } from '../../shared/preferences/traduction';
 import { NotificationService } from '../../services/notification/notification-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { PAYS } from '../../shared/profil-candidat';
 import { PAYS_DU_MONDE } from '../../shared/pays-du-monde';
-import { TYPES_OFFRE, TypeOffre } from '../../shared/type-offre';
+import { libellesCouverture, TYPES_OFFRE } from '../../shared/type-offre';
 import {
-  AnnonceCollectee, ChampsPublication, ChampsSource, CollecteOffresService, SourceOffre, StatutAnnonce,
+  AnnonceCollectee, ChampsPublication, ChampsSource, CollecteOffresService, EtatIa, ReglagesIa, SourceOffre, StatutAnnonce,
 } from '../../services/collecte-offres/collecte-offres-service';
 
 type Onglet = StatutAnnonce | 'sources';
@@ -23,13 +23,20 @@ export const SOURCES_PROPOSEES: { nom: string; url: string; pays: string }[] = [
   { nom: 'ReliefWeb (ONU) - Burkina Faso', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C46%29', pays: 'Burkina Faso' },
 ];
 
+/** Modèles de l'IA proposés, du moins cher au plus précis */
+export const MODELES_IA: Record<string, string> = {
+  'claude-haiku-5-5': 'Claude Haiku 5.5 : le moins cher',
+  'claude-sonnet-5-6': 'Claude Sonnet 5.6 : intermédiaire',
+  'claude-opus-5-6': 'Claude Opus 5.6 : le plus précis',
+};
+
 /**
  * Back-office — « Collecte d'offres » : sites officiels suivis chaque nuit et
  * annonces lues à valider. Rien n'est publié sans l'admin.
  */
 @Component({
   selector: 'app-collecte-offres-admin',
-  imports: [TPipe, DatePipe],
+  imports: [TPipe, DatePipe, DecimalPipe],
   templateUrl: './collecte-offres-admin.html',
   styleUrl: './collecte-offres-admin.css',
 })
@@ -66,6 +73,12 @@ export class CollecteOffresAdmin implements OnInit {
   readonly erreursSource = signal<Record<string, string>>({});
   readonly suppression = signal<number | null>(null);
 
+  /** Lecture par l'IA (pages web) */
+  readonly MODELES_IA = MODELES_IA;
+  readonly ia = signal<EtatIa | null>(null);
+  readonly reglagesIa = signal<ReglagesIa | null>(null);
+  readonly erreursIa = signal<Record<string, string>>({});
+
   readonly aValider = computed(() => this.sources().reduce((n, s) => n + s.a_valider, 0));
   readonly propositions = computed(() => SOURCES_PROPOSEES.filter((p) => !this.sources().some((s) => s.url === p.url)));
 
@@ -79,6 +92,7 @@ export class CollecteOffresAdmin implements OnInit {
     this.edition.set(null);
     if (onglet === 'sources') {
       this.chargerSources();
+      this.chargerIa();
       return;
     }
     this.chargerAnnonces(1);
@@ -108,6 +122,17 @@ export class CollecteOffresAdmin implements OnInit {
       next: (r) => { this.sources.set(r.sources); if (this.onglet() === 'sources') this.chargement.set(false); },
       error: (e) => { this.chargement.set(false); this.notifications.erreur(messageErreurApi(e, 'Les sources n\'ont pas pu être chargées.')); },
     });
+  }
+
+  chargerIa(): void {
+    this.service.etatIa().subscribe({
+      next: (r) => this.ia.set(r),
+      error: (e) => this.notifications.erreur(messageErreurApi(e, 'La lecture par l\'IA n\'a pas pu être chargée.')),
+    });
+  }
+
+  couverture(a: AnnonceCollectee): string {
+    return a.type === 'bourse' ? libellesCouverture(a.couverture).map((c) => c.libelle).join(', ') : '';
   }
 
   lieu(a: AnnonceCollectee): string {
@@ -208,12 +233,12 @@ export class CollecteOffresAdmin implements OnInit {
 
   nouvelleSource(proposee?: { nom: string; url: string; pays: string }): void {
     this.erreursSource.set({});
-    this.formulaireSource.set({ id: null, nom: proposee?.nom ?? '', url: proposee?.url ?? '', type_offre: 'emploi', pays: proposee?.pays ?? 'Guinée', active: true });
+    this.formulaireSource.set({ id: null, nom: proposee?.nom ?? '', format: 'rss', url: proposee?.url ?? '', type_offre: 'emploi', pays: proposee?.pays ?? 'Guinée', active: true });
   }
 
   modifierSource(s: SourceOffre): void {
     this.erreursSource.set({});
-    this.formulaireSource.set({ id: s.id, nom: s.nom, url: s.url, type_offre: s.type_offre, pays: s.pays, active: s.active });
+    this.formulaireSource.set({ id: s.id, nom: s.nom, format: s.format, url: s.url, type_offre: s.type_offre, pays: s.pays, active: s.active });
   }
 
   champSource<K extends keyof ChampsSource>(champ: K, valeur: ChampsSource[K]): void {
@@ -224,7 +249,7 @@ export class CollecteOffresAdmin implements OnInit {
   enregistrerSource(): void {
     const f = this.formulaireSource();
     if (!f) return;
-    const champs: ChampsSource = { nom: f.nom.trim(), url: f.url.trim(), type_offre: f.type_offre, pays: f.pays || null, active: f.active };
+    const champs: ChampsSource = { nom: f.nom.trim(), format: f.format, url: f.url.trim(), type_offre: f.type_offre, pays: f.pays || null, active: f.active };
     this.enCours.set('source');
     const requete = f.id ? this.service.modifierSource(f.id, champs) : this.service.creerSource(champs);
     requete.subscribe({
@@ -239,7 +264,7 @@ export class CollecteOffresAdmin implements OnInit {
 
   basculer(s: SourceOffre): void {
     this.enCours.set('source-' + s.id);
-    this.service.modifierSource(s.id, { nom: s.nom, url: s.url, type_offre: s.type_offre, pays: s.pays, active: !s.active }).subscribe({
+    this.service.modifierSource(s.id, { nom: s.nom, format: s.format, url: s.url, type_offre: s.type_offre, pays: s.pays, active: !s.active }).subscribe({
       next: () => { this.enCours.set(null); this.notifications.succes(s.active ? 'Source mise en pause.' : 'Source reprise.'); this.chargerSources(); },
       error: (e) => this.echec(e, 'La source n\'a pas pu être modifiée.'),
     });
@@ -248,7 +273,7 @@ export class CollecteOffresAdmin implements OnInit {
   collecter(s: SourceOffre): void {
     this.enCours.set('source-' + s.id);
     this.service.collecter(s.id).subscribe({
-      next: (r) => { this.enCours.set(null); this.notifications.succes(r.message); this.chargerSources(); },
+      next: (r) => { this.enCours.set(null); this.notifications.succes(r.message); this.chargerSources(); if (s.format === 'page') this.chargerIa(); },
       error: (e) => { this.echec(e, 'La lecture du site a échoué.'); this.chargerSources(); },
     });
   }
@@ -258,6 +283,34 @@ export class CollecteOffresAdmin implements OnInit {
     this.service.supprimerSource(s.id).subscribe({
       next: (r) => { this.enCours.set(null); this.suppression.set(null); this.notifications.succes(r.message); this.chargerSources(); },
       error: (e) => this.echec(e, 'La source n\'a pas pu être supprimée.'),
+    });
+  }
+
+  // ----- Lecture par l'IA -----
+
+  ouvrirReglagesIa(): void {
+    const ia = this.ia();
+    if (!ia) return;
+    this.erreursIa.set({});
+    this.reglagesIa.set({ modele: ia.modele, limite_jour: ia.limite_jour, budget_mois: ia.budget_mois });
+  }
+
+  champIa<K extends keyof ReglagesIa>(champ: K, valeur: ReglagesIa[K]): void {
+    const r = this.reglagesIa();
+    if (r) this.reglagesIa.set({ ...r, [champ]: valeur });
+  }
+
+  enregistrerIa(): void {
+    const r = this.reglagesIa();
+    if (!r) return;
+    this.enCours.set('ia');
+    this.service.reglerIa(r).subscribe({
+      next: (etat) => { this.enCours.set(null); this.reglagesIa.set(null); this.ia.set(etat); this.notifications.succes(etat.message); },
+      error: (e) => {
+        const erreurs = e?.error?.errors as Record<string, string[]> | undefined;
+        this.erreursIa.set(erreurs ? Object.fromEntries(Object.entries(erreurs).map(([k, v]) => [k, v[0]])) : {});
+        this.echec(e, 'Les réglages n\'ont pas pu être enregistrés.');
+      },
     });
   }
 

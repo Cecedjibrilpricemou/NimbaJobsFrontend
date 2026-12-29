@@ -30,7 +30,7 @@
 <article class="gs-carte p-3 p-md-4 mb-3 annonce" data-test="annonce">
   <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
     <span [class]="badgeType(a.type)">{{ libelleType(a.type) | t }}</span>
-    @if (a.source) { <span class="petit"><i class="ri-rss-line me-1" aria-hidden="true"></i>{{ a.source.nom }}</span> }
+    @if (a.source) { <span class="petit"><i class="ri-government-line me-1" aria-hidden="true"></i>{{ a.source.nom }}</span> }
     <small class="petit ms-auto">{{ 'Lue le' | t }} {{ a.created_at | date: 'd MMM yyyy' }}</small>
   </div>
 
@@ -110,6 +110,7 @@
     </li>
   </ul>
   @if (a.resume) { <p class="resume">{{ a.resume }}</p> }
+  @if (couverture(a)) { <p class="petit mb-1" data-test="annonce-couverture"><i class="ri-hand-heart-line me-1" aria-hidden="true"></i>{{ 'Prend en charge' | t }} : {{ couverture(a) }}</p> }
   <a [href]="a.lien" target="_blank" rel="noopener noreferrer" class="lien-origine">{{ 'Voir l\'annonce d\'origine' | t }} <i class="ri-external-link-line" aria-hidden="true"></i></a>
 
   @if (a.statut === 'a_valider') {
@@ -153,7 +154,15 @@
       @if (erreursSource()['nom']) { <div class="invalid-feedback">{{ erreursSource()['nom'] | t }}</div> }
     </div>
     <div class="col-md-6">
-      <label class="form-label fw-semibold" for="source-url">{{ 'Adresse du flux RSS' | t }}</label>
+      <label class="form-label fw-semibold" for="source-format">{{ 'Ce que l\'on lit' | t }}</label>
+      <select id="source-format" class="form-select" (change)="champSource('format', $any($event.target).value)" data-test="source-format">
+        <option value="rss" [selected]="f.format === 'rss'">{{ 'Flux RSS' | t }}</option>
+        <option value="page" [selected]="f.format === 'page'">{{ 'Page web, lue par l\'IA' | t }}</option>
+      </select>
+      @if (f.format === 'page') { <p class="petit mt-1 mb-0">{{ 'La page qui liste les annonces. Elle est relue seulement si elle a changé.' | t }}</p> }
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold" for="source-url">{{ (f.format === 'page' ? 'Adresse de la page' : 'Adresse du flux RSS') | t }}</label>
       <input id="source-url" type="url" class="form-control" maxlength="500" placeholder="https://" [class.is-invalid]="erreursSource()['url']" [value]="f.url" (input)="champSource('url', $any($event.target).value)">
       @if (erreursSource()['url']) { <div class="invalid-feedback">{{ erreursSource()['url'] | t }}</div> }
     </div>
@@ -162,7 +171,7 @@
       <select id="source-type" class="form-select" (change)="champSource('type_offre', $any($event.target).value); champSource('pays', null)">
         @for (t of TYPES; track t.valeur) { <option [value]="t.valeur" [selected]="t.valeur === f.type_offre">{{ t.libelle | t }}</option> }
       </select>
-      <p class="petit mt-1 mb-0">{{ 'Un titre avec « stage » ou « consultant » prend le bon type tout seul.' | t }}</p>
+      <p class="petit mt-1 mb-0">{{ (f.format === 'page' ? 'Utilisé si l\'IA ne trouve pas le type dans l\'annonce.' : 'Un titre avec « stage » ou « consultant » prend le bon type tout seul.') | t }}</p>
     </div>
     <div class="col-md-6">
       <label class="form-label fw-semibold" for="source-pays">{{ 'Pays par défaut' | t }}</label>
@@ -196,10 +205,63 @@
 </div>
 }
 
+@if (ia(); as e) {
+<section class="gs-carte p-3 p-md-4 mb-3 carte-ia" data-test="carte-ia">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h3 class="h6 fw-bold mb-0"><i class="ri-sparkling-line me-1" aria-hidden="true"></i>{{ 'Lecture des pages web par l\'IA' | t }}</h3>
+    <span class="petit ms-auto">{{ (MODELES_IA[e.modele] || e.modele) | t }}</span>
+  </div>
+  @if (!e.cle_presente) {
+  <p class="alerte-cle" data-test="cle-absente"><i class="ri-key-2-line me-1" aria-hidden="true"></i>{{ 'En pause : la clé de l\'IA n\'est pas encore configurée (ANTHROPIC_API_KEY dans Dokploy). Les flux RSS continuent d\'être lus.' | t }}</p>
+  }
+  <ul class="compteurs-ia petit">
+    <li><strong>{{ e.lectures_jour }} / {{ e.limite_jour }}</strong> {{ 'lectures aujourd\'hui' | t }}</li>
+    <li><strong data-test="cout-mois">{{ e.cout_mois | number: '1.2-2' }} $ / {{ e.budget_mois | number: '1.2-2' }} $</strong> {{ 'dépensés ce mois' | t }} ({{ e.lectures_mois }} {{ 'lectures' | t }})</li>
+    @if (e.en_cours) { <li><span class="spinner-grow spinner-grow-sm me-1" aria-hidden="true"></span>{{ e.en_cours }} {{ 'lecture(s) en cours, résultats dans quelques minutes' | t }}</li> }
+  </ul>
+  <p class="petit mb-2">{{ 'Le coût est réservé avant chaque envoi : le budget du mois ne peut pas être dépassé. L\'IA ne publie rien, chaque annonce lue arrive dans « À valider ».' | t }}</p>
+
+  @if (reglagesIa(); as r) {
+  <form (submit)="$event.preventDefault(); enregistrerIa()" data-test="reglages-ia">
+    <div class="row g-2">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="ia-modele">{{ 'Modèle de l\'IA' | t }}</label>
+        <select id="ia-modele" class="form-select" [class.is-invalid]="erreursIa()['modele']" (change)="champIa('modele', $any($event.target).value)">
+          @for (m of e.modeles; track m) { <option [value]="m" [selected]="m === r.modele">{{ (MODELES_IA[m] || m) | t }}</option> }
+        </select>
+        @if (erreursIa()['modele']) { <div class="invalid-feedback">{{ erreursIa()['modele'] | t }}</div> }
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label fw-semibold" for="ia-limite">{{ 'Lectures par jour' | t }}</label>
+        <input id="ia-limite" type="number" min="0" max="500" step="1" class="form-control" [class.is-invalid]="erreursIa()['limite_jour']" [value]="r.limite_jour" (input)="champIa('limite_jour', +$any($event.target).value)">
+        @if (erreursIa()['limite_jour']) { <div class="invalid-feedback">{{ erreursIa()['limite_jour'] | t }}</div> }
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label fw-semibold" for="ia-budget">{{ 'Budget par mois ($)' | t }}</label>
+        <input id="ia-budget" type="number" min="0" max="1000" step="0.5" class="form-control" [class.is-invalid]="erreursIa()['budget_mois']" [value]="r.budget_mois" (input)="champIa('budget_mois', +$any($event.target).value)">
+        @if (erreursIa()['budget_mois']) { <div class="invalid-feedback">{{ erreursIa()['budget_mois'] | t }}</div> }
+      </div>
+    </div>
+    <p class="petit mt-2 mb-0">{{ 'À 0, la lecture par l\'IA s\'arrête.' | t }}</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="submit" class="btn btn-primary btn-sm" [disabled]="enCours() === 'ia'" data-test="enregistrer-ia">
+        @if (enCours() === 'ia') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+        {{ 'Enregistrer' | t }}
+      </button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="reglagesIa.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  </form>
+  } @else {
+  <button type="button" class="btn btn-light border btn-sm" (click)="ouvrirReglagesIa()" data-test="regler-ia"><i class="ri-settings-3-line me-1" aria-hidden="true"></i>{{ 'Régler' | t }}</button>
+  }
+</section>
+}
+
 @for (s of sources(); track s.id) {
 <article class="gs-carte p-3 mb-3 source" data-test="source">
   <div class="d-flex flex-wrap align-items-center gap-2">
     <h3 class="h6 fw-bold mb-0">{{ s.nom }}</h3>
+    <span class="badge-format" data-test="format-source"><i [class]="(s.format === 'page' ? 'ri-global-line' : 'ri-rss-line') + ' me-1'" aria-hidden="true"></i>{{ (s.format === 'page' ? 'Page web' : 'Flux RSS') | t }}</span>
     <span [class]="s.active ? 'badge-statut badge-acceptee' : 'badge-statut badge-attente'">{{ (s.active ? 'Active' : 'En pause') | t }}</span>
     <span class="petit ms-auto">{{ libelleType(s.type_offre) | t }}@if (s.pays) { · {{ s.pays }} }</span>
   </div>

@@ -4,12 +4,15 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TypeOffre } from '../../shared/type-offre';
 
-/** Site officiel suivi par la collecte automatique (flux RSS) */
+/** rss : flux lu tel quel ; page : page web lue par l'IA */
+export type FormatSource = 'rss' | 'page';
+
+/** Site officiel suivi par la collecte automatique */
 export interface SourceOffre {
   id: number;
   nom: string;
   url: string;
-  format: 'rss';
+  format: FormatSource;
   type_offre: TypeOffre;
   pays: string | null;
   active: boolean;
@@ -33,6 +36,8 @@ export interface AnnonceCollectee {
   location: string | null;
   date_limite: string | null;
   resume: string | null;
+  /** Ce que couvre une bourse (lu par l'IA) */
+  couverture: string[] | null;
   statut: StatutAnnonce;
   /** Mots qui ressemblent à une arnaque (null = aucun) */
   signaux: string[] | null;
@@ -44,10 +49,28 @@ export interface AnnonceCollectee {
 
 export interface ChampsSource {
   nom: string;
+  format: FormatSource;
   url: string;
   type_offre: TypeOffre;
   pays: string | null;
   active?: boolean;
+}
+
+/** Lecture par l'IA : réglages et dépenses */
+export interface ReglagesIa {
+  modele: string;
+  limite_jour: number;
+  budget_mois: number;
+}
+
+export interface EtatIa extends ReglagesIa {
+  cle_presente: boolean;
+  modeles: string[];
+  lectures_jour: number;
+  lectures_mois: number;
+  cout_mois: number;
+  budget_restant: number;
+  en_cours: number;
 }
 
 export interface ChampsPublication {
@@ -84,6 +107,14 @@ export class CollecteOffresService {
 
   collecter(id: number): Observable<{ message: string; nouvelles: number }> {
     return this.http.post<{ message: string; nouvelles: number }>(`${this.url}/admin/sources-offres/${id}/collecter`, {});
+  }
+
+  etatIa(): Observable<EtatIa> {
+    return this.http.get<EtatIa>(`${this.url}/admin/collecte-ia`);
+  }
+
+  reglerIa(reglages: ReglagesIa): Observable<EtatIa & { message: string }> {
+    return this.http.put<EtatIa & { message: string }>(`${this.url}/admin/collecte-ia`, reglages);
   }
 
   annonces(statut: StatutAnnonce, page = 1): Observable<{ data: AnnonceCollectee[]; current_page: number; last_page: number; total: number }> {

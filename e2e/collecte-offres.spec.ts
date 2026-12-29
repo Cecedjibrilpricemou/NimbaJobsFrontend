@@ -14,6 +14,11 @@ const annonce = (id: number, champs: Record<string, unknown> = {}) => ({
   offre_id: null, created_at: '2026-12-29T04:00:00Z', decide_le: null, source: { id: 1, nom: SOURCE.nom }, ...champs,
 });
 
+const ETAT_IA = {
+  cle_presente: true, modele: 'claude-opus-5-6', modeles: ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'],
+  limite_jour: 100, budget_mois: 5, lectures_jour: 3, lectures_mois: 12, cout_mois: 0.42, budget_restant: 4.58, en_cours: 0,
+};
+
 const page1 = (data: unknown[]) => ({ data, current_page: 1, last_page: 1, total: data.length });
 
 test.describe('Admin : collecte d\'offres', () => {
@@ -101,6 +106,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await simuler(page, {
       'GET /api/admin/sources-offres': () => ({ sources }),
       'GET /api/admin/offres-importees': page1([]),
+      'GET /api/admin/collecte-ia': ETAT_IA,
       'POST /api/admin/sources-offres': (route) => {
         creee = route.request().postDataJSON();
         sources = [{ ...SOURCE, collectee_le: null, dernieres_nouvelles: 0, a_valider: 0 }];
@@ -120,7 +126,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await proposees.getByRole('button', { name: 'Ajouter ReliefWeb (ONU) - Guinée' }).click();
     await expect(page.getByLabel('Adresse du flux RSS')).toHaveValue(SOURCE.url);
     await page.locator('[data-test="enregistrer-source"]').click();
-    await expect.poll(() => creee).toEqual({ nom: SOURCE.nom, url: SOURCE.url, type_offre: 'emploi', pays: 'Guinée', active: true });
+    await expect.poll(() => creee).toEqual({ nom: SOURCE.nom, format: 'rss', url: SOURCE.url, type_offre: 'emploi', pays: 'Guinée', active: true });
     await expect(page.getByText('Source ajoutée.')).toBeVisible();
     await expect(page.locator('[data-test="source"]')).toContainText('Pas encore lue');
     // Déjà suivie : elle n'est plus proposée
@@ -136,6 +142,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await simuler(page, {
       'GET /api/admin/sources-offres': { sources: [{ ...SOURCE, derniere_erreur: 'Le site a répondu 503.' }] },
       'GET /api/admin/offres-importees': page1([]),
+      'GET /api/admin/collecte-ia': { ...ETAT_IA, cle_presente: false },
       'POST /api/admin/sources-offres': { statut: 422, corps: {
         message: 'Ce site ne permet pas de reprendre ses annonces. Ajoutez plutôt le site de l\'organisme lui-même.',
         errors: { url: ['Site non autorisé.'] } } },
@@ -149,6 +156,67 @@ test.describe('Admin : collecte d\'offres', () => {
     await page.getByLabel('Adresse du flux RSS').fill('https://www.linkedin.com/jobs/rss');
     await page.locator('[data-test="enregistrer-source"]').click();
     await expect(page.locator('[data-test="formulaire-source"]').getByText('Site non autorisé.')).toBeVisible();
+    // Sans clé : la lecture des pages web est en pause, les flux RSS continuent
+    await expect(page.locator('[data-test="cle-absente"]')).toContainText('ANTHROPIC_API_KEY');
+  });
+
+  test('page web lue par l\'IA : ajout, lecture, réglages et dépenses', async ({ page }) => {
+    const PAGE = { ...SOURCE, id: 2, nom: 'Agence ONU - emplois', url: 'https://www.exemple-onu.org/emplois', format: 'page',
+      collectee_le: null, dernieres_nouvelles: 0, a_valider: 0 };
+    let sources: unknown[] = [];
+    let creee: Record<string, unknown> | null = null;
+    let reglages: Record<string, unknown> | null = null;
+    let etat = { ...ETAT_IA };
+    await simuler(page, {
+      'GET /api/admin/sources-offres': () => ({ sources }),
+      'GET /api/admin/offres-importees': () => page1([annonce(9, { type: 'bourse', pays: 'France', couverture: ['scolarite', 'logement'] })]),
+      'GET /api/admin/collecte-ia': () => etat,
+      'POST /api/admin/sources-offres': (route) => {
+        creee = route.request().postDataJSON();
+        sources = [PAGE];
+        return { statut: 201, corps: { message: 'Source ajoutée.', source: PAGE } };
+      },
+      'POST /api/admin/sources-offres/2/collecter': () => {
+        etat = { ...etat, en_cours: 1 };
+        return { message: 'Lecture lancée : les annonces arrivent dans quelques minutes.', nouvelles: 0 };
+      },
+      'PUT /api/admin/collecte-ia': (route) => {
+        reglages = route.request().postDataJSON();
+        etat = { ...etat, ...reglages };
+        return { message: 'Réglages enregistrés.', ...etat };
+      },
+    });
+    await page.goto('/admin/collecte');
+    // Bourse lue par l'IA : ce qu'elle couvre est affiché
+    await expect(page.locator('[data-test="annonce-couverture"]')).toContainText('Frais de scolarité, Logement');
+
+    await page.locator('[data-test="onglet-sources"]').click();
+    const carte = page.locator('[data-test="carte-ia"]');
+    await expect(carte).toContainText('3 / 100');
+    await expect(carte.locator('[data-test="cout-mois"]')).toHaveText('0,42 $ / 5,00 $');
+    await expect(carte).toContainText('Claude Opus 5.6 : le plus précis');
+
+    await page.locator('[data-test="nouvelle-source"]').click();
+    await page.locator('[data-test="source-format"]').selectOption('page');
+    await page.getByLabel('Nom', { exact: true }).fill(PAGE.nom);
+    await page.getByLabel('Adresse de la page').fill(PAGE.url);
+    await page.locator('[data-test="enregistrer-source"]').click();
+    await expect.poll(() => creee).toEqual({ nom: PAGE.nom, format: 'page', url: PAGE.url, type_offre: 'emploi', pays: 'Guinée', active: true });
+    await expect(page.locator('[data-test="format-source"]')).toHaveText('Page web');
+
+    await page.locator('[data-test="collecter"]').click();
+    await expect(page.getByText('Lecture lancée : les annonces arrivent dans quelques minutes.')).toBeVisible();
+    await expect(carte).toContainText('1 lecture(s) en cours');
+
+    await page.locator('[data-test="regler-ia"]').click();
+    await page.getByLabel('Modèle de l\'IA').selectOption('claude-haiku-5-5');
+    await page.getByLabel('Lectures par jour').fill('40');
+    await page.getByLabel('Budget par mois ($)').fill('2');
+    await page.locator('[data-test="enregistrer-ia"]').click();
+    await expect.poll(() => reglages).toEqual({ modele: 'claude-haiku-5-5', limite_jour: 40, budget_mois: 2 });
+    await expect(page.getByText('Réglages enregistrés.')).toBeVisible();
+    await expect(carte).toContainText('Claude Haiku 5.5 : le moins cher');
+    await expect(carte).toContainText('3 / 40');
   });
 });
 
