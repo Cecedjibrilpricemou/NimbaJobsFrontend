@@ -198,6 +198,8 @@ export const routes: Routes = [
             { path: 'identites', loadComponent: () => import('./Template/identites-admin/identites-admin').then(m => m.IdentitesAdmin) },
             // Point 18 : tableau de bord d'impact
             { path: 'impact', loadComponent: () => import('./Template/impact-admin/impact-admin').then(m => m.ImpactAdmin) },
+            // Collecte automatique : sources officielles et annonces à valider
+            { path: 'collecte', loadComponent: () => import('./Template/collecte-offres-admin/collecte-offres-admin').then(m => m.CollecteOffresAdmin) },
             { path: '', redirectTo: 'dashboardadmin', pathMatch: 'full' }
         ]
     },

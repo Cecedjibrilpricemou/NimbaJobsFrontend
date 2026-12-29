@@ -1,0 +1,15 @@
+/* Back-office — « Collecte d'offres » */
+.petit { color: var(--gs-texte-doux); font-size: .9rem; }
+.infos { list-style: none; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.infos li { display: inline-flex; gap: .35rem; align-items: center; }
+.resume { margin: 0 0 .4rem; white-space: pre-line; overflow-wrap: anywhere; }
+.lien-origine { font-weight: 600; color: var(--nj-lien); }
+.alerte-suspecte { padding: .6rem .8rem; border-left: 3px solid var(--nj-danger); background: var(--nj-danger-fond);
+                   border-radius: 0 10px 10px 0; font-size: .92rem; }
+.edition { padding-top: .25rem; }
+.url { overflow-wrap: anywhere; }
+.erreur-source { color: var(--nj-danger); font-size: .9rem; }
+.confirmation { padding: .8rem; border: 1px solid var(--nj-danger); border-radius: 10px; }
+.propositions { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.propositions li { display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+                   padding: .5rem .75rem; border: 1px solid var(--nj-bordure); border-radius: 10px; }

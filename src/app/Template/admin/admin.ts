@@ -23,6 +23,7 @@ export class Admin implements OnInit {
     { route: 'listeetudiant', libelle: 'Candidats', icone: 'ri-graduation-cap-line' },
     { route: 'offre', libelle: 'Offres', icone: 'ri-briefcase-4-line' },
     { route: 'publier-offre', libelle: 'Publier une offre', icone: 'ri-add-circle-line' },
+    { route: 'collecte', libelle: "Collecte d'offres", icone: 'ri-rss-line' },
     { route: 'candidature', libelle: 'Candidatures', icone: 'ri-team-line' },
     { route: 'signalements', libelle: 'Signalements', icone: 'ri-flag-line' },
     { route: 'identites', libelle: 'Identités', icone: 'ri-shield-user-line' },

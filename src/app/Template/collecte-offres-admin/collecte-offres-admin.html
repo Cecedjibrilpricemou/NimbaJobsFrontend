@@ -1,0 +1,252 @@
+<h2 class="gs-titre-page">{{ 'Collecte d\'offres' | t }}</h2>
+<p class="gs-sous-titre">{{ 'Chaque nuit, les sites officiels que vous suivez sont lus. Les nouvelles annonces attendent ici : rien n\'est publié sans vous.' | t }}</p>
+
+<div class="gs-filtres mb-3" role="tablist" [aria-label]="'Collecte d\'offres' | t">
+  @for (o of ONGLETS; track o.valeur) {
+  <button type="button" role="tab" [class.actif]="onglet() === o.valeur" [attr.aria-selected]="onglet() === o.valeur" (click)="choisir(o.valeur)"
+    [attr.data-test]="'onglet-' + o.valeur">
+    {{ o.libelle | t }}@if (o.valeur === 'a_valider' && aValider()) { <span class="compteur">{{ aValider() }}</span> }
+  </button>
+  }
+</div>
+
+@if (onglet() !== 'sources') {
+@if (chargement()) {
+<div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+} @else if (!annonces().length) {
+<div class="gs-carte gs-vide">
+  <i class="ri-inbox-line"></i>
+  @if (onglet() === 'a_valider') {
+  <p class="mb-2">{{ 'Aucune annonce à valider pour le moment.' | t }}</p>
+  @if (!sources().length) {
+  <button type="button" class="btn btn-primary btn-sm" (click)="choisir('sources')">{{ 'Ajouter une source' | t }}</button>
+  }
+  } @else {
+  <p class="mb-0">{{ 'Aucune annonce dans cette liste.' | t }}</p>
+  }
+</div>
+} @else {
+@for (a of annonces(); track a.id) {
+<article class="gs-carte p-3 p-md-4 mb-3 annonce" data-test="annonce">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <span [class]="badgeType(a.type)">{{ libelleType(a.type) | t }}</span>
+    @if (a.source) { <span class="petit"><i class="ri-rss-line me-1" aria-hidden="true"></i>{{ a.source.nom }}</span> }
+    <small class="petit ms-auto">{{ 'Lue le' | t }} {{ a.created_at | date: 'd MMM yyyy' }}</small>
+  </div>
+
+  @if (a.signaux?.length) {
+  <p class="alerte-suspecte" data-test="annonce-suspecte">
+    <i class="ri-alarm-warning-line me-1" aria-hidden="true"></i>
+    <strong>{{ 'Annonce suspecte' | t }} :</strong> {{ 'elle contient' | t }} « {{ a.signaux!.join(' », « ') }} ». {{ 'Vérifiez-la sur le site d\'origine avant de publier.' | t }}
+  </p>
+  }
+
+  @if (edition() === a.id && brouillon(); as b) {
+  <form class="edition" (submit)="$event.preventDefault(); publierBrouillon(a)" data-test="edition-annonce">
+    <div class="row g-2">
+      <div class="col-12">
+        <label class="form-label fw-semibold" [for]="'titre-' + a.id">{{ 'Titre' | t }}</label>
+        <input [id]="'titre-' + a.id" class="form-control" maxlength="255" [class.is-invalid]="erreurs()['titre']" [value]="b.titre" (input)="modifier('titre', $any($event.target).value)">
+        @if (erreurs()['titre']) { <div class="invalid-feedback">{{ erreurs()['titre'] | t }}</div> }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" [for]="'organisme-' + a.id">{{ 'Organisme' | t }}</label>
+        <input [id]="'organisme-' + a.id" class="form-control" maxlength="150" [class.is-invalid]="erreurs()['organisme']" [value]="b.organisme" (input)="modifier('organisme', $any($event.target).value)">
+        @if (erreurs()['organisme']) { <div class="invalid-feedback">{{ erreurs()['organisme'] | t }}</div> }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" [for]="'type-' + a.id">{{ 'Type' | t }}</label>
+        <select [id]="'type-' + a.id" class="form-select" [value]="b.type" (change)="modifier('type', $any($event.target).value)">
+          @for (t of TYPES; track t.valeur) { <option [value]="t.valeur" [selected]="t.valeur === b.type">{{ t.libelle | t }}</option> }
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" [for]="'pays-' + a.id">{{ (b.type === 'bourse' ? 'Pays d\'études' : 'Pays') | t }}</label>
+        <select [id]="'pays-' + a.id" class="form-select" [class.is-invalid]="erreurs()['pays']" (change)="modifier('pays', $any($event.target).value)" data-test="edition-pays">
+          <option value="" [selected]="!b.pays">{{ 'Choisir…' | t }}</option>
+          @if (b.type === 'bourse') {
+          @for (g of PAYS_MONDE; track g.continent) {
+          <optgroup [label]="g.continent | t">
+            @for (p of g.pays; track p) { <option [value]="p" [selected]="p === b.pays">{{ p }}</option> }
+          </optgroup>
+          }
+          } @else {
+          @for (p of PAYS_AFRIQUE; track p) { <option [value]="p" [selected]="p === b.pays">{{ p }}</option> }
+          }
+        </select>
+        @if (erreurs()['pays']) { <div class="invalid-feedback">{{ erreurs()['pays'] | t }}</div> }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" [for]="'ville-' + a.id">{{ 'Ville' | t }} <span class="petit">({{ 'facultatif' | t }})</span></label>
+        <input [id]="'ville-' + a.id" class="form-control" maxlength="255" [value]="b.location ?? ''" (input)="modifier('location', $any($event.target).value)">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" [for]="'limite-' + a.id">{{ 'Date limite' | t }} <span class="petit">({{ 'sans date : 30 jours' | t }})</span></label>
+        <input type="date" [id]="'limite-' + a.id" class="form-control" [class.is-invalid]="erreurs()['date_limite']" [value]="b.date_limite ?? ''" (input)="modifier('date_limite', $any($event.target).value || null)">
+        @if (erreurs()['date_limite']) { <div class="invalid-feedback">{{ erreurs()['date_limite'] | t }}</div> }
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold" [for]="'resume-' + a.id">{{ 'Résumé' | t }}</label>
+        <textarea [id]="'resume-' + a.id" class="form-control" rows="4" maxlength="3000" [class.is-invalid]="erreurs()['resume']" [value]="b.resume" (input)="modifier('resume', $any($event.target).value)"></textarea>
+        @if (erreurs()['resume']) { <div class="invalid-feedback">{{ erreurs()['resume'] | t }}</div> }
+        <p class="petit mt-1 mb-0">{{ 'Écrivez avec vos mots, sans recopier l\'annonce. Le lien vers l\'annonce d\'origine est ajouté.' | t }}</p>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="submit" class="btn btn-success btn-sm" [disabled]="enCours() === 'annonce-' + a.id" data-test="publier-brouillon">
+        @if (enCours() === 'annonce-' + a.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-send-plane-line me-1" aria-hidden="true"></i> }
+        {{ 'Publier' | t }}
+      </button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="edition.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  </form>
+  } @else {
+  <h3 class="h5 fw-bold mb-1">{{ a.titre }}</h3>
+  <ul class="infos petit">
+    <li><i class="ri-government-line" aria-hidden="true"></i>{{ a.organisme || ('Organisme à préciser' | t) }}</li>
+    <li><i class="ri-map-pin-line" aria-hidden="true"></i>{{ lieu(a) || ('Pays à préciser' | t) }}</li>
+    <li><i class="ri-calendar-event-line" aria-hidden="true"></i>
+      @if (a.date_limite) { {{ 'Date limite' | t }} : {{ a.date_limite | date: 'd MMM yyyy' }} } @else { {{ 'Sans date limite' | t }} }
+    </li>
+  </ul>
+  @if (a.resume) { <p class="resume">{{ a.resume }}</p> }
+  <a [href]="a.lien" target="_blank" rel="noopener noreferrer" class="lien-origine">{{ 'Voir l\'annonce d\'origine' | t }} <i class="ri-external-link-line" aria-hidden="true"></i></a>
+
+  @if (a.statut === 'a_valider') {
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="button" class="btn btn-success btn-sm" [disabled]="enCours() === 'annonce-' + a.id" (click)="publierDirect(a)" data-test="publier">
+      @if (enCours() === 'annonce-' + a.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-send-plane-line me-1" aria-hidden="true"></i> }
+      {{ (incomplete(a) ? 'Compléter et publier' : 'Publier') | t }}
+    </button>
+    <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="enCours() === 'annonce-' + a.id" (click)="ouvrirEdition(a)" data-test="modifier">
+      <i class="ri-edit-line me-1" aria-hidden="true"></i>{{ 'Modifier puis publier' | t }}
+    </button>
+    <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="enCours() === 'annonce-' + a.id" (click)="rejeter(a)" data-test="rejeter">
+      <i class="ri-close-circle-line me-1" aria-hidden="true"></i>{{ 'Rejeter' | t }}
+    </button>
+  </div>
+  } @else if (a.decide_le) {
+  <p class="petit mt-2 mb-0"><i class="ri-history-line me-1" aria-hidden="true"></i>{{ (a.statut === 'publiee' ? 'Publiée le' : 'Rejetée le') | t }} {{ a.decide_le | date: 'd MMM yyyy' }}
+    @if (a.statut === 'rejetee') { · {{ 'effacée au bout de 30 jours' | t }} }
+  </p>
+  }
+  }
+</article>
+}
+@if (dernierePage() > 1) {
+<nav class="d-flex justify-content-center align-items-center gap-2" [attr.aria-label]="'Pages' | t">
+  <button type="button" class="btn btn-light border btn-sm" [disabled]="page() <= 1" (click)="chargerAnnonces(page() - 1)">{{ 'Précédente' | t }}</button>
+  <span class="petit">{{ page() }} / {{ dernierePage() }}</span>
+  <button type="button" class="btn btn-light border btn-sm" [disabled]="page() >= dernierePage()" (click)="chargerAnnonces(page() + 1)">{{ 'Suivante' | t }}</button>
+</nav>
+}
+}
+} @else {
+<!-- Sources suivies -->
+@if (formulaireSource(); as f) {
+<form class="gs-carte p-3 p-md-4 mb-3" (submit)="$event.preventDefault(); enregistrerSource()" data-test="formulaire-source">
+  <h3 class="h6 fw-bold mb-3">{{ (f.id ? 'Modifier la source' : 'Ajouter une source') | t }}</h3>
+  <div class="row g-2">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold" for="source-nom">{{ 'Nom' | t }}</label>
+      <input id="source-nom" class="form-control" maxlength="120" [class.is-invalid]="erreursSource()['nom']" [value]="f.nom" (input)="champSource('nom', $any($event.target).value)">
+      @if (erreursSource()['nom']) { <div class="invalid-feedback">{{ erreursSource()['nom'] | t }}</div> }
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold" for="source-url">{{ 'Adresse du flux RSS' | t }}</label>
+      <input id="source-url" type="url" class="form-control" maxlength="500" placeholder="https://" [class.is-invalid]="erreursSource()['url']" [value]="f.url" (input)="champSource('url', $any($event.target).value)">
+      @if (erreursSource()['url']) { <div class="invalid-feedback">{{ erreursSource()['url'] | t }}</div> }
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold" for="source-type">{{ 'Type d\'offre par défaut' | t }}</label>
+      <select id="source-type" class="form-select" (change)="champSource('type_offre', $any($event.target).value); champSource('pays', null)">
+        @for (t of TYPES; track t.valeur) { <option [value]="t.valeur" [selected]="t.valeur === f.type_offre">{{ t.libelle | t }}</option> }
+      </select>
+      <p class="petit mt-1 mb-0">{{ 'Un titre avec « stage » ou « consultant » prend le bon type tout seul.' | t }}</p>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold" for="source-pays">{{ 'Pays par défaut' | t }}</label>
+      <select id="source-pays" class="form-select" [class.is-invalid]="erreursSource()['pays']" (change)="champSource('pays', $any($event.target).value || null)">
+        <option value="" [selected]="!f.pays">{{ 'Aucun' | t }}</option>
+        @if (f.type_offre === 'bourse') {
+        @for (g of PAYS_MONDE; track g.continent) {
+        <optgroup [label]="g.continent | t">
+          @for (p of g.pays; track p) { <option [value]="p" [selected]="p === f.pays">{{ p }}</option> }
+        </optgroup>
+        }
+        } @else {
+        @for (p of PAYS_AFRIQUE; track p) { <option [value]="p" [selected]="p === f.pays">{{ p }}</option> }
+        }
+      </select>
+      @if (erreursSource()['pays']) { <div class="invalid-feedback">{{ erreursSource()['pays'] | t }}</div> }
+    </div>
+  </div>
+  <p class="petit mt-3 mb-0"><i class="ri-information-line me-1" aria-hidden="true"></i>{{ 'Seulement les sites des organismes eux-mêmes : les sites d\'emploi comme LinkedIn ou Indeed interdisent de reprendre leurs annonces.' | t }}</p>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="submit" class="btn btn-primary btn-sm" [disabled]="enCours() === 'source'" data-test="enregistrer-source">
+      @if (enCours() === 'source') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+      {{ 'Enregistrer' | t }}
+    </button>
+    <button type="button" class="btn btn-light border btn-sm" (click)="formulaireSource.set(null)">{{ 'Annuler' | t }}</button>
+  </div>
+</form>
+} @else {
+<div class="mb-3">
+  <button type="button" class="btn btn-primary btn-sm" (click)="nouvelleSource()" data-test="nouvelle-source"><i class="ri-add-line me-1" aria-hidden="true"></i>{{ 'Ajouter une source' | t }}</button>
+</div>
+}
+
+@for (s of sources(); track s.id) {
+<article class="gs-carte p-3 mb-3 source" data-test="source">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <h3 class="h6 fw-bold mb-0">{{ s.nom }}</h3>
+    <span [class]="s.active ? 'badge-statut badge-acceptee' : 'badge-statut badge-attente'">{{ (s.active ? 'Active' : 'En pause') | t }}</span>
+    <span class="petit ms-auto">{{ libelleType(s.type_offre) | t }}@if (s.pays) { · {{ s.pays }} }</span>
+  </div>
+  <p class="petit url mb-1">{{ s.url }}</p>
+  <p class="petit mb-1">
+    @if (s.collectee_le) { {{ 'Dernière lecture' | t }} : {{ s.collectee_le | date: 'd MMM yyyy, HH:mm' }} · {{ s.dernieres_nouvelles }} {{ 'nouvelle(s)' | t }} }
+    @else { {{ 'Pas encore lue' | t }} }
+    · {{ s.a_valider }} {{ 'à valider' | t }} · {{ s.publiees }} {{ 'publiée(s)' | t }}
+  </p>
+  @if (s.derniere_erreur) { <p class="erreur-source mb-1" data-test="erreur-source"><i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ s.derniere_erreur }}</p> }
+
+  @if (suppression() === s.id) {
+  <div class="confirmation mt-2">
+    <p class="mb-2">{{ 'Supprimer cette source ? Les annonces à valider sont effacées ; les offres déjà publiées restent en ligne.' | t }}</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-danger btn-sm" [disabled]="enCours() === 'source-' + s.id" (click)="supprimer(s)">{{ 'Supprimer' | t }}</button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="suppression.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  </div>
+  } @else {
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="!s.active || enCours() === 'source-' + s.id" (click)="collecter(s)" data-test="collecter">
+      @if (enCours() === 'source-' + s.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-refresh-line me-1" aria-hidden="true"></i> }
+      {{ 'Lire maintenant' | t }}
+    </button>
+    <button type="button" class="btn btn-light border btn-sm" [disabled]="enCours() === 'source-' + s.id" (click)="basculer(s)">
+      <i [class]="(s.active ? 'ri-pause-line' : 'ri-play-line') + ' me-1'" aria-hidden="true"></i>{{ (s.active ? 'Mettre en pause' : 'Reprendre') | t }}
+    </button>
+    <button type="button" class="btn btn-light border btn-sm" (click)="modifierSource(s)"><i class="ri-edit-line me-1" aria-hidden="true"></i>{{ 'Modifier' | t }}</button>
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="suppression.set(s.id)"><i class="ri-delete-bin-line me-1" aria-hidden="true"></i>{{ 'Supprimer' | t }}</button>
+  </div>
+  }
+</article>
+}
+
+@if (propositions().length) {
+<section class="gs-carte p-3 p-md-4 mb-3" data-test="sources-proposees">
+  <h3 class="h6 fw-bold mb-1">{{ 'Sources officielles proposées' | t }}</h3>
+  <p class="petit mb-3">{{ 'Offres des ONG et des agences de l\'ONU publiées sur ReliefWeb, le site d\'information humanitaire des Nations unies. Les annonces sont souvent en anglais.' | t }}</p>
+  <ul class="propositions">
+    @for (p of propositions(); track p.url) {
+    <li>
+      <span>{{ p.nom }}</span>
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="nouvelleSource(p)" [attr.aria-label]="('Ajouter' | t) + ' ' + p.nom">{{ 'Ajouter' | t }}</button>
+    </li>
+    }
+  </ul>
+</section>
+}
+}

@@ -6,6 +6,8 @@ export interface OffreModel {
     entreprise_id: number | null;
     /** Nom de l'organisme (offres publiées par l'admin) */
     organisme?: string | null;
+    /** Collecte automatique : nom du site officiel d'où vient l'annonce */
+    source_nom?: string | null;
     /** Page (https) où l'on postule hors de Nimba Jobs ; null = postuler sur Nimba Jobs */
     lien_candidature?: string | null;
     titre: string;
