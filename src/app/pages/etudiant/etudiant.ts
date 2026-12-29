@@ -3,7 +3,8 @@ import { pageDeCompte } from '../../shared/seo';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { urlRetourSure } from '../../shared/connexion';
 import { catchError, debounceTime, distinctUntilChanged, filter, map, of, pairwise, startWith, switchMap } from 'rxjs';
 import { EtudiantService } from '../../services/Inscription/etudiant-service';
 import { DOMAINES, TYPES_PROFIL } from '../../shared/type-offre';
@@ -40,6 +41,9 @@ export class Etudiant {
   /** Référencement : titre de la page, jamais dans les résultats de recherche */
   private readonly _seo = pageDeCompte('Créer mon compte candidat');
   private router = inject(Router);
+  /** Page à rouvrir après la connexion (ex. l'offre où la personne voulait postuler) */
+  readonly returnUrl = urlRetourSure(inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'));
+  readonly retour = this.returnUrl ? { returnUrl: this.returnUrl } : {};
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
 
@@ -215,7 +219,7 @@ export class Etudiant {
     if (valeurs['annee_diplome']) valeurs['annee_diplome'] = Number(valeurs['annee_diplome']);
 
     this.etudiantservice.InscriptionEtudiant(valeurs as any).subscribe({
-      next: () => this.router.navigate(['/connexion'], { queryParams: { inscription: 'ok', email: valeurs['email'] } }),
+      next: () => this.router.navigate(['/connexion'], { queryParams: { inscription: 'ok', email: valeurs['email'], ...this.retour } }),
       error: (err) => {
         this.envoiEnCours.set(false);
         // L'API renvoie { champ: ["message"] } (code 400) : retour à l'étape du champ refusé

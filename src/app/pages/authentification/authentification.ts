@@ -37,6 +37,9 @@ export class Authentification implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  /** Page à rouvrir après la connexion, gardée aussi pendant l'inscription */
+  readonly returnUrl = urlRetourSure(this.route.snapshot.queryParamMap.get('returnUrl'));
+  readonly retourInscription = this.returnUrl ? { returnUrl: this.returnUrl } : {};
   private fb = inject(FormBuilder);
 
   /** Portail courant (candidat, pro ou admin) et ses textes */
@@ -64,7 +67,9 @@ export class Authentification implements OnInit {
     if (params.get('session') === 'expiree') {
       this.info.set('Votre session a expiré. Reconnectez-vous pour continuer.');
     } else if (params.get('inscription') === 'ok') {
-      this.info.set('Compte créé ! Connectez-vous pour compléter votre profil.');
+      this.info.set(this.returnUrl?.includes('/postuler')
+        ? 'Compte créé ! Connectez-vous pour envoyer votre candidature.'
+        : 'Compte créé ! Connectez-vous pour compléter votre profil.');
     } else if (params.get('inscription') === 'en_cours') {
       this.info.set('Votre compte entreprise est en cours de vérification : vous recevrez un email dès son activation.');
     } else if (params.get('mdp') === 'modifie') {
