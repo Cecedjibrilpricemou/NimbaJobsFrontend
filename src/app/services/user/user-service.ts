@@ -66,4 +66,19 @@ export class UserService {
     return this.httpClient.delete<{ message: string }>(`${this.urlbase}/profile/cv`);
   }
 
+  // ---------- Lettre de motivation type, réutilisable comme le CV ----------
+  envoyerLettreProfil(fichier: File): Observable<{ message: string; profile: ProfilUtilisateur }> {
+    const donnees = new FormData();
+    donnees.append('lettre', fichier);
+    return this.httpClient.post<{ message: string; profile: ProfilUtilisateur }>(`${this.urlbase}/profile/lettre`, donnees);
+  }
+
+  telechargerLettreProfil(): Observable<Blob> {
+    return this.httpClient.get(`${this.urlbase}/profile/lettre`, { responseType: 'blob' });
+  }
+
+  supprimerLettreProfil(): Observable<{ message: string }> {
+    return this.httpClient.delete<{ message: string }>(`${this.urlbase}/profile/lettre`);
+  }
+
 }
