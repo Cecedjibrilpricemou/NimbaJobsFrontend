@@ -126,7 +126,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await proposees.getByRole('button', { name: 'Ajouter ReliefWeb (ONU) - Guinée' }).click();
     await expect(page.getByLabel('Adresse du flux RSS')).toHaveValue(SOURCE.url);
     await page.locator('[data-test="enregistrer-source"]').click();
-    await expect.poll(() => creee).toEqual({ nom: SOURCE.nom, format: 'rss', url: SOURCE.url, type_offre: 'emploi', pays: 'Guinée', active: true, traduire: true });
+    await expect.poll(() => creee).toEqual({ nom: SOURCE.nom, format: 'rss', url: SOURCE.url, type_offre: 'emploi', pays: 'Guinée', active: true, traduire: true, publier_auto: false });
     await expect(page.getByText('Source ajoutée.')).toBeVisible();
     await expect(page.locator('[data-test="source"]')).toContainText('Pas encore lue');
     // Déjà suivie : elle n'est plus proposée
@@ -201,7 +201,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await page.getByLabel('Nom', { exact: true }).fill(PAGE.nom);
     await page.getByLabel('Adresse de la page').fill(PAGE.url);
     await page.locator('[data-test="enregistrer-source"]').click();
-    await expect.poll(() => creee).toEqual({ nom: PAGE.nom, format: 'page', url: PAGE.url, type_offre: 'emploi', pays: 'Guinée', active: true, traduire: true });
+    await expect.poll(() => creee).toEqual({ nom: PAGE.nom, format: 'page', url: PAGE.url, type_offre: 'emploi', pays: 'Guinée', active: true, traduire: true, publier_auto: false });
     await expect(page.locator('[data-test="format-source"]')).toHaveText('Page web');
 
     await page.locator('[data-test="collecter"]').click();
@@ -213,7 +213,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await page.getByLabel('Lectures par jour').fill('40');
     await page.getByLabel('Budget par mois ($)').fill('2');
     await page.locator('[data-test="enregistrer-ia"]').click();
-    await expect.poll(() => reglages).toEqual({ modele: 'claude-haiku-5-5', limite_jour: 40, budget_mois: 2 });
+    await expect.poll(() => reglages).toEqual({ modele: 'claude-haiku-5-5', limite_jour: 40, budget_mois: 2, resume_email: true });
     await expect(page.getByText('Réglages enregistrés.')).toBeVisible();
     await expect(carte).toContainText('Claude Haiku 5.5 : le moins cher');
     await expect(carte).toContainText('3 / 40');
@@ -251,7 +251,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await expect(page.locator('[data-test="source-traduire"]')).toHaveCount(0); // une page est toujours lue par l'IA
     await page.locator('[data-test="enregistrer-source"]').click();
     await expect.poll(() => creee).toEqual({ nom: 'Chevening (gouvernement britannique)', format: 'page', url: 'https://www.chevening.org/scholarships/',
-      type_offre: 'bourse', pays: 'Royaume-Uni', active: true, traduire: true });
+      type_offre: 'bourse', pays: 'Royaume-Uni', active: true, traduire: true, publier_auto: false });
     await expect(bourses.locator('li')).toHaveCount(6);
 
     // Une source RSS peut couper la traduction
@@ -262,6 +262,64 @@ test.describe('Admin : collecte d\'offres', () => {
     await page.getByLabel('Adresse du flux RSS').fill('https://www.exemple.org/flux.xml');
     await page.locator('[data-test="enregistrer-source"]').click();
     await expect.poll(() => creee?.['traduire']).toBe(false);
+  });
+
+  test('publication automatique, retrait, liens morts et statistiques', async ({ page }) => {
+    const STATS = { lues: 30, publiees: 4, rejetees: 22, vues: 120, clics: 9, liens_morts: 1, cout_ia: 0.12, alerte_rejets: true };
+    let publiees = [annonce(20, { statut: 'publiee', publiee_auto: true, decide_le: '2026-12-29T05:00:00Z', offre_id: 70 })];
+    let retirees = [{ id: 71, titre: 'Agent de terrain', organisme: 'UNICEF', type: 'emploi', pays: 'Guinée', lien: 'https://reliefweb.int/job/71',
+      raison: 'lien_mort', retiree_le: '2026-12-29T05:00:00Z', source: { id: 1, nom: SOURCE.nom } }];
+    let retiree = false;
+    let remise = false;
+    let modifiee: Record<string, unknown> | null = null;
+    let reglages: Record<string, unknown> | null = null;
+    await simuler(page, {
+      'GET /api/admin/sources-offres': { sources: [{ ...SOURCE, traduire: true, publier_auto: true, stats: STATS }] },
+      'GET /api/admin/offres-importees': (route) => page1(new URL(route.request().url()).searchParams.get('statut') === 'publiee' ? publiees : []),
+      'GET /api/admin/offres-collectees/retirees': () => page1(retirees),
+      'GET /api/admin/collecte-ia': { ...ETAT_IA, resume_email: true },
+      'POST /api/admin/offres-importees/20/retirer': () => { retiree = true; publiees = []; return { message: 'Offre retirée du site. L\'annonce ne sera pas réimportée.' }; },
+      'POST /api/admin/offres-collectees/71/remettre': () => { remise = true; retirees = []; return { message: 'Offre remise en ligne.' }; },
+      'PUT /api/admin/sources-offres/1': (route) => { modifiee = route.request().postDataJSON(); return { message: 'Source modifiée.', source: SOURCE }; },
+      'PUT /api/admin/collecte-ia': (route) => { reglages = route.request().postDataJSON(); return { message: 'Réglages enregistrés.', ...ETAT_IA, ...reglages }; },
+    });
+    await page.goto('/admin/collecte');
+
+    // Publiée sans validation : badge et retrait
+    await page.locator('[data-test="onglet-publiee"]').click();
+    await expect(page.locator('[data-test="publiee-auto"]')).toHaveText('Publiée automatiquement');
+    await page.locator('[data-test="retirer"]').click();
+    await expect.poll(() => retiree).toBe(true);
+    await expect(page.getByText('Offre retirée du site. L\'annonce ne sera pas réimportée.')).toBeVisible();
+
+    // Lien mort : remise en ligne
+    await page.locator('[data-test="onglet-retirees"]').click();
+    await expect(page.locator('[data-test="raison-retrait"]')).toHaveText('Lien mort');
+    await page.locator('[data-test="remettre"]').click();
+    await expect.poll(() => remise).toBe(true);
+    await expect(page.getByText('Aucune offre retirée.', { exact: false })).toBeVisible();
+
+    // Statistiques et alerte qualité
+    await page.locator('[data-test="onglet-sources"]').click();
+    const stats = page.locator('[data-test="stats-source"]');
+    await expect(stats).toContainText('30 lues');
+    await expect(stats).toContainText('9 clics « Postuler »');
+    await expect(stats).toContainText('1 liens morts');
+    await expect(page.locator('[data-test="alerte-rejets"]')).toContainText('85 %');
+    await expect(page.locator('[data-test="source"]')).toContainText('publication automatique');
+
+    // L'option se coupe dans le formulaire
+    await page.getByRole('button', { name: 'Modifier', exact: true }).click();
+    await expect(page.locator('[data-test="source-publier-auto"]')).toBeChecked();
+    await page.locator('[data-test="source-publier-auto"]').uncheck();
+    await page.locator('[data-test="enregistrer-source"]').click();
+    await expect.poll(() => modifiee?.['publier_auto']).toBe(false);
+
+    // Point du matin par email : se coupe dans les réglages
+    await page.locator('[data-test="regler-ia"]').click();
+    await page.locator('[data-test="resume-email"]').uncheck();
+    await page.locator('[data-test="enregistrer-ia"]').click();
+    await expect.poll(() => reglages?.['resume_email']).toBe(false);
   });
 });
 

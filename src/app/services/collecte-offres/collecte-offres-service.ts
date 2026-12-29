@@ -18,11 +18,40 @@ export interface SourceOffre {
   active: boolean;
   /** Annonces pas en français traduites et résumées par l'IA (flux RSS) */
   traduire: boolean;
+  /** Publiée sans validation si l'annonce est complète et sûre */
+  publier_auto: boolean;
   collectee_le: string | null;
   dernieres_nouvelles: number;
   derniere_erreur: string | null;
   a_valider: number;
   publiees: number;
+  /** Chiffres des 30 derniers jours */
+  stats: StatsSource | null;
+}
+
+export interface StatsSource {
+  lues: number;
+  publiees: number;
+  rejetees: number;
+  vues: number;
+  clics: number;
+  liens_morts: number;
+  cout_ia: number;
+  /** Plus de 80 % de rejets sur au moins 20 décisions */
+  alerte_rejets: boolean;
+}
+
+/** Offre reprise retirée du site (lien mort ou retrait par l'admin) */
+export interface OffreRetiree {
+  id: number;
+  titre: string;
+  organisme: string | null;
+  type: TypeOffre;
+  pays: string | null;
+  lien: string;
+  raison: 'lien_mort' | 'admin';
+  retiree_le: string | null;
+  source: { id: number; nom: string } | null;
 }
 
 export type StatutAnnonce = 'a_valider' | 'publiee' | 'rejetee';
@@ -43,6 +72,7 @@ export interface AnnonceCollectee {
   /** Traduction par l'IA d'une annonce de flux (null : rien à traduire) */
   traduction: 'a_faire' | 'en_cours' | 'faite' | 'echec' | null;
   statut: StatutAnnonce;
+  publiee_auto: boolean;
   /** Mots qui ressemblent à une arnaque (null = aucun) */
   signaux: string[] | null;
   offre_id: number | null;
@@ -59,6 +89,7 @@ export interface ChampsSource {
   pays: string | null;
   active?: boolean;
   traduire?: boolean;
+  publier_auto?: boolean;
 }
 
 /** Lecture par l'IA : réglages et dépenses */
@@ -66,6 +97,8 @@ export interface ReglagesIa {
   modele: string;
   limite_jour: number;
   budget_mois: number;
+  /** Point du matin par email aux admins */
+  resume_email?: boolean;
 }
 
 export interface EtatIa extends ReglagesIa {
@@ -129,6 +162,19 @@ export class CollecteOffresService {
 
   publier(id: number, champs: ChampsPublication): Observable<{ message: string; offre_id: number }> {
     return this.http.post<{ message: string; offre_id: number }>(`${this.url}/admin/offres-importees/${id}/publier`, champs);
+  }
+
+  retirer(id: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.url}/admin/offres-importees/${id}/retirer`, {});
+  }
+
+  retirees(page = 1): Observable<{ data: OffreRetiree[]; current_page: number; last_page: number; total: number }> {
+    return this.http.get<{ data: OffreRetiree[]; current_page: number; last_page: number; total: number }>(
+      `${this.url}/admin/offres-collectees/retirees`, { params: { page } });
+  }
+
+  remettre(id: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.url}/admin/offres-collectees/${id}/remettre`, {});
   }
 
   rejeter(id: number): Observable<{ message: string }> {
