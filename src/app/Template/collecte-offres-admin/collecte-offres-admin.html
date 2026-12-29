@@ -31,6 +31,7 @@
   <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
     <span [class]="badgeType(a.type)">{{ libelleType(a.type) | t }}</span>
     @if (a.source) { <span class="petit"><i class="ri-government-line me-1" aria-hidden="true"></i>{{ a.source.nom }}</span> }
+    @if (traduction(a); as tr) { <span class="badge-format" [class.badge-alerte]="tr.alerte" data-test="traduction"><i [class]="tr.icone + ' me-1'" aria-hidden="true"></i>{{ tr.texte | t }}</span> }
     <small class="petit ms-auto">{{ 'Lue le' | t }} {{ a.created_at | date: 'd MMM yyyy' }}</small>
   </div>
 
@@ -160,6 +161,12 @@
         <option value="page" [selected]="f.format === 'page'">{{ 'Page web, lue par l\'IA' | t }}</option>
       </select>
       @if (f.format === 'page') { <p class="petit mt-1 mb-0">{{ 'La page qui liste les annonces. Elle est relue seulement si elle a changé.' | t }}</p> }
+      @else {
+      <div class="form-check mt-2">
+        <input id="source-traduire" type="checkbox" class="form-check-input" [checked]="f.traduire" (change)="champSource('traduire', $any($event.target).checked)" data-test="source-traduire">
+        <label class="form-check-label" for="source-traduire">{{ 'Traduire et résumer par l\'IA les annonces qui ne sont pas en français' | t }}</label>
+      </div>
+      }
     </div>
     <div class="col-md-6">
       <label class="form-label fw-semibold" for="source-url">{{ (f.format === 'page' ? 'Adresse de la page' : 'Adresse du flux RSS') | t }}</label>
@@ -270,6 +277,7 @@
     @if (s.collectee_le) { {{ 'Dernière lecture' | t }} : {{ s.collectee_le | date: 'd MMM yyyy, HH:mm' }} · {{ s.dernieres_nouvelles }} {{ 'nouvelle(s)' | t }} }
     @else { {{ 'Pas encore lue' | t }} }
     · {{ s.a_valider }} {{ 'à valider' | t }} · {{ s.publiees }} {{ 'publiée(s)' | t }}
+    @if (s.format === 'rss' && s.traduire) { · {{ 'traduites par l\'IA' | t }} }
   </p>
   @if (s.derniere_erreur) { <p class="erreur-source mb-1" data-test="erreur-source"><i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ s.derniere_erreur }}</p> }
 
@@ -300,11 +308,26 @@
 @if (propositions().length) {
 <section class="gs-carte p-3 p-md-4 mb-3" data-test="sources-proposees">
   <h3 class="h6 fw-bold mb-1">{{ 'Sources officielles proposées' | t }}</h3>
-  <p class="petit mb-3">{{ 'Offres des ONG et des agences de l\'ONU publiées sur ReliefWeb, le site d\'information humanitaire des Nations unies. Les annonces sont souvent en anglais.' | t }}</p>
+  <p class="petit mb-3">{{ 'Offres des ONG et des agences de l\'ONU publiées sur ReliefWeb, le site d\'information humanitaire des Nations unies. Les annonces sont souvent en anglais : l\'IA les traduit et les résume.' | t }}</p>
   <ul class="propositions">
     @for (p of propositions(); track p.url) {
     <li>
       <span>{{ p.nom }}</span>
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="nouvelleSource(p)" [attr.aria-label]="('Ajouter' | t) + ' ' + p.nom">{{ 'Ajouter' | t }}</button>
+    </li>
+    }
+  </ul>
+</section>
+}
+
+@if (boursesProposees().length) {
+<section class="gs-carte p-3 p-md-4 mb-3" data-test="bourses-proposees">
+  <h3 class="h6 fw-bold mb-1">{{ 'Bourses : pages officielles proposées' | t }}</h3>
+  <p class="petit mb-3">{{ 'Pages des gouvernements et des fondations qui listent leurs bourses. Elles n\'ont pas de flux RSS : l\'IA les lit chaque nuit, seulement si elles ont changé.' | t }}</p>
+  <ul class="propositions">
+    @for (p of boursesProposees(); track p.url) {
+    <li>
+      <span>{{ p.nom }}@if (p.pays) { <span class="petit"> · {{ p.pays }}</span> }</span>
       <button type="button" class="btn btn-outline-primary btn-sm" (click)="nouvelleSource(p)" [attr.aria-label]="('Ajouter' | t) + ' ' + p.nom">{{ 'Ajouter' | t }}</button>
     </li>
     }

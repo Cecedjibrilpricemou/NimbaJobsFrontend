@@ -12,6 +12,7 @@
 .confirmation { padding: .8rem; border: 1px solid var(--nj-danger); border-radius: 10px; }
 .badge-format { display: inline-flex; align-items: center; font-size: .8rem; padding: .1rem .5rem; border-radius: 999px;
                 border: 1px solid var(--nj-bordure); color: var(--nj-encre-douce); }
+.badge-alerte { border-color: var(--nj-attente); background: var(--nj-attente-fond); color: var(--nj-encre); }
 .alerte-cle { padding: .6rem .8rem; border-left: 3px solid var(--nj-attente); background: var(--nj-attente-fond);
               border-radius: 0 10px 10px 0; font-size: .92rem; }
 .compteurs-ia { list-style: none; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }

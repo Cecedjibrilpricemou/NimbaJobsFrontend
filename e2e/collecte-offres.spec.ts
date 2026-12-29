@@ -126,7 +126,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await proposees.getByRole('button', { name: 'Ajouter ReliefWeb (ONU) - Guinée' }).click();
     await expect(page.getByLabel('Adresse du flux RSS')).toHaveValue(SOURCE.url);
     await page.locator('[data-test="enregistrer-source"]').click();
-    await expect.poll(() => creee).toEqual({ nom: SOURCE.nom, format: 'rss', url: SOURCE.url, type_offre: 'emploi', pays: 'Guinée', active: true });
+    await expect.poll(() => creee).toEqual({ nom: SOURCE.nom, format: 'rss', url: SOURCE.url, type_offre: 'emploi', pays: 'Guinée', active: true, traduire: true });
     await expect(page.getByText('Source ajoutée.')).toBeVisible();
     await expect(page.locator('[data-test="source"]')).toContainText('Pas encore lue');
     // Déjà suivie : elle n'est plus proposée
@@ -201,7 +201,7 @@ test.describe('Admin : collecte d\'offres', () => {
     await page.getByLabel('Nom', { exact: true }).fill(PAGE.nom);
     await page.getByLabel('Adresse de la page').fill(PAGE.url);
     await page.locator('[data-test="enregistrer-source"]').click();
-    await expect.poll(() => creee).toEqual({ nom: PAGE.nom, format: 'page', url: PAGE.url, type_offre: 'emploi', pays: 'Guinée', active: true });
+    await expect.poll(() => creee).toEqual({ nom: PAGE.nom, format: 'page', url: PAGE.url, type_offre: 'emploi', pays: 'Guinée', active: true, traduire: true });
     await expect(page.locator('[data-test="format-source"]')).toHaveText('Page web');
 
     await page.locator('[data-test="collecter"]').click();
@@ -217,6 +217,51 @@ test.describe('Admin : collecte d\'offres', () => {
     await expect(page.getByText('Réglages enregistrés.')).toBeVisible();
     await expect(carte).toContainText('Claude Haiku 5.5 : le moins cher');
     await expect(carte).toContainText('3 / 40');
+  });
+
+  test('annonces traduites par l\'IA et bourses proposées', async ({ page }) => {
+    let sources: unknown[] = [{ ...SOURCE, traduire: true }];
+    let creee: Record<string, unknown> | null = null;
+    await simuler(page, {
+      'GET /api/admin/sources-offres': () => ({ sources }),
+      'GET /api/admin/offres-importees': page1([
+        annonce(11, { titre: 'WASH Officer', traduction: 'a_faire' }),
+        annonce(12, { titre: 'Chargé(e) WASH', traduction: 'faite' }),
+        annonce(13, { titre: 'Driver', traduction: 'echec' }),
+      ]),
+      'GET /api/admin/collecte-ia': { ...ETAT_IA, cle_presente: false },
+      'POST /api/admin/sources-offres': (route) => {
+        creee = route.request().postDataJSON();
+        sources = [...sources, { ...SOURCE, id: 3, nom: String(creee!['nom']), url: String(creee!['url']), format: 'page', type_offre: 'bourse', pays: 'Royaume-Uni' }];
+        return { statut: 201, corps: { message: 'Source ajoutée.', source: sources[1] } };
+      },
+    });
+    await page.goto('/admin/collecte');
+    const badges = page.locator('[data-test="traduction"]');
+    await expect(badges.nth(0)).toHaveText('À traduire : la clé de l\'IA n\'est pas configurée');
+    await expect(badges.nth(1)).toHaveText('Traduite et résumée par l\'IA : vérifiez avant de publier');
+    await expect(badges.nth(2)).toHaveText('Traduction impossible : corrigez l\'annonce avant de publier');
+
+    await page.locator('[data-test="onglet-sources"]').click();
+    await expect(page.locator('[data-test="source"]')).toContainText('traduites par l\'IA');
+    const bourses = page.locator('[data-test="bourses-proposees"]');
+    await expect(bourses.locator('li')).toHaveCount(7);
+    await bourses.getByRole('button', { name: 'Ajouter Chevening (gouvernement britannique)' }).click();
+    await expect(page.locator('[data-test="source-format"]')).toHaveValue('page');
+    await expect(page.locator('[data-test="source-traduire"]')).toHaveCount(0); // une page est toujours lue par l'IA
+    await page.locator('[data-test="enregistrer-source"]').click();
+    await expect.poll(() => creee).toEqual({ nom: 'Chevening (gouvernement britannique)', format: 'page', url: 'https://www.chevening.org/scholarships/',
+      type_offre: 'bourse', pays: 'Royaume-Uni', active: true, traduire: true });
+    await expect(bourses.locator('li')).toHaveCount(6);
+
+    // Une source RSS peut couper la traduction
+    await page.locator('[data-test="nouvelle-source"]').click();
+    await expect(page.locator('[data-test="source-traduire"]')).toBeChecked();
+    await page.locator('[data-test="source-traduire"]').uncheck();
+    await page.getByLabel('Nom', { exact: true }).fill('Flux en français');
+    await page.getByLabel('Adresse du flux RSS').fill('https://www.exemple.org/flux.xml');
+    await page.locator('[data-test="enregistrer-source"]').click();
+    await expect.poll(() => creee?.['traduire']).toBe(false);
   });
 });
 
