@@ -21,6 +21,10 @@ import { jobPosting } from '../../shared/donnees-structurees';
 import { domaineLien, lienExterne, postuleAilleurs } from '../../shared/lien-candidature';
 import { CandidatureService } from '../../services/candidature/candidature-service';
 import { CandidatureModel } from '../../models/candidature/candidature-model';
+import { OffresExternesService } from '../../services/offres-externes/offres-externes-service';
+
+/** Jour où l'invitation à créer un compte a été montrée (une fois par jour au plus) */
+const CLE_INVITATION = 'nj_invitation_compte';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une offre : /offres/:id
@@ -86,6 +90,66 @@ export class OffrePublique implements OnInit {
   );
   /** Candidature déjà envoyée par le candidat connecté pour cette offre */
   readonly maCandidature = signal<CandidatureModel | null>(null);
+
+  /* ---------- Offre sur le site de l'organisme : inviter à créer un compte, suivi « J'ai postulé » ---------- */
+  private externes = inject(OffresExternesService);
+  readonly estCandidat = computed(() => this.auth.session()?.role === 'etudiant');
+  /** Inscription depuis cette offre : retour sur l'offre, et origine comptée (statistiques admin) */
+  readonly paramsInscription = computed(() => ({ returnUrl: `/offres/${this.offre()?.id ?? ''}`, origine: this.offre()?.id ?? '' }));
+  readonly fenetreCompte = signal(false);
+  readonly aClique = signal(false);
+  /** Le candidat a indiqué avoir postulé sur le site de l'organisme */
+  readonly declaree = signal(false);
+  readonly declarationEnCours = signal(false);
+
+  /** Clic vers le site : compté ; un visiteur sans compte voit d'abord l'invitation (une fois par jour) */
+  clicSite(event: MouseEvent): void {
+    const id = this.offre()?.id;
+    if (!id) return;
+    this.externes.signalerClic(id).subscribe({ error: () => undefined });
+    this.aClique.set(true);
+    if (!this.auth.estConnecte() && this.inviterAujourdhui()) {
+      event.preventDefault();
+      this.fenetreCompte.set(true);
+    }
+  }
+
+  continuerVersSite(): void {
+    const lien = this.lienCandidature();
+    this.fenetreCompte.set(false);
+    if (lien) window.open(lien, '_blank', 'noopener,noreferrer');
+  }
+
+  private inviterAujourdhui(): boolean {
+    try {
+      const jour = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(CLE_INVITATION) === jour) return false;
+      localStorage.setItem(CLE_INVITATION, jour);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  declarer(): void {
+    const id = this.offre()?.id;
+    if (!id || this.declarationEnCours()) return;
+    this.declarationEnCours.set(true);
+    this.externes.declarer(id).subscribe({
+      next: (r) => { this.declarationEnCours.set(false); this.declaree.set(true); this.notifications.succes(r.message); },
+      error: (e) => { this.declarationEnCours.set(false); this.notifications.erreur(messageErreurApi(e, 'Impossible d\'ajouter cette offre à vos candidatures.')); },
+    });
+  }
+
+  retirerDeclaration(): void {
+    const id = this.offre()?.id;
+    if (!id || this.declarationEnCours()) return;
+    this.declarationEnCours.set(true);
+    this.externes.retirer(id).subscribe({
+      next: (r) => { this.declarationEnCours.set(false); this.declaree.set(false); this.notifications.info(r.message); },
+      error: (e) => { this.declarationEnCours.set(false); this.notifications.erreur(messageErreurApi(e, 'Impossible de retirer cette offre.')); },
+    });
+  }
 
   /* ---------- Lot Confiance : règle d'or et signalement ---------- */
   readonly REGLE_OR = REGLE_OR;
@@ -179,6 +243,10 @@ export class OffrePublique implements OnInit {
     if (this.auth.session()?.role === 'etudiant') {
       this.candidatureService.mesCandidatures().subscribe({
         next: (liste) => this.maCandidature.set(liste.find((c) => Number(c.offre_id) === id) ?? null),
+        error: () => {},
+      });
+      this.externes.mesCandidatures().subscribe({
+        next: (liste) => this.declaree.set(liste.some((c) => Number(c.offre?.id) === id)),
         error: () => {},
       });
     }

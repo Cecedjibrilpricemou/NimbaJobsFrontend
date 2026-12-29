@@ -11,6 +11,7 @@ import { LieuOffrePipe } from '../../shared/lieu-offre';
 import { PetitBoulotService } from '../../services/petit-boulot/petit-boulot-service';
 import { Confirmation } from '../../shared/confirmation/confirmation';
 import { DemandesPresentation } from './demandes-presentation';
+import { CandidaturesExternes } from './candidatures-externes';
 
 /**
  * "Mes candidatures" (espace étudiant).
@@ -27,7 +28,7 @@ import { DemandesPresentation } from './demandes-presentation';
  */
 @Component({
   selector: 'app-candidatures',
-  imports: [TPipe, DatePipe, RouterLink, LieuOffrePipe, Confirmation, DemandesPresentation],
+  imports: [TPipe, DatePipe, RouterLink, LieuOffrePipe, Confirmation, DemandesPresentation, CandidaturesExternes],
   templateUrl: './candidatures.html',
   styleUrl: './candidatures.css'
 })
