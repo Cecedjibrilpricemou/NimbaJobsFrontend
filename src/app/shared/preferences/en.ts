@@ -2826,6 +2826,7 @@ export const EN: Record<string, string> = {
   "Indiquez au moins votre métier, votre domaine ou vos compétences dans votre profil.": "Add at least your job, field or skills to your profile.",
   "Vous avez déjà contacté cette personne il y a moins de 30 jours.": "You already contacted this person less than 30 days ago.",
   "Choisissez une de vos offres.": "Choose one of your offers.",
+  "Compte créé ! Connectez-vous pour envoyer votre candidature.": "Account created! Log in to send your application.",
   "Ma lettre de motivation": "My cover letter",
   "Lettre enregistrée. Vous pouvez la joindre en un clic quand vous postulez.": "Letter saved. You can attach it in one click when you apply.",
   "Enregistrez une lettre type (PDF, 2 Mo max) pour la joindre en un clic. Vous pourrez toujours en écrire une autre pour une offre.": "Save a standard letter (PDF, 2 MB max) to attach it in one click. You can still write another one for an offer.",
