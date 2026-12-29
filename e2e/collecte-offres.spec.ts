@@ -1,0 +1,159 @@
+import { expect, test } from '@playwright/test';
+import { BOURSE, connecter, simuler } from './outils';
+
+/** Collecte automatique (I1) : sources officielles et annonces à valider dans le back-office. */
+const SOURCE = {
+  id: 1, nom: 'ReliefWeb (ONU) - Guinée', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C110%29', format: 'rss',
+  type_offre: 'emploi', pays: 'Guinée', active: true, collectee_le: '2026-12-29T04:00:00Z', dernieres_nouvelles: 2,
+  derniere_erreur: null, a_valider: 2, publiees: 0,
+};
+
+const annonce = (id: number, champs: Record<string, unknown> = {}) => ({
+  id, lien: `https://reliefweb.int/job/${id}/poste`, titre: 'Chargé de projet WASH', organisme: 'UNICEF', type: 'emploi', pays: 'Guinée',
+  location: null, date_limite: '2027-01-15', resume: 'Coordonner les activités du projet.', statut: 'a_valider', signaux: null,
+  offre_id: null, created_at: '2026-12-29T04:00:00Z', decide_le: null, source: { id: 1, nom: SOURCE.nom }, ...champs,
+});
+
+const page1 = (data: unknown[]) => ({ data, current_page: 1, last_page: 1, total: data.length });
+
+test.describe('Admin : collecte d\'offres', () => {
+  test.beforeEach(async ({ page }) => {
+    await connecter(page, 'admin');
+  });
+
+  test('publier une annonce complète, rejeter une autre', async ({ page }) => {
+    let liste = [annonce(1), annonce(2, { titre: 'Agent de terrain', organisme: 'ONG Exemple', signaux: ['frais de dossier'] })];
+    let publiee: Record<string, unknown> | null = null;
+    let rejetee = false;
+    await simuler(page, {
+      'GET /api/admin/sources-offres': { sources: [SOURCE] },
+      'GET /api/admin/offres-importees': () => page1(liste),
+      'POST /api/admin/offres-importees/1/publier': (route) => {
+        publiee = route.request().postDataJSON();
+        liste = liste.filter((a) => a.id !== 1);
+        return { message: 'Offre publiée.', offre_id: 50 };
+      },
+      'POST /api/admin/offres-importees/2/rejeter': () => {
+        rejetee = true;
+        liste = [];
+        return { message: 'Annonce rejetée. Elle ne sera pas réimportée.' };
+      },
+    });
+    await page.goto('/admin/collecte');
+    await expect(page.getByRole('link', { name: 'Collecte d\'offres' })).toBeVisible();
+    await expect(page.locator('[data-test="onglet-a_valider"]')).toContainText('2');
+
+    const cartes = page.locator('[data-test="annonce"]');
+    await expect(cartes).toHaveCount(2);
+    await expect(cartes.first()).toContainText('UNICEF');
+    await expect(cartes.first().getByRole('link', { name: 'Voir l\'annonce d\'origine' })).toHaveAttribute('href', 'https://reliefweb.int/job/1/poste');
+    await expect(cartes.nth(1).locator('[data-test="annonce-suspecte"]')).toContainText('frais de dossier');
+
+    await cartes.first().locator('[data-test="publier"]').click();
+    await expect.poll(() => publiee).toEqual({
+      titre: 'Chargé de projet WASH', organisme: 'UNICEF', type: 'emploi', pays: 'Guinée', location: null,
+      date_limite: '2027-01-15', resume: 'Coordonner les activités du projet.',
+    });
+    await expect(page.getByText('Offre publiée.')).toBeVisible();
+    await expect(cartes).toHaveCount(1);
+
+    await cartes.first().locator('[data-test="rejeter"]').click();
+    await expect.poll(() => rejetee).toBe(true);
+    await expect(page.getByText('Aucune annonce à valider pour le moment.')).toBeVisible();
+  });
+
+  test('une annonce incomplète passe par le formulaire', async ({ page }) => {
+    let corps: Record<string, unknown> | null = null;
+    await simuler(page, {
+      'GET /api/admin/sources-offres': { sources: [SOURCE] },
+      'GET /api/admin/offres-importees': page1([annonce(3, { organisme: null, pays: null, resume: null })]),
+      'POST /api/admin/offres-importees/3/publier': (route) => {
+        corps = route.request().postDataJSON();
+        return { message: 'Offre publiée.', offre_id: 51 };
+      },
+    });
+    await page.goto('/admin/collecte');
+    const carte = page.locator('[data-test="annonce"]').first();
+    await expect(carte).toContainText('Organisme à préciser');
+    await carte.getByRole('button', { name: 'Compléter et publier' }).click();
+
+    const formulaire = page.locator('[data-test="edition-annonce"]');
+    await formulaire.locator('[data-test="publier-brouillon"]').click();
+    await expect(formulaire.getByText('Indiquez l\'organisme qui recrute.')).toBeVisible();
+    await expect(formulaire.getByText('Choisissez un pays de la liste.')).toBeVisible();
+    expect(corps).toBeNull();
+
+    await formulaire.getByLabel('Organisme').fill('  Plan International ');
+    await formulaire.locator('[data-test="edition-pays"]').selectOption('Sierra Leone');
+    await formulaire.getByLabel('Ville').fill('Freetown');
+    await formulaire.getByLabel('Résumé').fill('Appui à la communication du programme.');
+    await formulaire.locator('[data-test="publier-brouillon"]').click();
+    await expect.poll(() => corps).toEqual({
+      titre: 'Chargé de projet WASH', organisme: 'Plan International', type: 'emploi', pays: 'Sierra Leone', location: 'Freetown',
+      date_limite: '2027-01-15', resume: 'Appui à la communication du programme.',
+    });
+  });
+
+  test('ajouter une source proposée et la lire', async ({ page }) => {
+    let sources: unknown[] = [];
+    let creee: Record<string, unknown> | null = null;
+    let lue = false;
+    await simuler(page, {
+      'GET /api/admin/sources-offres': () => ({ sources }),
+      'GET /api/admin/offres-importees': page1([]),
+      'POST /api/admin/sources-offres': (route) => {
+        creee = route.request().postDataJSON();
+        sources = [{ ...SOURCE, collectee_le: null, dernieres_nouvelles: 0, a_valider: 0 }];
+        return { statut: 201, corps: { message: 'Source ajoutée.', source: sources[0] } };
+      },
+      'POST /api/admin/sources-offres/1/collecter': () => {
+        lue = true;
+        sources = [SOURCE];
+        return { message: '2 nouvelle(s) annonce(s) à valider.', nouvelles: 2 };
+      },
+    });
+    await page.goto('/admin/collecte');
+    await page.locator('[data-test="onglet-sources"]').click();
+
+    const proposees = page.locator('[data-test="sources-proposees"]');
+    await expect(proposees).toContainText('ReliefWeb (ONU) - Sénégal');
+    await proposees.getByRole('button', { name: 'Ajouter ReliefWeb (ONU) - Guinée' }).click();
+    await expect(page.getByLabel('Adresse du flux RSS')).toHaveValue(SOURCE.url);
+    await page.locator('[data-test="enregistrer-source"]').click();
+    await expect.poll(() => creee).toEqual({ nom: SOURCE.nom, url: SOURCE.url, type_offre: 'emploi', pays: 'Guinée', active: true });
+    await expect(page.getByText('Source ajoutée.')).toBeVisible();
+    await expect(page.locator('[data-test="source"]')).toContainText('Pas encore lue');
+    // Déjà suivie : elle n'est plus proposée
+    await expect(proposees).not.toContainText('ReliefWeb (ONU) - Guinée');
+
+    await page.locator('[data-test="collecter"]').click();
+    await expect.poll(() => lue).toBe(true);
+    await expect(page.getByText('2 nouvelle(s) annonce(s) à valider.')).toBeVisible();
+    await expect(page.locator('[data-test="onglet-a_valider"]')).toContainText('2');
+  });
+
+  test('un site d\'emploi est refusé et l\'erreur de lecture est affichée', async ({ page }) => {
+    await simuler(page, {
+      'GET /api/admin/sources-offres': { sources: [{ ...SOURCE, derniere_erreur: 'Le site a répondu 503.' }] },
+      'GET /api/admin/offres-importees': page1([]),
+      'POST /api/admin/sources-offres': { statut: 422, corps: {
+        message: 'Ce site ne permet pas de reprendre ses annonces. Ajoutez plutôt le site de l\'organisme lui-même.',
+        errors: { url: ['Site non autorisé.'] } } },
+    });
+    await page.goto('/admin/collecte');
+    await page.locator('[data-test="onglet-sources"]').click();
+    await expect(page.locator('[data-test="erreur-source"]')).toContainText('Le site a répondu 503.');
+
+    await page.locator('[data-test="nouvelle-source"]').click();
+    await page.getByLabel('Nom', { exact: true }).fill('LinkedIn');
+    await page.getByLabel('Adresse du flux RSS').fill('https://www.linkedin.com/jobs/rss');
+    await page.locator('[data-test="enregistrer-source"]').click();
+    await expect(page.locator('[data-test="formulaire-source"]').getByText('Site non autorisé.')).toBeVisible();
+  });
+});
+
+test('la page de l\'offre cite la source de l\'annonce', async ({ page }) => {
+  await simuler(page, { 'GET /api/public/offres/104': { ...BOURSE, source_nom: 'ReliefWeb (ONU) - Guinée' } });
+  await page.goto('/offres/104');
+  await expect(page.locator('[data-test="source-annonce"]')).toContainText('Annonce reprise de ReliefWeb (ONU) - Guinée');
+});

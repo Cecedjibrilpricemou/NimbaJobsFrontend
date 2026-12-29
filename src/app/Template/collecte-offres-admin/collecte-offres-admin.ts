@@ -1,0 +1,268 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { TPipe } from '../../shared/preferences/traduction';
+import { NotificationService } from '../../services/notification/notification-service';
+import { messageErreurApi } from '../../shared/statut-candidature';
+import { PAYS } from '../../shared/profil-candidat';
+import { PAYS_DU_MONDE } from '../../shared/pays-du-monde';
+import { TYPES_OFFRE, TypeOffre } from '../../shared/type-offre';
+import {
+  AnnonceCollectee, ChampsPublication, ChampsSource, CollecteOffresService, SourceOffre, StatutAnnonce,
+} from '../../services/collecte-offres/collecte-offres-service';
+
+type Onglet = StatutAnnonce | 'sources';
+
+/** Sites officiels proposés : flux ReliefWeb (ONU) des offres des ONG et agences, par pays */
+export const SOURCES_PROPOSEES: { nom: string; url: string; pays: string }[] = [
+  { nom: 'ReliefWeb (ONU) - Guinée', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C110%29', pays: 'Guinée' },
+  { nom: 'ReliefWeb (ONU) - Sierra Leone', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C211%29', pays: 'Sierra Leone' },
+  { nom: 'ReliefWeb (ONU) - Libéria', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C139%29', pays: 'Libéria' },
+  { nom: 'ReliefWeb (ONU) - Sénégal', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C208%29', pays: 'Sénégal' },
+  { nom: 'ReliefWeb (ONU) - Mali', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C149%29', pays: 'Mali' },
+  { nom: "ReliefWeb (ONU) - Côte d'Ivoire", url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C69%29', pays: "Côte d'Ivoire" },
+  { nom: 'ReliefWeb (ONU) - Burkina Faso', url: 'https://reliefweb.int/jobs/rss.xml?advanced-search=%28C46%29', pays: 'Burkina Faso' },
+];
+
+/**
+ * Back-office — « Collecte d'offres » : sites officiels suivis chaque nuit et
+ * annonces lues à valider. Rien n'est publié sans l'admin.
+ */
+@Component({
+  selector: 'app-collecte-offres-admin',
+  imports: [TPipe, DatePipe],
+  templateUrl: './collecte-offres-admin.html',
+  styleUrl: './collecte-offres-admin.css',
+})
+export class CollecteOffresAdmin implements OnInit {
+  private service = inject(CollecteOffresService);
+  private notifications = inject(NotificationService);
+
+  readonly TYPES = TYPES_OFFRE;
+  readonly PAYS_AFRIQUE = PAYS;
+  readonly PAYS_MONDE = PAYS_DU_MONDE;
+  readonly ONGLETS: { valeur: Onglet; libelle: string }[] = [
+    { valeur: 'a_valider', libelle: 'À valider' },
+    { valeur: 'publiee', libelle: 'Publiées' },
+    { valeur: 'rejetee', libelle: 'Rejetées' },
+    { valeur: 'sources', libelle: 'Sources' },
+  ];
+
+  readonly onglet = signal<Onglet>('a_valider');
+  readonly chargement = signal(true);
+  readonly annonces = signal<AnnonceCollectee[]>([]);
+  readonly page = signal(1);
+  readonly dernierePage = signal(1);
+  readonly total = signal(0);
+  readonly sources = signal<SourceOffre[]>([]);
+  readonly enCours = signal<string | null>(null);
+
+  /** Annonce ouverte dans le formulaire « Modifier puis publier » */
+  readonly edition = signal<number | null>(null);
+  readonly brouillon = signal<ChampsPublication | null>(null);
+  readonly erreurs = signal<Record<string, string>>({});
+
+  /** Formulaire d'ajout ou de modification d'une source */
+  readonly formulaireSource = signal<(ChampsSource & { id: number | null }) | null>(null);
+  readonly erreursSource = signal<Record<string, string>>({});
+  readonly suppression = signal<number | null>(null);
+
+  readonly aValider = computed(() => this.sources().reduce((n, s) => n + s.a_valider, 0));
+  readonly propositions = computed(() => SOURCES_PROPOSEES.filter((p) => !this.sources().some((s) => s.url === p.url)));
+
+  ngOnInit(): void {
+    this.chargerSources();
+    this.choisir('a_valider');
+  }
+
+  choisir(onglet: Onglet): void {
+    this.onglet.set(onglet);
+    this.edition.set(null);
+    if (onglet === 'sources') {
+      this.chargerSources();
+      return;
+    }
+    this.chargerAnnonces(1);
+  }
+
+  chargerAnnonces(page: number): void {
+    const statut = this.onglet();
+    if (statut === 'sources') return;
+    this.chargement.set(true);
+    this.service.annonces(statut, page).subscribe({
+      next: (r) => {
+        this.annonces.set(r.data);
+        this.page.set(r.current_page);
+        this.dernierePage.set(r.last_page);
+        this.total.set(r.total);
+        this.chargement.set(false);
+      },
+      error: (e) => {
+        this.chargement.set(false);
+        this.notifications.erreur(messageErreurApi(e, 'Les annonces n\'ont pas pu être chargées.'));
+      },
+    });
+  }
+
+  chargerSources(): void {
+    this.service.sources().subscribe({
+      next: (r) => { this.sources.set(r.sources); if (this.onglet() === 'sources') this.chargement.set(false); },
+      error: (e) => { this.chargement.set(false); this.notifications.erreur(messageErreurApi(e, 'Les sources n\'ont pas pu être chargées.')); },
+    });
+  }
+
+  lieu(a: AnnonceCollectee): string {
+    return [a.location, a.pays].filter(Boolean).join(', ');
+  }
+
+  libelleType(type: string): string {
+    return this.TYPES.find((t) => t.valeur === type)?.libelle ?? type;
+  }
+
+  badgeType(type: string): string {
+    return this.TYPES.find((t) => t.valeur === type)?.badge ?? 'badge-type';
+  }
+
+  /** Il manque une information : on passe d'abord par « Modifier puis publier » */
+  incomplete(a: AnnonceCollectee): boolean {
+    return !a.organisme || !a.pays || !a.resume || !this.paysValide(a.type, a.pays);
+  }
+
+  paysValide(type: string, pays: string | null): boolean {
+    if (!pays) return false;
+    return type === 'bourse' ? this.PAYS_MONDE.some((g) => g.pays.includes(pays)) : this.PAYS_AFRIQUE.includes(pays);
+  }
+
+  // ----- Annonces -----
+
+  publierDirect(a: AnnonceCollectee): void {
+    if (this.incomplete(a)) {
+      this.ouvrirEdition(a);
+      return;
+    }
+    this.envoyer(a, this.champsDe(a));
+  }
+
+  ouvrirEdition(a: AnnonceCollectee): void {
+    this.erreurs.set({});
+    this.brouillon.set(this.champsDe(a));
+    this.edition.set(a.id);
+  }
+
+  modifier<K extends keyof ChampsPublication>(champ: K, valeur: ChampsPublication[K]): void {
+    const b = this.brouillon();
+    if (!b) return;
+    const suivant = { ...b, [champ]: valeur };
+    // Le pays d'une bourse est pris dans la liste du monde, les autres offres restent en Afrique
+    if (champ === 'type' && !this.paysValide(String(valeur), suivant.pays)) suivant.pays = '';
+    this.brouillon.set(suivant);
+  }
+
+  publierBrouillon(a: AnnonceCollectee): void {
+    const b = this.brouillon();
+    if (!b) return;
+    const erreurs: Record<string, string> = {};
+    if (!b.titre.trim()) erreurs['titre'] = 'Indiquez le titre.';
+    if (!b.organisme.trim()) erreurs['organisme'] = 'Indiquez l\'organisme qui recrute.';
+    if (!this.paysValide(b.type, b.pays)) erreurs['pays'] = 'Choisissez un pays de la liste.';
+    if (!b.resume.trim()) erreurs['resume'] = 'Écrivez un court résumé de l\'annonce.';
+    this.erreurs.set(erreurs);
+    if (Object.keys(erreurs).length) return;
+    this.envoyer(a, { ...b, titre: b.titre.trim(), organisme: b.organisme.trim(), resume: b.resume.trim(), location: b.location?.trim() || null, date_limite: b.date_limite || null });
+  }
+
+  rejeter(a: AnnonceCollectee): void {
+    this.enCours.set('annonce-' + a.id);
+    this.service.rejeter(a.id).subscribe({
+      next: (r) => this.apresDecision(r.message),
+      error: (e) => this.echec(e, 'L\'annonce n\'a pas pu être rejetée.'),
+    });
+  }
+
+  private envoyer(a: AnnonceCollectee, champs: ChampsPublication): void {
+    this.enCours.set('annonce-' + a.id);
+    this.service.publier(a.id, champs).subscribe({
+      next: (r) => this.apresDecision(r.message),
+      error: (e) => {
+        const erreurs = e?.error?.errors as Record<string, string[]> | undefined;
+        if (erreurs && this.edition() !== a.id) this.ouvrirEdition(a);
+        if (erreurs) this.erreurs.set(Object.fromEntries(Object.entries(erreurs).map(([k, v]) => [k, v[0]])));
+        this.echec(e, 'L\'offre n\'a pas pu être publiée.');
+      },
+    });
+  }
+
+  private champsDe(a: AnnonceCollectee): ChampsPublication {
+    return { titre: a.titre, organisme: a.organisme ?? '', type: a.type, pays: a.pays ?? '', location: a.location,
+      date_limite: a.date_limite, resume: a.resume ?? '' };
+  }
+
+  private apresDecision(message: string): void {
+    this.enCours.set(null);
+    this.edition.set(null);
+    this.notifications.succes(message);
+    this.chargerAnnonces(this.annonces().length === 1 && this.page() > 1 ? this.page() - 1 : this.page());
+    this.chargerSources();
+  }
+
+  // ----- Sources -----
+
+  nouvelleSource(proposee?: { nom: string; url: string; pays: string }): void {
+    this.erreursSource.set({});
+    this.formulaireSource.set({ id: null, nom: proposee?.nom ?? '', url: proposee?.url ?? '', type_offre: 'emploi', pays: proposee?.pays ?? 'Guinée', active: true });
+  }
+
+  modifierSource(s: SourceOffre): void {
+    this.erreursSource.set({});
+    this.formulaireSource.set({ id: s.id, nom: s.nom, url: s.url, type_offre: s.type_offre, pays: s.pays, active: s.active });
+  }
+
+  champSource<K extends keyof ChampsSource>(champ: K, valeur: ChampsSource[K]): void {
+    const f = this.formulaireSource();
+    if (f) this.formulaireSource.set({ ...f, [champ]: valeur });
+  }
+
+  enregistrerSource(): void {
+    const f = this.formulaireSource();
+    if (!f) return;
+    const champs: ChampsSource = { nom: f.nom.trim(), url: f.url.trim(), type_offre: f.type_offre, pays: f.pays || null, active: f.active };
+    this.enCours.set('source');
+    const requete = f.id ? this.service.modifierSource(f.id, champs) : this.service.creerSource(champs);
+    requete.subscribe({
+      next: (r) => { this.enCours.set(null); this.formulaireSource.set(null); this.notifications.succes(r.message); this.chargerSources(); },
+      error: (e) => {
+        const erreurs = e?.error?.errors as Record<string, string[]> | undefined;
+        this.erreursSource.set(erreurs ? Object.fromEntries(Object.entries(erreurs).map(([k, v]) => [k, v[0]])) : {});
+        this.echec(e, 'La source n\'a pas pu être enregistrée.');
+      },
+    });
+  }
+
+  basculer(s: SourceOffre): void {
+    this.enCours.set('source-' + s.id);
+    this.service.modifierSource(s.id, { nom: s.nom, url: s.url, type_offre: s.type_offre, pays: s.pays, active: !s.active }).subscribe({
+      next: () => { this.enCours.set(null); this.notifications.succes(s.active ? 'Source mise en pause.' : 'Source reprise.'); this.chargerSources(); },
+      error: (e) => this.echec(e, 'La source n\'a pas pu être modifiée.'),
+    });
+  }
+
+  collecter(s: SourceOffre): void {
+    this.enCours.set('source-' + s.id);
+    this.service.collecter(s.id).subscribe({
+      next: (r) => { this.enCours.set(null); this.notifications.succes(r.message); this.chargerSources(); },
+      error: (e) => { this.echec(e, 'La lecture du site a échoué.'); this.chargerSources(); },
+    });
+  }
+
+  supprimer(s: SourceOffre): void {
+    this.enCours.set('source-' + s.id);
+    this.service.supprimerSource(s.id).subscribe({
+      next: (r) => { this.enCours.set(null); this.suppression.set(null); this.notifications.succes(r.message); this.chargerSources(); },
+      error: (e) => this.echec(e, 'La source n\'a pas pu être supprimée.'),
+    });
+  }
+
+  private echec(e: unknown, parDefaut: string): void {
+    this.enCours.set(null);
+    this.notifications.erreur(messageErreurApi(e, parDefaut));
+  }
+}
