@@ -1,5 +1,5 @@
 <h2 class="gs-titre-page">{{ 'Collecte d\'offres' | t }}</h2>
-<p class="gs-sous-titre">{{ 'Chaque nuit, les sites officiels que vous suivez sont lus. Les nouvelles annonces attendent ici : rien n\'est publié sans vous.' | t }}</p>
+<p class="gs-sous-titre">{{ 'Chaque nuit, les sites officiels que vous suivez sont lus. Les nouvelles annonces attendent ici : rien n\'est publié sans vous, sauf pour les sources que vous marquez de confiance.' | t }}</p>
 
 <div class="gs-filtres mb-3" role="tablist" [aria-label]="'Collecte d\'offres' | t">
   @for (o of ONGLETS; track o.valeur) {
@@ -10,7 +10,46 @@
   }
 </div>
 
-@if (onglet() !== 'sources') {
+@if (onglet() === 'retirees') {
+<!-- Offres reprises retirées du site -->
+@if (chargement()) {
+<div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
+} @else if (!retirees().length) {
+<div class="gs-carte gs-vide">
+  <i class="ri-inbox-line"></i>
+  <p class="mb-0">{{ 'Aucune offre retirée. Une offre dont le lien de candidature n\'existe plus deux jours de suite arrive ici.' | t }}</p>
+</div>
+} @else {
+@for (o of retirees(); track o.id) {
+<article class="gs-carte p-3 p-md-4 mb-3" data-test="retiree">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <span [class]="badgeType(o.type)">{{ libelleType(o.type) | t }}</span>
+    @if (o.source) { <span class="petit"><i class="ri-government-line me-1" aria-hidden="true"></i>{{ o.source.nom }}</span> }
+    <span class="badge-format badge-alerte" data-test="raison-retrait">
+      <i [class]="(o.raison === 'lien_mort' ? 'ri-link-unlink' : 'ri-user-line') + ' me-1'" aria-hidden="true"></i>{{ (o.raison === 'lien_mort' ? 'Lien mort' : 'Retirée par l\'admin') | t }}
+    </span>
+    @if (o.retiree_le) { <small class="petit ms-auto">{{ 'Retirée le' | t }} {{ o.retiree_le | date: 'd MMM yyyy' }}</small> }
+  </div>
+  <h3 class="h5 fw-bold mb-1">{{ o.titre }}</h3>
+  <p class="petit mb-1">{{ o.organisme || ('Organisme à préciser' | t) }}@if (o.pays) { · {{ o.pays }} }</p>
+  <a [href]="o.lien" target="_blank" rel="noopener noreferrer" class="lien-origine">{{ 'Vérifier le lien' | t }} <i class="ri-external-link-line" aria-hidden="true"></i></a>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="enCours() === 'retiree-' + o.id" (click)="remettre(o)" data-test="remettre">
+      @if (enCours() === 'retiree-' + o.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-arrow-go-back-line me-1" aria-hidden="true"></i> }
+      {{ 'Remettre en ligne' | t }}
+    </button>
+  </div>
+</article>
+}
+@if (dernierePage() > 1) {
+<nav class="d-flex justify-content-center align-items-center gap-2" [attr.aria-label]="'Pages' | t">
+  <button type="button" class="btn btn-light border btn-sm" [disabled]="page() <= 1" (click)="chargerAnnonces(page() - 1)">{{ 'Précédente' | t }}</button>
+  <span class="petit">{{ page() }} / {{ dernierePage() }}</span>
+  <button type="button" class="btn btn-light border btn-sm" [disabled]="page() >= dernierePage()" (click)="chargerAnnonces(page() + 1)">{{ 'Suivante' | t }}</button>
+</nav>
+}
+}
+} @else if (onglet() !== 'sources') {
 @if (chargement()) {
 <div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else if (!annonces().length) {
@@ -129,8 +168,17 @@
   </div>
   } @else if (a.decide_le) {
   <p class="petit mt-2 mb-0"><i class="ri-history-line me-1" aria-hidden="true"></i>{{ (a.statut === 'publiee' ? 'Publiée le' : 'Rejetée le') | t }} {{ a.decide_le | date: 'd MMM yyyy' }}
-    @if (a.statut === 'rejetee') { · {{ 'effacée au bout de 30 jours' | t }} }
+    @if (a.statut === 'rejetee' && !a.offre_id) { · {{ 'effacée au bout de 30 jours' | t }} }
+    @if (a.statut === 'rejetee' && a.offre_id) { · {{ 'offre retirée du site' | t }} }
   </p>
+  @if (a.statut === 'publiee') {
+  <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+    @if (a.publiee_auto) { <span class="badge-format" data-test="publiee-auto"><i class="ri-flashlight-line me-1" aria-hidden="true"></i>{{ 'Publiée automatiquement' | t }}</span> }
+    <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="enCours() === 'annonce-' + a.id" (click)="retirer(a)" data-test="retirer">
+      <i class="ri-eye-off-line me-1" aria-hidden="true"></i>{{ 'Retirer du site' | t }}
+    </button>
+  </div>
+  }
   }
   }
 </article>
@@ -197,6 +245,11 @@
       @if (erreursSource()['pays']) { <div class="invalid-feedback">{{ erreursSource()['pays'] | t }}</div> }
     </div>
   </div>
+  <div class="form-check mt-3">
+    <input id="source-publier-auto" type="checkbox" class="form-check-input" [checked]="f.publier_auto" (change)="champSource('publier_auto', $any($event.target).checked)" data-test="source-publier-auto">
+    <label class="form-check-label" for="source-publier-auto">{{ 'Publier sans validation (source de confiance)' | t }}</label>
+    <p class="petit mb-0">{{ 'Seulement les annonces complètes, sans mot d\'arnaque, traduites et encore ouvertes. Les autres attendent votre validation.' | t }}</p>
+  </div>
   <p class="petit mt-3 mb-0"><i class="ri-information-line me-1" aria-hidden="true"></i>{{ 'Seulement les sites des organismes eux-mêmes : les sites d\'emploi comme LinkedIn ou Indeed interdisent de reprendre leurs annonces.' | t }}</p>
   <div class="d-flex flex-wrap gap-2 mt-3">
     <button type="submit" class="btn btn-primary btn-sm" [disabled]="enCours() === 'source'" data-test="enregistrer-source">
@@ -250,6 +303,10 @@
       </div>
     </div>
     <p class="petit mt-2 mb-0">{{ 'À 0, la lecture par l\'IA s\'arrête.' | t }}</p>
+    <div class="form-check mt-2">
+      <input id="ia-resume" type="checkbox" class="form-check-input" [checked]="r.resume_email" (change)="champIa('resume_email', $any($event.target).checked)" data-test="resume-email">
+      <label class="form-check-label" for="ia-resume">{{ 'Recevoir le point du matin par email (seulement s\'il y a du nouveau)' | t }}</label>
+    </div>
     <div class="d-flex flex-wrap gap-2 mt-3">
       <button type="submit" class="btn btn-primary btn-sm" [disabled]="enCours() === 'ia'" data-test="enregistrer-ia">
         @if (enCours() === 'ia') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
@@ -278,7 +335,23 @@
     @else { {{ 'Pas encore lue' | t }} }
     · {{ s.a_valider }} {{ 'à valider' | t }} · {{ s.publiees }} {{ 'publiée(s)' | t }}
     @if (s.format === 'rss' && s.traduire) { · {{ 'traduites par l\'IA' | t }} }
+    @if (s.publier_auto) { · <strong>{{ 'publication automatique' | t }}</strong> }
   </p>
+  @if (s.stats; as st) {
+  <ul class="stats-source petit" data-test="stats-source" [attr.aria-label]="'30 derniers jours' | t">
+    <li>{{ '30 jours' | t }} :</li>
+    <li><strong>{{ st.lues }}</strong> {{ 'lues' | t }}</li>
+    <li><strong>{{ st.publiees }}</strong> {{ 'publiées' | t }}</li>
+    <li><strong>{{ st.rejetees }}</strong> {{ 'rejetées' | t }}</li>
+    <li><strong>{{ st.vues }}</strong> {{ 'vues' | t }}</li>
+    <li><strong>{{ st.clics }}</strong> {{ 'clics « Postuler »' | t }}</li>
+    <li><strong>{{ st.liens_morts }}</strong> {{ 'liens morts' | t }}</li>
+    @if (st.cout_ia > 0) { <li><strong>{{ st.cout_ia | number: '1.2-2' }} $</strong> {{ 'd\'IA' | t }}</li> }
+  </ul>
+  @if (st.alerte_rejets) {
+  <p class="alerte-cle mb-1" data-test="alerte-rejets"><i class="ri-alert-line me-1" aria-hidden="true"></i>{{ tauxRejet(s) }} % {{ 'd\'annonces rejetées : cette source donne surtout des annonces rejetées. Mettez-la en pause ?' | t }}</p>
+  }
+  }
   @if (s.derniere_erreur) { <p class="erreur-source mb-1" data-test="erreur-source"><i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ s.derniere_erreur }}</p> }
 
   @if (suppression() === s.id) {
