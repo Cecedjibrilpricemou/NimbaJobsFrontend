@@ -16,6 +16,8 @@ export interface SourceOffre {
   type_offre: TypeOffre;
   pays: string | null;
   active: boolean;
+  /** Annonces pas en français traduites et résumées par l'IA (flux RSS) */
+  traduire: boolean;
   collectee_le: string | null;
   dernieres_nouvelles: number;
   derniere_erreur: string | null;
@@ -38,6 +40,8 @@ export interface AnnonceCollectee {
   resume: string | null;
   /** Ce que couvre une bourse (lu par l'IA) */
   couverture: string[] | null;
+  /** Traduction par l'IA d'une annonce de flux (null : rien à traduire) */
+  traduction: 'a_faire' | 'en_cours' | 'faite' | 'echec' | null;
   statut: StatutAnnonce;
   /** Mots qui ressemblent à une arnaque (null = aucun) */
   signaux: string[] | null;
@@ -54,6 +58,7 @@ export interface ChampsSource {
   type_offre: TypeOffre;
   pays: string | null;
   active?: boolean;
+  traduire?: boolean;
 }
 
 /** Lecture par l'IA : réglages et dépenses */
