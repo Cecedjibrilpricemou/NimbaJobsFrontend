@@ -44,6 +44,8 @@ export class Etudiant {
   /** Page à rouvrir après la connexion (ex. l'offre où la personne voulait postuler) */
   readonly returnUrl = urlRetourSure(inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'));
   readonly retour = this.returnUrl ? { returnUrl: this.returnUrl } : {};
+  /** Offre (sur le site d'un organisme) d'où vient l'inscription : comptée dans les statistiques admin */
+  private readonly offreOrigine = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('origine')) || null;
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
 
@@ -217,6 +219,7 @@ export class Etudiant {
       if (typeof v === 'string') valeurs[cle] = v.trim() === '' ? null : v.trim();
     }
     if (valeurs['annee_diplome']) valeurs['annee_diplome'] = Number(valeurs['annee_diplome']);
+    if (this.offreOrigine) valeurs['offre_origine'] = this.offreOrigine;
 
     this.etudiantservice.InscriptionEtudiant(valeurs as any).subscribe({
       next: () => this.router.navigate(['/connexion'], { queryParams: { inscription: 'ok', email: valeurs['email'], ...this.retour } }),
