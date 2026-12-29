@@ -15,6 +15,8 @@
 .badge-alerte { border-color: var(--nj-attente); background: var(--nj-attente-fond); color: var(--nj-encre); }
 .alerte-cle { padding: .6rem .8rem; border-left: 3px solid var(--nj-attente); background: var(--nj-attente-fond);
               border-radius: 0 10px 10px 0; font-size: .92rem; }
+.stats-source { list-style: none; padding: 0; margin: 0 0 .4rem; display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
+.stats-source strong { color: var(--nj-encre); }
 .compteurs-ia { list-style: none; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .compteurs-ia strong { color: var(--nj-encre); }
 .propositions { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
