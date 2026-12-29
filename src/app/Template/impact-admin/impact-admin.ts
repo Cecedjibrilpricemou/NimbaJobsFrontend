@@ -7,6 +7,7 @@ import { NotificationService } from '../../services/notification/notification-se
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { RouterLink } from '@angular/router';
 import { ParametresService } from '../../services/parametres/parametres-service';
+import { OffresExternesAdmin } from './offres-externes-admin';
 
 type Periode = '30' | '90' | '365' | 'tout';
 
@@ -39,7 +40,7 @@ const LIBELLES: Record<string, string> = {
  */
 @Component({
   selector: 'app-impact-admin',
-  imports: [TPipe, DecimalPipe, DatePipe, RouterLink],
+  imports: [TPipe, DecimalPipe, DatePipe, RouterLink, OffresExternesAdmin],
   template: `
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
@@ -157,6 +158,8 @@ const LIBELLES: Record<string, string> = {
       </div>
       <p class="text-muted small mt-3 mb-0">{{ 'Calculé le' | t }} {{ i.genere_le | date: 'd MMM yyyy à HH:mm' }} (mis à jour toutes les 10 minutes). Un placement = un dossier de stage, d'emploi ou de mission ouvert et non annulé.</p>
     }
+
+    <app-offres-externes-admin [periode]="periode()" />
   `,
   styles: `
     .publication .form-check { display: flex; align-items: center; gap: .7rem; padding-left: 0; }

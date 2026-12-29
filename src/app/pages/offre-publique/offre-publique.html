@@ -109,12 +109,41 @@
             <p class="petit mt-2 mb-0 text-center">{{ 'Un court message suffit, le CV est facultatif. Votre numéro n\'est partagé que si vous êtes retenu ou retenue.' | t }}</p>
             } @else if (ailleurs()) {
             @if (lienCandidature(); as lien) {
-            <a [href]="lien" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg w-100 fw-semibold">
+            <a [href]="lien" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg w-100 fw-semibold" (click)="clicSite($event)"
+              data-test="postuler-ailleurs">
               {{ 'Postuler sur le site de l\'organisme' | t }} <i class="ri-external-link-line ms-1" aria-hidden="true"></i>
             </a>
             <p class="petit mt-2 mb-0 text-center">{{ 'La candidature se fait sur le site' | t }} <strong>{{ domaine() }}</strong>.</p>
             } @else {
             <p class="petit mb-0"><i class="ri-information-line me-1"></i> {{ 'La candidature se fait directement auprès de l\'organisme.' | t }}</p>
+            }
+            @if (estCandidat()) {
+            <!-- Suivi : « J'ai postulé » ajoute l'offre dans Mes candidatures -->
+            <div class="suivi-externe" data-test="suivi-externe">
+              @if (declaree()) {
+              <p class="mb-1 fw-semibold etat-ok"><i class="ri-checkbox-circle-line me-1" aria-hidden="true"></i>{{ 'Dans vos candidatures' | t }}</p>
+              <p class="petit mb-0">
+                <a [routerLink]="['/dashboardetudiant/candidature']">{{ 'Voir mes candidatures' | t }}</a> ·
+                <button type="button" class="btn btn-link btn-sm p-0 align-baseline" [disabled]="declarationEnCours()" (click)="retirerDeclaration()">{{ 'Retirer' | t }}</button>
+              </p>
+              } @else {
+              <p class="petit mb-2">{{ (aClique() ? 'Vous avez postulé sur leur site ? Gardez-en la trace dans vos candidatures.' : 'Après avoir postulé sur leur site, gardez-en la trace dans vos candidatures.') | t }}</p>
+              <button type="button" class="btn btn-light border w-100 fw-semibold" [disabled]="declarationEnCours()" (click)="declarer()">
+                <i class="ri-check-double-line me-1" aria-hidden="true"></i>{{ 'J\'ai postulé' | t }}</button>
+              }
+            </div>
+            } @else if (!auth.estConnecte()) {
+            <!-- Visiteur sans compte : ce que le compte lui apporte -->
+            <div class="invitation-compte" data-test="invitation-compte">
+              <p class="titre-invitation">{{ 'Créez votre compte gratuit en 1 minute' | t }}</p>
+              <ul>
+                <li><i class="ri-mail-send-line" aria-hidden="true"></i>{{ 'Recevez par email les nouvelles offres de ce domaine.' | t }}</li>
+                <li><i class="ri-list-check-3" aria-hidden="true"></i>{{ 'Suivez toutes vos candidatures au même endroit, même celles faites ailleurs.' | t }}</li>
+                <li><i class="ri-user-search-line" aria-hidden="true"></i>{{ 'Laissez les entreprises vous trouver dans la CVthèque.' | t }}</li>
+              </ul>
+              <a class="btn btn-primary w-100 fw-semibold" routerLink="/InscriptionEtudiant" [queryParams]="paramsInscription()">{{ 'Créer mon compte' | t }}</a>
+              <p class="petit mt-2 mb-0 text-center">{{ 'Déjà inscrit ?' | t }} <a routerLink="/connexion" [queryParams]="retourConnexion()">{{ 'Se connecter' | t }}</a></p>
+            </div>
             }
             } @else if (peutPostuler()) {
             <a [routerLink]="lienPostuler()" class="btn btn-success btn-lg w-100 fw-semibold">
@@ -207,6 +236,20 @@
       </aside>
     </div>
   </div>
+
+  <!-- Offre sur le site de l'organisme : invitation à créer un compte avant de partir (jamais bloquante) -->
+  @if (fenetreCompte()) {
+  <div class="gs-modale-fond" (click)="fenetreCompte.set(false)"></div>
+  <div class="gs-modale gs-carte p-4 fenetre-compte" role="dialog" aria-modal="true" aria-labelledby="titre-compte" aria-describedby="texte-compte"
+    (keydown.escape)="fenetreCompte.set(false)" data-test="fenetre-compte">
+    <h2 id="titre-compte" class="h5 fw-semibold mb-2">{{ 'Avant de partir : recevez les offres comme celle-ci par email' | t }}</h2>
+    <p id="texte-compte" class="petit mb-3">{{ 'Un compte gratuit vous envoie les nouvelles offres de ce domaine et garde la trace de vos candidatures, même faites sur le site d\'un organisme.' | t }}</p>
+    <div class="actions-compte">
+      <a class="btn btn-primary fw-semibold" routerLink="/InscriptionEtudiant" [queryParams]="paramsInscription()" (click)="fenetreCompte.set(false)">{{ 'Créer mon compte' | t }}</a>
+      <button type="button" class="btn btn-light border fw-semibold" (click)="continuerVersSite()">{{ 'Continuer vers le site' | t }} <i class="ri-external-link-line ms-1" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  }
 
   <!-- Lot Confiance : fenêtre « Signaler cette offre » -->
   @if (fenetreSignalement()) {
