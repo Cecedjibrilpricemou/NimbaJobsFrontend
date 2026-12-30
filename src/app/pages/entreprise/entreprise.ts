@@ -5,7 +5,7 @@ import { HttpEventType } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { KycService } from '../../services/kyc/kyc-service';
 import { DOMAINES } from '../../shared/type-offre';
 import { ArgumentAuth, AuthLayout, forceMotDePasse } from '../../shared/auth-layout/auth-layout';
@@ -13,6 +13,9 @@ import { FORMES_JURIDIQUES, identifiantsRequis, PIECES_KYC, piecesObligatoires, 
 import { memoriserConnexion } from '../../shared/connexion';
 import { erreurPiece, pourcentageEnvoi, reduirePhoto } from '../../shared/envoi-fichier';
 import { PAYS } from '../../shared/profil-candidat';
+import { AuthService } from '../../services/Auth/auth-service';
+import { InscriptionGoogle } from '../../models/user/user-model';
+import { BoutonGoogle } from '../../shared/google/google';
 
 const TELEPHONE = /^\+?[0-9 ]{8,20}$/;
 const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
@@ -29,7 +32,7 @@ const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
  */
 @Component({
   selector: 'app-entreprise',
-  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout],
+  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout, BoutonGoogle],
   templateUrl: './entreprise.html',
   styleUrl: './entreprise.css',
 })
@@ -39,6 +42,10 @@ export class Entreprise {
   private readonly _seo = pageDeCompte('Inscrire mon entreprise');
   private router = inject(Router);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  /** Inscription commencée avec Google : email repris de Google (déjà vérifié), pas de mot de passe */
+  private readonly codeGoogle = inject(ActivatedRoute).snapshot.queryParamMap.get('google_inscription');
+  readonly google = signal<InscriptionGoogle | null>(null);
 
   readonly SECTEURS = DOMAINES;
   readonly FORMES = FORMES_JURIDIQUES;
@@ -112,6 +119,7 @@ export class Entreprise {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.envoi?.unsubscribe());
+    if (this.codeGoogle) this.chargerGoogle(this.codeGoogle);
     // Identifiants obligatoires selon la forme juridique (RCCM + NIF, ou agrément)
     this.formulaire.controls.entreprise.controls.forme_juridique.valueChanges.subscribe((forme) => {
       const r = identifiantsRequis(forme);
@@ -159,6 +167,21 @@ export class Entreprise {
     this.preparation.set(null);
   }
 
+  /** Retour de Google : email et responsable pré-remplis ; tout le dossier reste à remplir. */
+  private chargerGoogle(code: string): void {
+    this.auth.inscriptionGoogle(code).subscribe({
+      next: (g) => {
+        this.google.set(g);
+        const { acces, responsable } = this.formulaire.controls;
+        acces.patchValue({ email: g.email });
+        acces.controls.email.disable({ emitEvent: false });
+        acces.controls.password.disable({ emitEvent: false });
+        responsable.patchValue({ resp_prenom: g.prenom ?? '', resp_nom: g.nom ?? '', resp_email: g.email });
+      },
+      error: () => this.router.navigate(['/pro/connexion'], { queryParams: { google_erreur: 'expire' } }),
+    });
+  }
+
   retirerPiece(type: string): void {
     this.pieces.update((p) => { const copie = { ...p }; delete copie[type]; return copie; });
   }
@@ -184,7 +207,10 @@ export class Entreprise {
 
     this.envoiEnCours.set(true);
     this.progression.set(0);
-    const { entreprise, responsable, acces } = this.formulaire.getRawValue();
+    const { entreprise, responsable, acces: saisi } = this.formulaire.getRawValue();
+    // Avec Google : ni email ni mot de passe envoyés (l'API reprend l'adresse vérifiée par Google)
+    const { password, ...sansMotDePasse } = saisi;
+    const acces = this.google() ? { ...sansMotDePasse, google_inscription: this.codeGoogle! } : saisi;
     const vide = (v: string) => (v.trim() === '' ? null : v.trim());
     // Seules les pièces demandées pour cette forme juridique partent
     const aEnvoyer: Record<string, File> = {};
@@ -202,6 +228,11 @@ export class Entreprise {
         if (pourcent !== null) this.progression.set(pourcent);
         if (evenement.type !== HttpEventType.Response) return;
         const demande = evenement.body!;
+        // Google : adresse déjà vérifiée, le dossier est parti à l'équipe
+        if ((demande as { verification_entreprise?: boolean }).verification_entreprise) {
+          this.router.navigate(['/pro/connexion'], { queryParams: { inscription: 'en_cours' } });
+          return;
+        }
         // Saisie du code reçu par email (vérification de l'adresse), puis dossier envoyé à l'équipe
         if (demande.challenge) {
           memoriserConnexion(demande, null, 'pro');

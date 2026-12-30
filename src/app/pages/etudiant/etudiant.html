@@ -14,6 +14,14 @@
   <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
   }
 
+  @if (google(); as g) {
+  <div class="auth-alerte info" role="status"><i class="ri-google-fill"></i>
+    <span>{{ 'Inscription avec Google' | t }} : <strong>{{ g.email }}</strong>. {{ 'Complétez votre profil pour terminer.' | t }}</span></div>
+  } @else if (etape() === 0) {
+  <app-bouton-google espace="candidat" [offre]="offreOrigine" [retour]="returnUrl" libelle="S'inscrire avec Google" />
+  <div class="auth-separateur">{{ 'ou avec votre email' | t }}</div>
+  }
+
   <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate [class]="'profil-' + type()">
 
     <!-- Étape 1 : Vous -->
@@ -257,6 +265,10 @@
     <!-- Étape 3 : Vos accès -->
     @if (etape() === 2) {
     <div class="etape">
+    @if (google(); as g) {
+    <p class="auth-mention text-start mt-0 mb-3"><i class="ri-google-fill"></i>
+      {{ 'Vous vous connecterez avec Google' | t }} ({{ g.email }}). {{ 'Vous pourrez aussi choisir un mot de passe plus tard.' | t }}</p>
+    } @else {
     <div class="auth-champ">
       <label for="email">{{ 'Adresse email' | t }}</label>
       <div class="auth-saisie" [class.invalide]="invalide('email')">
@@ -291,6 +303,7 @@
       <div class="auth-aide" id="force-mdp">{{ 'Astuce : mélangez lettres, chiffres et un symbole.' | t }}</div>
       }
     </div>
+    }
 
     </div>
     }

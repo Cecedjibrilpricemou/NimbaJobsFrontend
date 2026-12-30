@@ -19,6 +19,11 @@
   </div>
   }
 
+  @if (espace !== 'admin') {
+  <app-bouton-google [espace]="espace === 'pro' ? 'pro' : 'candidat'" [retour]="returnUrl" />
+  <div class="auth-separateur">{{ 'ou avec votre email' | t }}</div>
+  }
+
   <form [formGroup]="authentification" (ngSubmit)="onsubmit()" novalidate>
     <div class="auth-champ">
       <label for="email">{{ 'Adresse email' | t }}</label>
