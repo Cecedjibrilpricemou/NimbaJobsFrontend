@@ -19,6 +19,7 @@ const COMPETENCES_MAX = 20;
 const PRESENTATION_MAX = 1500;
 
 import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+import { PhotoProfil } from '../../shared/photo-profil/photo-profil';
 import { ExperiencesVerifiees } from '../../shared/competences/experiences-verifiees';
 import { ExperiencesService, ExperienceVerifiee } from '../../services/experiences/experiences-service';
 
@@ -40,7 +41,7 @@ const PRESENTATION_COURTE_MAX = 300;
  */
 @Component({
   selector: 'app-profil',
-  imports: [TPipe, ReactiveFormsModule, MesDonnees, RouterLink, ExperiencesVerifiees, MonEtablissement],
+  imports: [TPipe, ReactiveFormsModule, MesDonnees, RouterLink, ExperiencesVerifiees, MonEtablissement, PhotoProfil],
   templateUrl: './profil.html',
   styleUrl: './profil.css'
 })

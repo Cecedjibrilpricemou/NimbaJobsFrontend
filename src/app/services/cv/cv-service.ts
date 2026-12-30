@@ -34,12 +34,19 @@ export interface ContenuCv {
   langues: LangueCv[];
   liens: { linkedin?: string; github?: string; portfolio?: string };
   cv_modele: 'classique' | 'moderne';
+  /** Photo sur le CV (candidat « Professionnel » avec une photo) ; absente : choix inchangé */
+  photo_cv?: boolean;
 }
 
 export interface EtatCv extends ContenuCv {
   cv_genere_le: string | null;
   a_un_cv: boolean;
   identite_complete: boolean;
+  photo_cv?: boolean;
+  a_une_photo?: boolean;
+  /** « Professionnel » avec une photo : la case « Mettre ma photo sur mon CV » est proposée */
+  photo_possible?: boolean;
+  type_profil?: string | null;
 }
 
 export const NIVEAUX_LANGUE = ['Notions', 'Intermédiaire', 'Courant', 'Bilingue', 'Langue maternelle'];

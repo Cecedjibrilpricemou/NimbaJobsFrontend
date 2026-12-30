@@ -61,6 +61,16 @@
         <p class="aide-plus mt-2 mb-0" data-test="cv-modele-plus"><i class="ri-vip-diamond-line"></i>
           {{ 'Vous voyez l\'aperçu. Pour enregistrer et télécharger ce modèle, prenez' | t }} <a routerLink="../plus">{{ 'Plus' | t }}</a>.</p>
       }
+      @if (etat()?.photo_possible) {
+      <div class="form-check mt-3 mb-0" data-test="photo-cv">
+        <input class="form-check-input" type="checkbox" id="photo-cv" formControlName="photo_cv" aria-describedby="aide-photo-cv">
+        <label class="form-check-label fw-semibold" for="photo-cv">{{ 'Mettre ma photo sur mon CV' | t }}</label>
+        <p class="aide mb-0" id="aide-photo-cv">{{ 'Les entreprises la verront seulement dans ce CV. Après un changement, cliquez sur « Utiliser ce CV » pour mettre à jour celui envoyé avec vos candidatures.' | t }}</p>
+      </div>
+      } @else if (etat()?.type_profil === 'professionnel') {
+      <p class="aide mt-2 mb-0" data-test="photo-cv-ajouter"><i class="ri-camera-line"></i>
+        {{ 'Vous pouvez mettre votre photo sur ce CV : ajoutez-la d\'abord dans' | t }} <a routerLink="../profil">{{ 'Mon profil' | t }}</a>.</p>
+      }
       <p class="aide mt-2 mb-0"><i class="ri-user-3-line"></i> {{ 'Nom, contact, compétences, présentation et disponibilité viennent de' | t }}
         <a routerLink="../profil">{{ 'Mon profil' | t }}</a>{{ '. Votre genre et votre date de naissance n\'apparaissent jamais sur le CV.' | t }}</p>
     </section>

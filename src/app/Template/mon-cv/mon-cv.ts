@@ -61,6 +61,7 @@ export class MonCv implements OnInit {
 
   readonly form: FormGroup = this.fb.group({
     cv_modele: ['classique'],
+    photo_cv: [false],
     experiences: this.fb.array<FormGroup>([]),
     formations: this.fb.array<FormGroup>([]),
     langues: this.fb.array<FormGroup>([]),
@@ -258,7 +259,7 @@ export class MonCv implements OnInit {
     etat.experiences.forEach((e) => this.ajouterExperience(e));
     etat.formations.forEach((f) => this.ajouterFormation(f));
     etat.langues.forEach((l) => this.ajouterLangue(l));
-    this.form.patchValue({ cv_modele: etat.cv_modele, liens: { linkedin: '', github: '', portfolio: '', ...etat.liens } }, { emitEvent: false });
+    this.form.patchValue({ cv_modele: etat.cv_modele, photo_cv: !!etat.photo_cv, liens: { linkedin: '', github: '', portfolio: '', ...etat.liens } }, { emitEvent: false });
   }
 
   /** Valeurs envoyées à l'API : champs vides retirés, années en nombres */
@@ -268,6 +269,8 @@ export class MonCv implements OnInit {
     const annee = (a: unknown) => (a === null || a === '' ? null : Number(a));
     return {
       cv_modele: v.cv_modele,
+      // La case n'est envoyée que si elle est proposée (« Professionnel » avec une photo)
+      ...(this.etat()?.photo_possible ? { photo_cv: !!v.photo_cv } : {}),
       experiences: v.experiences.map((e: any) => ({
         poste: e.poste.trim(), structure: e.structure.trim(), lieu: texte(e.lieu), debut: e.debut,
         fin: e.en_cours ? null : texte(e.fin), en_cours: !!e.en_cours, description: texte(e.description),
