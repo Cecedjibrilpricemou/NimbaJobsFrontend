@@ -6,8 +6,11 @@ import { AuthService } from '../../services/Auth/auth-service';
 import { LoginUser } from '../../models/user/user-model';
 import { AuthLayout } from '../../shared/auth-layout/auth-layout';
 import { Espace, ESPACE_PAR_ROLE, memoriserConnexion, PAGE_CONNEXION, urlRetourSure } from '../../shared/connexion';
+import { PAGE_DOSSIER } from '../../guards/entreprise-validee.guard';
 import { PORTAILS } from './portails';
 import { pageDeCompte } from '../../shared/seo';
+import { BoutonGoogle, messageErreurGoogle, reprendreRetourGoogle } from '../../shared/google/google';
+import { TokenUser } from '../../models/user/user-model';
 
 /**
  * Connexion — refonte de l'écran (mise en page partagée AuthLayout).
@@ -30,7 +33,7 @@ import { pageDeCompte } from '../../shared/seo';
  */
 @Component({
   selector: 'app-authentification',
-  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout],
+  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout, BoutonGoogle],
   templateUrl: './authentification.html',
 })
 export class Authentification implements OnInit {
@@ -82,11 +85,49 @@ export class Authentification implements OnInit {
     const email = params.get('email');
     if (email) this.authentification.patchValue({ email });
 
+    // Retour de Google : erreur à expliquer, ou code à échanger contre la session
+    const erreurGoogle = messageErreurGoogle(params.get('google_erreur'));
+    if (erreurGoogle) { this.info.set(null); this.erreur.set(erreurGoogle); }
+    const codeGoogle = params.get('google');
+    if (codeGoogle && this.espace !== 'admin') { this.connexionGoogle(codeGoogle); return; }
+
     // Déjà connecté (session valide) : inutile d'afficher le formulaire
     const role = this.authService.getRole();
     if (this.authService.estAuthentifie() && role && ESPACE_PAR_ROLE[role]) {
       this.router.navigateByUrl(ESPACE_PAR_ROLE[role]);
     }
+  }
+
+  /** Session ouverte par Google : mêmes contrôles et même arrivée que le code reçu par email. */
+  private connexionGoogle(code: string): void {
+    const retour = reprendreRetourGoogle() ?? this.returnUrl;
+    this.enCours.set(true);
+    this.authService.connexionGoogle(code, this.espace as 'candidat' | 'pro').subscribe({
+      next: (reponse) => {
+        this.enCours.set(false);
+        // Entreprise pas encore validée : dossier transmis à l'équipe, pas de session
+        if (reponse.verification_entreprise) { this.info.set(reponse.message ?? null); return; }
+        this.router.navigateByUrl(this.pageApres(reponse, retour));
+      },
+      error: (err) => {
+        this.enCours.set(false);
+        if (err?.error?.espace_attendu) this.espaceAttendu.set(err.error.espace_attendu);
+        if (['en_cours', 'a_completer', 'brouillon'].includes(err?.error?.statut_entreprise)) {
+          this.info.set(err.error.error ?? err.error.message);
+          return;
+        }
+        if (err.status !== 429 && err.status !== 0) {
+          this.erreur.set(err?.error?.error ?? err?.error?.message ?? 'La connexion avec Google a échoué. Réessayez.');
+        }
+      },
+    });
+  }
+
+  private pageApres(reponse: TokenUser, retour: string | null): string {
+    const accueil = ESPACE_PAR_ROLE[reponse.role];
+    if (!accueil) return '/unauthorized';
+    if (reponse.role === 'entreprise' && reponse.statut_entreprise !== 'valider') return PAGE_DOSSIER;
+    return retour ?? accueil;
   }
 
   /** Email tapé (valide) : transmis à la page "mot de passe oublié" */

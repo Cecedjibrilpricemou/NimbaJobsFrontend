@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ConfigurationApplication, DemandeOtp, DroitsEntreprise, LoginUser, PermissionEntreprise, TokenUser } from '../../models/user/user-model';
+import { ConfigurationApplication, DemandeOtp, DroitsEntreprise, InscriptionGoogle, LoginUser, MonCompte, PermissionEntreprise, TokenUser } from '../../models/user/user-model';
 import { pageConnexionDuRole } from '../../shared/connexion';
 import { stockage } from '../../shared/stockage';
 
@@ -77,6 +77,34 @@ export class AuthService {
     return this.httpClient.post<{ message: string; expire_dans: number; renvoi_dans: number; renvois_restants: number }>(
       `${this.apiUrl}/login/otp/renvoyer`, { challenge }
     );
+  }
+
+  /* ---------- Connexion et inscription avec Google ---------- */
+
+  /** Retour de Google : le code à usage unique ouvre la session (entreprise non validée : aucune session). */
+  connexionGoogle(code: string, espace: 'candidat' | 'pro'): Observable<TokenUser> {
+    return this.httpClient.post<TokenUser>(`${this.apiUrl}/auth/google/connexion`, { code, espace }).pipe(
+      tap((reponse) => { if (reponse.access_token) this.ouvrirSession(reponse); })
+    );
+  }
+
+  /** Ce que Google a donné, pour pré-remplir l'inscription. */
+  inscriptionGoogle(code: string): Observable<InscriptionGoogle> {
+    return this.httpClient.get<InscriptionGoogle>(`${this.apiUrl}/auth/google/inscription/${encodeURIComponent(code)}`);
+  }
+
+  /** Inscription candidat terminée avec Google : l'API renvoie directement la session. */
+  sessionApresInscription(reponse: TokenUser): void {
+    if (reponse.access_token) this.ouvrirSession(reponse);
+  }
+
+  /** Mon compte : Google relié, mot de passe choisi ou non. */
+  monCompte(): Observable<MonCompte> {
+    return this.httpClient.get<MonCompte>(`${this.apiUrl}/me`);
+  }
+
+  detacherGoogle(): Observable<{ message: string }> {
+    return this.httpClient.delete<{ message: string }>(`${this.apiUrl}/compte/google`);
   }
 
   /** Enregistre token, rôle, email et date d'expiration. */
@@ -163,9 +191,9 @@ export class AuthService {
     return this.httpClient.get(`${this.apiUrl}/compte/export`, { responseType: 'blob' });
   }
 
-  /** Suppression définitive du compte (mot de passe demandé) */
-  supprimerCompte(password: string): Observable<{ message: string }> {
-    return this.httpClient.delete<{ message: string }>(`${this.apiUrl}/compte`, { body: { password } });
+  /** Suppression définitive du compte : mot de passe demandé, ou l'email recopié (compte Google sans mot de passe) */
+  supprimerCompte(password: string, parEmail = false): Observable<{ message: string }> {
+    return this.httpClient.delete<{ message: string }>(`${this.apiUrl}/compte`, { body: parEmail ? { confirmation: password } : { password } });
   }
 
   majStatutEntreprise(statut: string | null): void {
@@ -245,7 +273,7 @@ export class AuthService {
     this._droits.set(null);
   }
 
-  changerMotDePasse(data: { ancien_mot_de_passe: string; nouveau_mot_de_passe: string }) {
+  changerMotDePasse(data: { ancien_mot_de_passe?: string; nouveau_mot_de_passe: string }) {
     return this.httpClient.post<{ message: string }>(
       `${this.apiUrl}/utilisateur/changer-mot-de-passe`,
       data

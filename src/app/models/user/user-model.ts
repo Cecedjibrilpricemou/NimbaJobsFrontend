@@ -159,3 +159,20 @@ export interface DroitsEntreprise {
     /** Lot C1 : compte cabinet (recrutement pour des clients) */
     cabinet?: boolean;
 }
+
+/** Retour de Google, inscription à terminer : ce que Google a donné */
+export interface InscriptionGoogle {
+    email: string;
+    prenom: string | null;
+    nom: string | null;
+    espace: 'candidat' | 'pro';
+    offre: number | null;
+}
+
+/** GET /me : ce que l'écran "Mes données" utilise */
+export interface MonCompte {
+    email: string;
+    role: string;
+    google_relie: boolean;
+    mot_de_passe_choisi: boolean;
+}

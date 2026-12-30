@@ -87,7 +87,10 @@ export interface InscriptionEntreprise {
   resp_telephone: string;
   resp_representant_legal: boolean;
   email: string;
-  password: string;
+  /** Absent avec Google : l'API choisit un mot de passe aléatoire */
+  password?: string;
+  /** Code d'inscription reçu au retour de Google */
+  google_inscription?: string;
 }
 
 /** Formes juridiques (mêmes clés que l'API). */
