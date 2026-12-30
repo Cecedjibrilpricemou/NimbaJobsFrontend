@@ -3,7 +3,7 @@ import { BOURSE, connecter, simuler } from './outils';
 
 /** Offres sur le site de l'organisme : inviter à créer un compte, « J'ai postulé », statistiques admin. */
 test.describe('Visiteur sans compte', () => {
-  test('encart et fenêtre avant de partir, une fois par jour, jamais bloquante', async ({ page, context }) => {
+  test('encart et fenêtre avant de partir, à chaque clic, jamais bloquante', async ({ page, context }) => {
     let clics = 0;
     await simuler(page, {
       'GET /api/public/offres/104': BOURSE,
@@ -27,11 +27,11 @@ test.describe('Visiteur sans compte', () => {
     expect((await onglet).url()).toContain('exemple.org/bourses');
     await expect(fenetre).toHaveCount(0);
 
-    // Deuxième clic le même jour : pas de fenêtre, le lien s'ouvre directement
-    const second = context.waitForEvent('page');
+    // Deuxième clic : la fenêtre revient à chaque fois, le site ne s'ouvre pas directement
     await page.locator('[data-test=postuler-ailleurs]').click();
-    expect((await second).url()).toContain('exemple.org/bourses');
-    await expect(page.getByRole('dialog', { name: /Avant de partir/ })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: /Avant de partir/ })).toBeVisible();
+    await expect.poll(() => clics).toBe(2);
+    expect(context.pages()).toHaveLength(2);
   });
 
   test('l\'inscription depuis l\'offre envoie l\'offre d\'origine', async ({ page }) => {
