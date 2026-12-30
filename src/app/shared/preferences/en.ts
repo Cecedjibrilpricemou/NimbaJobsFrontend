@@ -3464,4 +3464,18 @@ export const EN: Record<string, string> = {
   "Recevoir le point du matin par email (seulement s'il y a du nouveau)": "Get the morning summary by email (only when there is something new)",
   "Offre retirée du site. L'annonce ne sera pas réimportée.": "Offer removed from the site. The listing will not be imported again.",
   "Offre remise en ligne.": "Offer put back online.",
+  // Photo du profil (CV « Professionnel »)
+  "Ma photo": "My photo",
+  "Visible par vous seul. Pour la mettre sur votre CV, cochez la case dans": "Visible only to you. To put it on your CV, tick the box in",
+  "Visible par vous seul. Seuls les profils « Professionnel » peuvent la mettre sur leur CV.": "Visible only to you. Only “Professional” profiles can put it on their CV.",
+  "Retirer la photo": "Remove the photo",
+  "Ajouter une photo": "Add a photo",
+  "Format non accepté : JPG, PNG ou WebP uniquement.": "Format not accepted: JPG, PNG or WebP only.",
+  "La photo ne doit pas dépasser 5 Mo.": "The photo must not exceed 5 MB.",
+  "Cette image ne peut pas être lue. Essayez une autre photo.": "This image cannot be read. Try another photo.",
+  "La photo doit mesurer au moins 200 × 200 pixels.": "The photo must be at least 200 × 200 pixels.",
+  "Mettre ma photo sur mon CV": "Put my photo on my CV",
+  "Les entreprises la verront seulement dans ce CV. Après un changement, cliquez sur « Utiliser ce CV » pour mettre à jour celui envoyé avec vos candidatures.": "Companies will only see it in this CV. After a change, click “Use this CV” to update the one sent with your applications.",
+  "Vous pouvez mettre votre photo sur ce CV : ajoutez-la d'abord dans": "You can put your photo on this CV: first add it in",
+  "Votre genre et votre date de naissance ne sont jamais montrés aux entreprises. Votre photo non plus, sauf si vous choisissez de la mettre sur votre CV.": "Your gender and date of birth are never shown to companies. Nor is your photo, unless you choose to put it on your CV.",
 };
