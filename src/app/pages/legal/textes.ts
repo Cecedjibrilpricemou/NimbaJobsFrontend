@@ -52,7 +52,7 @@ export const CONFIDENTIALITE: SectionLegale[] = [
     "{plateforme} traite vos données pour faire fonctionner la plateforme de recrutement. Contact pour toute question ou demande sur vos données : {contact}.",
   ]},
   { titre: 'Données collectées', paragraphes: [
-    "Candidats : email, mot de passe (enregistré chiffré, jamais lisible), prénom, nom, genre, date de naissance, pays, téléphone, parcours (université, faculté, filière, niveau, diplôme, domaine, métier, expérience), et, si vous les ajoutez : ville, compétences, disponibilité, présentation, CV, lettres de motivation.",
+    "Candidats : email, mot de passe (enregistré chiffré, jamais lisible), prénom, nom, genre, date de naissance, pays, téléphone, parcours (université, faculté, filière, niveau, diplôme, domaine, métier, expérience), et, si vous les ajoutez : ville, compétences, disponibilité, présentation, photo, CV, lettres de motivation.",
     "Entreprises : informations légales (raison sociale, forme juridique, registre du commerce, identifiant fiscal ou agrément, siège), coordonnées du responsable, pièces justificatives, offres publiées et décisions prises sur les candidatures.",
     "Techniques : adresse IP (pour limiter les tentatives de connexion abusives) et journaux d'erreurs nécessaires à la sécurité.",
   ]},
@@ -61,7 +61,7 @@ export const CONFIDENTIALITE: SectionLegale[] = [
     "Nous ne vendons pas vos données et ne faisons pas de publicité ciblée.",
   ]},
   { titre: 'Qui voit quoi', paragraphes: [
-    "Une entreprise ne voit que les candidatures reçues sur ses propres offres : identité, parcours, coordonnées, CV et lettre de motivation. Votre genre et votre date de naissance ne sont jamais montrés aux entreprises.",
+    "Une entreprise ne voit que les candidatures reçues sur ses propres offres : identité, parcours, coordonnées, CV et lettre de motivation. Votre genre et votre date de naissance ne sont jamais montrés aux entreprises. Votre photo n'apparaît que dans votre CV, et seulement si vous avez choisi de l'y mettre.",
     "Les pièces justificatives des entreprises ne sont visibles que par l'entreprise elle-même et l'équipe de vérification.",
     "Prestataires techniques : l'hébergeur du site, Brevo pour l'envoi des emails et, s'il est activé, Sentry pour détecter les erreurs (sans adresse IP ni contenu des formulaires). Ils n'utilisent pas vos données pour leur propre compte.",
   ]},
