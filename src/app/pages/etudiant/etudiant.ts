@@ -7,6 +7,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { urlRetourSure } from '../../shared/connexion';
 import { catchError, debounceTime, distinctUntilChanged, filter, map, of, pairwise, startWith, switchMap } from 'rxjs';
 import { EtudiantService } from '../../services/Inscription/etudiant-service';
+import { AuthService } from '../../services/Auth/auth-service';
+import { InscriptionGoogle, TokenUser } from '../../models/user/user-model';
+import { BoutonGoogle, reprendreRetourGoogle } from '../../shared/google/google';
 import { DOMAINES, TYPES_PROFIL } from '../../shared/type-offre';
 import { ArgumentAuth, AuthLayout, forceMotDePasse } from '../../shared/auth-layout/auth-layout';
 import {
@@ -32,7 +35,7 @@ const CHAMPS_ETAPE_ACCES = ['email', 'password', 'cgu'];
  */
 @Component({
   selector: 'app-etudiant',
-  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout],
+  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout, BoutonGoogle],
   templateUrl: './etudiant.html',
   styleUrl: './etudiant.css',
 })
@@ -45,7 +48,11 @@ export class Etudiant {
   readonly returnUrl = urlRetourSure(inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'));
   readonly retour = this.returnUrl ? { returnUrl: this.returnUrl } : {};
   /** Offre (sur le site d'un organisme) d'où vient l'inscription : comptée dans les statistiques admin */
-  private readonly offreOrigine = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('origine')) || null;
+  readonly offreOrigine = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('origine')) || null;
+  private auth = inject(AuthService);
+  /** Inscription commencée avec Google : email repris de Google, pas de mot de passe à choisir */
+  private readonly codeGoogle = inject(ActivatedRoute).snapshot.queryParamMap.get('google_inscription');
+  readonly google = signal<InscriptionGoogle | null>(null);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
 
@@ -123,6 +130,7 @@ export class Etudiant {
 
   constructor() {
     this.appliquerType('etudiant');
+    if (this.codeGoogle) this.chargerGoogle(this.codeGoogle);
     this.formulaire.controls.type_profil.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((t) => { this.erreur.set(null); this.appliquerType(t); });
@@ -135,6 +143,19 @@ export class Etudiant {
         const valeur = tel.value.trim();
         if (!valeur || valeur === (INDICATIFS[ancien] ?? '')) tel.setValue(INDICATIFS[pays] ? INDICATIFS[pays] + ' ' : '');
       });
+  }
+
+  /** Retour de Google : prénom, nom et email pré-remplis ; email et mot de passe ne sont plus demandés. */
+  private chargerGoogle(code: string): void {
+    this.auth.inscriptionGoogle(code).subscribe({
+      next: (g) => {
+        this.google.set(g);
+        this.formulaire.patchValue({ prenom: g.prenom ?? '', nom: g.nom ?? '', email: g.email });
+        this.formulaire.controls.email.disable({ emitEvent: false });
+        this.formulaire.controls.password.disable({ emitEvent: false });
+      },
+      error: () => this.router.navigate(['/connexion'], { queryParams: { google_erreur: 'expire' } }),
+    });
   }
 
   /** Active les champs du profil choisi (obligatoires sauf exception), désactive les autres. */
@@ -220,9 +241,18 @@ export class Etudiant {
     }
     if (valeurs['annee_diplome']) valeurs['annee_diplome'] = Number(valeurs['annee_diplome']);
     if (this.offreOrigine) valeurs['offre_origine'] = this.offreOrigine;
+    if (this.google()) valeurs['google_inscription'] = this.codeGoogle;
 
     this.etudiantservice.InscriptionEtudiant(valeurs as any).subscribe({
-      next: () => this.router.navigate(['/connexion'], { queryParams: { inscription: 'ok', email: valeurs['email'], ...this.retour } }),
+      next: (reponse) => {
+        // Avec Google : l'adresse est déjà vérifiée, la session s'ouvre tout de suite
+        if (this.google()) {
+          this.auth.sessionApresInscription(reponse as TokenUser);
+          this.router.navigateByUrl(reprendreRetourGoogle() ?? this.returnUrl ?? '/dashboardetudiant');
+          return;
+        }
+        this.router.navigate(['/connexion'], { queryParams: { inscription: 'ok', email: valeurs['email'], ...this.retour } });
+      },
       error: (err) => {
         this.envoiEnCours.set(false);
         // L'API renvoie { champ: ["message"] } (code 400) : retour à l'étape du champ refusé

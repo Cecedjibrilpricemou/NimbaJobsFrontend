@@ -15,6 +15,14 @@
   <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
   }
 
+  @if (google(); as g) {
+  <div class="auth-alerte info" role="status"><i class="ri-google-fill"></i>
+    <span>{{ 'Inscription avec Google' | t }} : <strong>{{ g.email }}</strong>. {{ 'Complétez le dossier de votre entreprise pour terminer.' | t }}</span></div>
+  } @else if (etape() === 0) {
+  <app-bouton-google espace="pro" libelle="S'inscrire avec Google" />
+  <div class="auth-separateur">{{ 'ou avec votre email' | t }}</div>
+  }
+
   <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate>
 
     <!-- 1. Entreprise -->
@@ -269,6 +277,10 @@
     @if (etape() === 3) {
     <div formGroupName="acces">
       <p class="auth-section">{{ 'Accès à l\'espace professionnel' | t }}</p>
+      @if (google(); as g) {
+      <p class="auth-mention text-start mt-0 mb-3"><i class="ri-google-fill"></i>
+        {{ 'Vous vous connecterez avec Google' | t }} ({{ g.email }}). {{ 'Vous pourrez aussi choisir un mot de passe plus tard.' | t }}</p>
+      } @else {
       <div class="auth-champ">
         <label for="email">{{ 'Email de connexion' | t }}</label>
         <div class="auth-saisie" [class.invalide]="invalide('acces', 'email')">
@@ -298,6 +310,7 @@
         <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ '8 caractères minimum.' | t }}</div>
         }
       </div>
+      }
       <div class="auth-alerte info mb-3"><i class="ri-shield-check-line"></i>
         <span>{{ 'Après la vérification de votre email, notre équipe examine votre dossier sous 48 h. Vous pourrez vous connecter dès la validation.' | t }}</span></div>
     </div>
