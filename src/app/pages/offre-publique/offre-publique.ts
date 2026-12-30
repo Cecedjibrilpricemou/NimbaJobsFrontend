@@ -23,8 +23,6 @@ import { CandidatureService } from '../../services/candidature/candidature-servi
 import { CandidatureModel } from '../../models/candidature/candidature-model';
 import { OffresExternesService } from '../../services/offres-externes/offres-externes-service';
 
-/** Jour où l'invitation à créer un compte a été montrée (une fois par jour au plus) */
-const CLE_INVITATION = 'nj_invitation_compte';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une offre : /offres/:id
@@ -102,13 +100,13 @@ export class OffrePublique implements OnInit {
   readonly declaree = signal(false);
   readonly declarationEnCours = signal(false);
 
-  /** Clic vers le site : compté ; un visiteur sans compte voit d'abord l'invitation (une fois par jour) */
+  /** Clic vers le site : compté ; un visiteur sans compte voit d'abord l'invitation, à chaque clic */
   clicSite(event: MouseEvent): void {
     const id = this.offre()?.id;
     if (!id) return;
     this.externes.signalerClic(id).subscribe({ error: () => undefined });
     this.aClique.set(true);
-    if (!this.auth.estConnecte() && this.inviterAujourdhui()) {
+    if (!this.auth.estConnecte()) {
       event.preventDefault();
       this.fenetreCompte.set(true);
     }
@@ -120,16 +118,6 @@ export class OffrePublique implements OnInit {
     if (lien) window.open(lien, '_blank', 'noopener,noreferrer');
   }
 
-  private inviterAujourdhui(): boolean {
-    try {
-      const jour = new Date().toISOString().slice(0, 10);
-      if (localStorage.getItem(CLE_INVITATION) === jour) return false;
-      localStorage.setItem(CLE_INVITATION, jour);
-      return true;
-    } catch {
-      return false;
-    }
-  }
 
   declarer(): void {
     const id = this.offre()?.id;
